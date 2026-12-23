@@ -7,11 +7,14 @@ FFXI Atlas is a cross-platform Electron app that displays zone maps from *Final 
 ## ✨ Features
 
 - 🧭 Real-time player position tracking (requires Ashita v4)
-- 🌍 Interactive, high-resolution maps for all FFXI zones
-- 🔍 Zoom, pan, and coordinate grid overlays
+- 🌍 High-resolution maps for all FFXI zones, with thumbnails to switch between the maps of multi-map zones
+- 🔎 Zone search by name
 - 🔄 Automatic zone detection (requires Ashita v4)
-- 💡 Lightweight communication bridge via UDP/WebSocket
+- 💡 Lightweight communication bridge via UDP
 - ⚔️ Designed for adventurers, collectors, and explorers
+
+> Zoom, pan and a coordinate grid overlay are **not** in v1.0.1 yet — they
+> are tracked in the GitHub issues.
 
 ---
 
@@ -27,13 +30,12 @@ FFXI Atlas is a cross-platform Electron app that displays zone maps from *Final 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/miguelstrife/electron-ffxi-atlas.git
-cd electron-ffxi-atlas.git
+git clone https://github.com/miguelstrife/Electron-FFXI-Atlas.git
+cd Electron-FFXI-Atlas
 ```
 
 ### 2. Install dependencies
 ```bash
-cd electron-ffxi-atlas
 npm install
 ```
 
@@ -46,6 +48,6 @@ npm run start
   
 ### 5. Configure Ashita v4 plugin
 - Download Ashita v4
-- Create a folder named 'ffxiatlas' in your Ashita v4 addon directory, usually ```ashita-v4\addons\ffxiatlas\ffxiatlas.lua``` 
-- Copy ```ffxiatlas.lua``` from ```scripts\ashita\addon\ffxiatlas.lua```
+- Create a folder named 'ffxiatlas' in your Ashita v4 addon directory, usually ```ashita-v4\addons\ffxiatlas\``` 
+- Copy ```ffxiatlas.lua``` from ```scripts\ashita\addon\ffxiatlas\ffxiatlas.lua``` into that folder (so it ends up as ```ashita-v4\addons\ffxiatlas\ffxiatlas.lua```)
 - In your Ashita load script, add ```/addon load ffxiatlas``` or type it in the chatbox once you character is loaded in FFXI.
