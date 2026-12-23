@@ -1,6 +1,8 @@
 // --- Constants and State ---
 const PlayerNavigatorInit = { X: 512, Y: 512 };
-const No_Map = window.ffxiAtlas.getPath('assets/maps/no_map.png');
+// Resolved asynchronously in initialize(): resource paths are validated
+// and built by the main process now (issue #12).
+let No_Map = '';
 let isTrackingEnabled = true;
 let zones = {}; // Will be loaded from file
 let playerState = { lastX: 0, lastY: 0, isMoving: false };
@@ -34,10 +36,10 @@ const relatedMapsLoader = document.getElementById('related-maps-loader');
  * @param {object} zone - The zone object containing all its maps.
  * @returns {string} The formatted asset URL.
  */
-function getMapAssetUrl(mapName, mapId, zone) {
+async function getMapAssetUrl(mapName, mapId, zone) {
     const hasMultipleMaps = Object.keys(zone.maps).length > 1;
     const mapFileName = `${mapName}${hasMultipleMaps ? `_${mapId}` : ''}.png`;
-    return window.ffxiAtlas.getPath(`assets/maps/${mapFileName}`);
+    return window.ffxiAtlas.getMapPath(`assets/maps/${mapFileName}`);
 }
 
 /**
@@ -111,7 +113,7 @@ async function loadMap(zoneId, mapId) {
         const map = zone.maps[mapId - 1];
         if (map) {
             // Use helper function to get the map path
-            mapPath = getMapAssetUrl(zone.mapName, mapId, zone);
+            mapPath = await getMapAssetUrl(zone.mapName, mapId, zone);
         }
     }
 
@@ -142,11 +144,11 @@ function updateRelatedMapsUI(zoneId) {
 
     const maps = Object.values(zone.maps);
 
-    setTimeout(() => {
-        maps.forEach(map => {
+    setTimeout(async () => {
+        for (const map of maps) {
             const mapId = map.mapId;
             const mapName = zone.mapName;
-            const mapPath = getMapAssetUrl(mapName, mapId, zone);
+            const mapPath = await getMapAssetUrl(mapName, mapId, zone);
 
             const col = document.createElement('div');
             col.className = 'col';
@@ -189,7 +191,7 @@ function updateRelatedMapsUI(zoneId) {
             // Append the wrapper to the column
             col.appendChild(wrapper);
             relatedMapsContainer.appendChild(col);
-        });
+        }
         relatedMapsLoader.classList.add('d-none'); // Hide loader
     }, 10);
 }
@@ -200,7 +202,9 @@ function updateRelatedMapsUI(zoneId) {
  */
 function updatePlayerDataUI(data) {
     const zone = zones[data.zoneId];
-    playerDataZoneName.textContent = zone ? zone.mapName.replace(/_/g, ' ') : 'Unknown';
+    const zoneLabel = zone ? zone.mapName.replace(/_/g, ' ') : 'Unknown';
+    // With protocol v2 the character name travels in the packet (#10).
+    playerDataZoneName.textContent = data.name ? `${data.name} · ${zoneLabel}` : zoneLabel;
     playerDataMapId.textContent = data.mapId || 'N/A';
     playerDataCoords.textContent = data.x ? `${data.x.toFixed(2)}, ${data.y.toFixed(2)}, ${data.z.toFixed(2)}` : 'N/A';
 }
@@ -227,6 +231,31 @@ function calculateHeadingRotation(position2d, playerNavigator) {
     // Update the last known position for the next frame's calculation
     playerState.lastX = position2d.x;
     playerState.lastY = position2d.y;
+}
+
+/**
+ * Converts a game heading (radians, protocol v2) to the navigator
+ * sprite's rotation. Isolated in one place on purpose: the exact zero
+ * point and sign of FFXI's heading against this sprite (drawn pointing
+ * up) must be calibrated in game; until then this is a first
+ * approximation and the delta-based inference remains the fallback when
+ * no heading arrives.
+ */
+function headingToNavigatorRotation(heading) {
+    return heading;
+}
+
+/**
+ * Applies a protocol-v2 heading to the navigator, keeping the movement
+ * bookkeeping (for the blink animation) from the position delta.
+ */
+function applyHeading(heading, position2d, playerNavigator) {
+    const dx = position2d.x - playerState.lastX;
+    const dy = position2d.y - playerState.lastY;
+    playerState.isMoving = Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1;
+    playerState.lastX = position2d.x;
+    playerState.lastY = position2d.y;
+    playerNavigator.rotation = headingToNavigatorRotation(heading);
 }
 
 /**
@@ -277,8 +306,10 @@ async function initialize() {
     // Enable sorting on the container to respect zIndex.
     mapContainer.sortableChildren = true;
 
-    // Load zone data and populate search
-    zones = window.ffxiAtlas.loadZones();
+    // Resolve the fallback map path and load zone data (both async now,
+    // served by the main process, issue #12)
+    No_Map = await window.ffxiAtlas.getMapPath('assets/maps/no_map.png');
+    zones = await window.ffxiAtlas.loadZones();
     Object.entries(zones).forEach(([zoneId, zone]) => {
         const option = document.createElement('option');
         // Use a more readable format for the display value
@@ -294,7 +325,7 @@ async function initialize() {
     mapSprite.zIndex = 0; // Set map to be at the bottom layer
     mapContainer.addChild(mapSprite);
 
-    const navigatorTexture = await PIXI.Assets.load(window.ffxiAtlas.getPath('/assets/compass/playerNavigator_3.png'));
+    const navigatorTexture = await PIXI.Assets.load(await window.ffxiAtlas.getPath('assets/compass/playerNavigator_3.png'));
     playerNavigator = new PIXI.Sprite(navigatorTexture);
     mapContainer.addChild(playerContainer);
     playerContainer.x = 0;
@@ -344,7 +375,7 @@ async function initialize() {
     });
 
     // Listener for position updates from the main process
-    window.ffxiAtlas.onPositionUpdate(async ({ x, y, z, zoneId }) => {
+    window.ffxiAtlas.onPositionUpdate(async ({ x, y, z, zoneId, name, heading }) => {
         if (!isTrackingEnabled) {
             return; // Do nothing if tracking is disabled
         }
@@ -366,9 +397,15 @@ async function initialize() {
         }
 
         // Update UI and player navigator position
-        updatePlayerDataUI({ x, y, z, zoneId, mapId: map.mapId });
+        updatePlayerDataUI({ x, y, z, zoneId, mapId: map.mapId, name });
         const position2d = gameToPixels(x, y, map);
-        calculateHeadingRotation(position2d, playerNavigator);
+        // Protocol v2 sends the real heading (#10); legacy CSV packets
+        // keep the delta-based inference.
+        if (typeof heading === 'number' && Number.isFinite(heading)) {
+            applyHeading(heading, position2d, playerNavigator);
+        } else {
+            calculateHeadingRotation(position2d, playerNavigator);
+        }
         playerNavigator.position.set(position2d.x, position2d.y);
     });
 }
