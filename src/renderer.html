@@ -4,10 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FFXI Atlas</title>
+  <script>
+        // Apply the saved theme before first paint to avoid a flash of
+        // the wrong theme (dark mode requested in issue #7).
+        try {
+            if (localStorage.getItem('ffxi-atlas-theme') === 'dark') {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+            }
+        } catch (e) { /* localStorage unavailable: keep the default theme */ }
+  </script>
   <link href="..\scripts\renderer\bootstrap.min.css" rel="stylesheet">
   <style>
         body {
-            background-color: #f0f2f5;
+            /* Bootstrap theme variables, so light and dark both work. */
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
         }
         #map-container canvas {
             width: 100% !important;
@@ -16,6 +27,33 @@
         }
         .card {
             margin-bottom: 1.5rem;
+        }
+        /* Full-window layout (issue #7, requested by @Xahtrog): on wide
+           screens the app fills the window with no page scroll; the map
+           column takes the available height and the side column scrolls
+           internally if its content is taller than the window. Below the
+           lg breakpoint the layout falls back to natural page flow. */
+        @media (min-width: 992px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            .app-layout {
+                height: calc(100vh - 2rem); /* body is p-3: 1rem top + 1rem bottom */
+            }
+            .app-layout > .row {
+                height: 100%;
+            }
+            .map-column,
+            .side-column {
+                height: 100%;
+            }
+            #map-container {
+                height: 100%;
+            }
+            .side-column {
+                overflow-y: auto;
+            }
         }
         .related-map-thumb {
             cursor: pointer;
@@ -41,15 +79,15 @@
     </style>
 </head>
 <body class="p-3">
-    <div class="container-fluid">
+    <div class="container-fluid app-layout">
         <div class="row">
             <!-- Left Column: Map Display -->
-            <div class="col-lg-8">
+            <div class="col-lg-8 map-column">
                 <div id="map-container" class="shadow-sm"></div>
             </div>
 
             <!-- Right Column: Controls and Data -->
-            <div class="col-lg-4">
+            <div class="col-lg-4 side-column">
                 <!-- Mode Control Card -->
                 <div class="card shadow-sm">
                     <div class="card-body">
@@ -59,6 +97,18 @@
                             <label class="form-check-label" for="tracking-mode-switch">Real-time Tracking</label>
                         </div>
                         <small class="form-text text-muted">Toggle to enable or disable live player tracking.</small>
+                        <!-- Follow-cam (issue #7, requested by @TeldinStarstorm) -->
+                        <div class="form-check form-switch fs-5 mt-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="follow-toggle">
+                            <label class="form-check-label" for="follow-toggle">Follow Player</label>
+                        </div>
+                        <small class="form-text text-muted">Keep the map centered on you, at your current zoom. Dragging the map turns it off.</small>
+                        <!-- Dark mode (issue #7, requested by @TeldinStarstorm) -->
+                        <div class="form-check form-switch fs-5 mt-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="theme-toggle">
+                            <label class="form-check-label" for="theme-toggle">Dark Mode</label>
+                        </div>
+                        <small class="form-text text-muted">Toggle the dark theme. Your choice is remembered.</small>
                         <div class="form-check form-switch fs-5 mt-2">
                             <input class="form-check-input" type="checkbox" role="switch" id="grid-toggle">
                             <label class="form-check-label" for="grid-toggle">Coordinate Grid</label>
@@ -68,6 +118,10 @@
                             <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
                             <button type="button" class="btn btn-outline-secondary" id="zoom-reset-btn">Reset view</button>
                             <button type="button" class="btn btn-outline-secondary" id="zoom-in-btn">+</button>
+                        </div>
+                        <!-- Fullscreen toggle (issue #7, requested by @Xahtrog) -->
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-outline-secondary" id="fullscreen-btn">Fullscreen</button>
                         </div>
                     </div>
                 </div>

@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { gameToPixels, pixelsToGame, gridLinePositions } = require('../src/coords');
+const { gameToPixels, pixelsToGame, gridLinePositions, panToCenter } = require('../src/coords');
 
 // The formula the renderer used before this change (issue #11).
 function oldGameToPixels(x, y, map) {
@@ -61,6 +61,37 @@ test('invalid input falls back safely', () => {
   assert.deepEqual(gameToPixels(1, 2, { scale: 1 }, 2048), { x: 0, y: 0 });
   assert.equal(pixelsToGame(1, 2, { scale: 0, offsetX: 0, offsetY: 0 }, 2048), null);
   assert.equal(pixelsToGame(1, 2, maps[0], 0), null);
+});
+
+test('panToCenter centers the point exactly at the given scale', () => {
+  const baseOffset = { x: 40, y: 20 }; // base fit position of the container
+  const viewport = { width: 1024, height: 768 };
+  const point = { x: 700, y: 300 };    // player position, container-local px
+
+  // Base fit 0.5 with a user zoom of 3 -> total scale 1.5.
+  const totalScale = 0.5 * 3;
+  const pan = panToCenter(point, baseOffset, totalScale, viewport);
+  // screen = base + pan + local * scale must be the viewport center.
+  assert.equal(baseOffset.x + pan.x + point.x * totalScale, viewport.width / 2);
+  assert.equal(baseOffset.y + pan.y + point.y * totalScale, viewport.height / 2);
+
+  // The scale is an input, not something the function picks: the same
+  // point at zoom 1 (total scale 0.5) needs a different pan, and that
+  // pan also centers exactly at that scale.
+  const panZoom1 = panToCenter(point, baseOffset, 0.5, viewport);
+  assert.notDeepEqual(panZoom1, pan);
+  assert.equal(baseOffset.x + panZoom1.x + point.x * 0.5, viewport.width / 2);
+  assert.equal(baseOffset.y + panZoom1.y + point.y * 0.5, viewport.height / 2);
+});
+
+test('panToCenter rejects invalid input', () => {
+  const base = { x: 0, y: 0 };
+  const view = { width: 100, height: 100 };
+  assert.equal(panToCenter(null, base, 1, view), null);
+  assert.equal(panToCenter({ x: 0, y: 0 }, base, 0, view), null);
+  assert.equal(panToCenter({ x: 0, y: 0 }, base, -1, view), null);
+  assert.equal(panToCenter({ x: 0, y: 0 }, base, 1, { width: 0, height: 100 }), null);
+  assert.equal(panToCenter({ x: NaN, y: 0 }, base, 1, view), null);
 });
 
 test('grid lines are spaced by the game-coordinate step', () => {

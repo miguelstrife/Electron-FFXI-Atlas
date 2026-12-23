@@ -109,5 +109,34 @@
     return { vertical, horizontal };
   }
 
-  return { REFERENCE_WIDTH, textureFactor, gameToPixels, pixelsToGame, gridLinePositions };
+  /**
+   * Pan offsets that place a container-local point at the center of the
+   * viewport (follow-cam, issue #7). The container transform is:
+   *
+   *     screen = baseOffset + pan + local * totalScale
+   *
+   * Solving for screen = viewport / 2 gives the pan below. The total
+   * scale (base fit scale * user zoom) is an input and is never
+   * modified: following the player must not change the user's zoom.
+   * No clamping is applied: at high zoom near a map edge the view may
+   * show some area outside the map, which is preferable to the view
+   * refusing to center on the player.
+   * Returns {x, y} or null for invalid input.
+   */
+  function panToCenter(localPoint, baseOffset, totalScale, viewport) {
+    if (!localPoint || !baseOffset || !viewport ||
+        !Number.isFinite(localPoint.x) || !Number.isFinite(localPoint.y) ||
+        !Number.isFinite(baseOffset.x) || !Number.isFinite(baseOffset.y) ||
+        !Number.isFinite(totalScale) || totalScale <= 0 ||
+        !Number.isFinite(viewport.width) || !Number.isFinite(viewport.height) ||
+        viewport.width <= 0 || viewport.height <= 0) {
+      return null;
+    }
+    return {
+      x: viewport.width / 2 - baseOffset.x - localPoint.x * totalScale,
+      y: viewport.height / 2 - baseOffset.y - localPoint.y * totalScale,
+    };
+  }
+
+  return { REFERENCE_WIDTH, textureFactor, gameToPixels, pixelsToGame, gridLinePositions, panToCenter };
 });

@@ -25,6 +25,12 @@ let panY = 0;
 let gridEnabled = false;
 let gridGraphics = null;
 
+// --- Follow-cam state (issue #7, requested by @TeldinStarstorm) ---
+// While follow is on, every position update re-centers the view on the
+// player, keeping the user's zoom. Any manual drag turns it off.
+let followEnabled = false;
+let lastPlayerLocal = null; // Last player position, container-local px
+
 // --- PIXI App Setup ---
 const app = new PIXI.Application();
 const mapContainer = new PIXI.Container();
@@ -41,9 +47,12 @@ const playerDataMapId = document.getElementById('player-data-map-id');
 const playerDataCoords = document.getElementById('player-data-coords');
 const playerDataClickCoords = document.getElementById('player-data-click-coords');
 const gridToggle = document.getElementById('grid-toggle');
+const followToggle = document.getElementById('follow-toggle');
+const themeToggle = document.getElementById('theme-toggle');
 const zoomInBtn = document.getElementById('zoom-in-btn');
 const zoomOutBtn = document.getElementById('zoom-out-btn');
 const zoomResetBtn = document.getElementById('zoom-reset-btn');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
 // UI references for the related maps feature
 const relatedMapsContainer = document.getElementById('related-maps-container');
 const relatedMapsLoader = document.getElementById('related-maps-loader');
@@ -119,6 +128,52 @@ function resetView() {
     panX = 0;
     panY = 0;
     resizeAndCenterMap();
+}
+
+/**
+ * Turns follow-cam on or off, keeping the switch in sync. Follow needs
+ * live tracking; without it the flag is forced off (issue #7).
+ */
+function setFollowEnabled(enabled) {
+    followEnabled = Boolean(enabled) && isTrackingEnabled;
+    if (followToggle) {
+        followToggle.checked = followEnabled;
+    }
+}
+
+/**
+ * Keeps the follow switch usable only while tracking is on, and forces
+ * follow off when tracking stops. Call after any tracking state change.
+ */
+function refreshFollowAvailability() {
+    if (followToggle) {
+        followToggle.disabled = !isTrackingEnabled;
+    }
+    if (!isTrackingEnabled && followEnabled) {
+        setFollowEnabled(false);
+    }
+}
+
+/**
+ * Re-centers the view on the last known player position, preserving the
+ * user's zoom (only the pan changes). No-op before the first position
+ * update has arrived.
+ */
+function centerOnPlayer() {
+    if (!lastPlayerLocal) {
+        return;
+    }
+    const pan = window.AtlasCoords.panToCenter(
+        lastPlayerLocal,
+        { x: baseX, y: baseY },
+        baseScale * zoomFactor,
+        app.renderer.screen
+    );
+    if (pan) {
+        panX = pan.x;
+        panY = pan.y;
+        applyViewTransform();
+    }
 }
 
 /**
@@ -295,6 +350,7 @@ function updateRelatedMapsUI(zoneId) {
                 trackingSwitch.checked = false;
                 isTrackingEnabled = false;
                 playerNavigator.visible = false;
+                refreshFollowAvailability();
             });
 
             // Append badge and image to the wrapper
@@ -418,6 +474,11 @@ function setupViewControls() {
             dragState.moved = true;
         }
         if (dragState.moved) {
+            // A manual drag takes over the view: follow-cam turns off
+            // (and its switch unchecks) instead of fighting the user.
+            if (followEnabled) {
+                setFollowEnabled(false);
+            }
             panX = dragState.panX + dx;
             panY = dragState.panY + dy;
             applyViewTransform();
@@ -448,12 +509,65 @@ function setupViewControls() {
         zoomOutBtn.addEventListener('click', () => zoomAt({ x: app.renderer.screen.width / 2, y: app.renderer.screen.height / 2 }, 1 / 1.25));
     }
     if (zoomResetBtn) {
-        zoomResetBtn.addEventListener('click', resetView);
+        zoomResetBtn.addEventListener('click', () => {
+            resetView();
+            // Reset also re-centers on the player and re-enables follow
+            // (when tracking is on): "fitted view + following me" is the
+            // fastest way back to a known-good view (issue #7).
+            if (isTrackingEnabled) {
+                setFollowEnabled(true);
+                centerOnPlayer();
+            }
+        });
+    }
+    if (followToggle) {
+        followToggle.addEventListener('change', (event) => {
+            // Re-centering happens on the next position update (they
+            // stream in continuously while playing).
+            setFollowEnabled(event.target.checked);
+        });
+    }
+    if (themeToggle) {
+        // Dark mode (issue #7, requested by @TeldinStarstorm). The saved
+        // theme is applied before first paint by the inline script in
+        // renderer.html; here we only sync the switch and persist
+        // changes. Bootstrap 5.3 does the rest via data-bs-theme.
+        themeToggle.checked = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        themeToggle.addEventListener('change', (event) => {
+            const theme = event.target.checked ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            try {
+                localStorage.setItem('ffxi-atlas-theme', theme);
+            } catch (e) { /* persistence is best-effort */ }
+        });
     }
     if (gridToggle) {
         gridToggle.addEventListener('change', (event) => {
             gridEnabled = event.target.checked;
             redrawGrid();
+        });
+    }
+    if (fullscreenBtn) {
+        // Fullscreen toggle (issue #7, requested by @Xahtrog). Uses the
+        // standard Fullscreen API on the renderer document only; the main
+        // process and preload are not involved.
+        fullscreenBtn.addEventListener('click', () => {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                const request = document.documentElement.requestFullscreen();
+                if (request && typeof request.catch === 'function') {
+                    request.catch(() => { /* fullscreen denied: stay windowed */ });
+                }
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            fullscreenBtn.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+            // The canvas CSS tracks its container (width/height: 100%), and
+            // PIXI's own 'resize' hook also recomputes the base fit; call it
+            // here as well so the fitted view is correct immediately after
+            // the layout change.
+            resizeAndCenterMap();
         });
     }
 }
@@ -515,6 +629,7 @@ async function initialize() {
     resizeAndCenterMap(); // Call once for initial sizing
 
     setupViewControls();
+    refreshFollowAvailability(); // Tracking starts on: follow is available
 
     // --- Event Listeners ---
 
@@ -522,6 +637,7 @@ async function initialize() {
     trackingSwitch.addEventListener('change', (event) => {
         isTrackingEnabled = event.target.checked;
         playerNavigator.visible = isTrackingEnabled;
+        refreshFollowAvailability();
         if (!isTrackingEnabled) {
             // Clear player data when tracking is off
             updatePlayerDataUI({});
@@ -540,6 +656,7 @@ async function initialize() {
             trackingSwitch.checked = false;
             isTrackingEnabled = false;
             playerNavigator.visible = false;
+            refreshFollowAvailability();
             loadMap(zoneId, 1);
             updatePlayerDataUI({ mapId: zoneId, zoneId: zoneId});
             // currentZoneId = zoneId;
@@ -574,6 +691,13 @@ async function initialize() {
         const position2d = gameToPixels(x, y, map);
         calculateHeadingRotation(position2d, playerNavigator);
         playerNavigator.position.set(position2d.x, position2d.y);
+
+        // Follow-cam (issue #7): keep the player centered at the user's
+        // current zoom by adjusting only the pan.
+        lastPlayerLocal = position2d;
+        if (followEnabled) {
+            centerOnPlayer();
+        }
     });
 }
 
