@@ -59,6 +59,16 @@
                             <label class="form-check-label" for="tracking-mode-switch">Real-time Tracking</label>
                         </div>
                         <small class="form-text text-muted">Toggle to enable or disable live player tracking.</small>
+                        <div class="form-check form-switch fs-5 mt-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="grid-toggle">
+                            <label class="form-check-label" for="grid-toggle">Coordinate Grid</label>
+                        </div>
+                        <small class="form-text text-muted">Show the game coordinate grid over the map. Scroll to zoom, drag to pan, click the map to inspect its game coordinates.</small>
+                        <div class="btn-group mt-2" role="group" aria-label="Zoom controls">
+                            <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
+                            <button type="button" class="btn btn-outline-secondary" id="zoom-reset-btn">Reset view</button>
+                            <button type="button" class="btn btn-outline-secondary" id="zoom-in-btn">+</button>
+                        </div>
                     </div>
                 </div>
 
@@ -79,6 +89,10 @@
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             Coordinates (X, Y, Z)
                             <span id="player-data-coords" class="badge bg-secondary rounded-pill">N/A</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Map Click (X, Y)
+                            <span id="player-data-click-coords" class="badge bg-info rounded-pill">N/A</span>
                         </li>
                     </ul>
                 </div>
@@ -116,6 +130,8 @@
     <!-- PIXI and Bootstrap JS -->
     <script src="..\scripts\renderer\pixi.min.js"></script>
     <script src="..\scripts\renderer\bootstrap.bundle.min.js"></script>
+    <!-- Pure coordinate conversions (also used by the Node tests) -->
+    <script src="coords.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>

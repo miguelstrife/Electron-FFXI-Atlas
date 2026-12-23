@@ -1,0 +1,113 @@
+'use strict';
+
+/**
+ * Pure coordinate conversions between FFXI game coordinates and map pixels.
+ *
+ * The zone data in data/zonesWithMaps.json expresses each map in a
+ * 512-unit reference space: pixel = offset + scale * gameCoord.
+ * A loaded map texture is wider than that reference space, so every
+ * conversion is scaled by:
+ *
+ *     factor = textureWidth / 512
+ *
+ * With a 2048px texture the factor is 4, which reproduces exactly the
+ * historical renderer formula (it multiplied by 2 twice). With a 1024px
+ * texture the factor is 2 and every result is half.
+ *
+ * This module is environment-agnostic: it works as a CommonJS module in
+ * Node (tests) and as a classic browser script (window.AtlasCoords).
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.AtlasCoords = api;
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  const REFERENCE_WIDTH = 512;
+
+  function textureFactor(textureWidth) {
+    if (typeof textureWidth !== 'number' || !Number.isFinite(textureWidth) || textureWidth <= 0) {
+      return null;
+    }
+    return textureWidth / REFERENCE_WIDTH;
+  }
+
+  function isValidMap(map) {
+    return (
+      map !== null &&
+      typeof map === 'object' &&
+      Number.isFinite(map.scale) &&
+      Number.isFinite(map.offsetX) &&
+      Number.isFinite(map.offsetY)
+    );
+  }
+
+  /**
+   * Game coordinates -> texture pixel coordinates.
+   * Returns {x: 0, y: 0} for invalid input, like the original renderer.
+   */
+  function gameToPixels(x, y, map, textureWidth) {
+    const factor = textureFactor(textureWidth);
+    if (!isValidMap(map) || factor === null || !Number.isFinite(x) || !Number.isFinite(y)) {
+      return { x: 0, y: 0 };
+    }
+    return {
+      x: factor * (map.offsetX + map.scale * x),
+      y: factor * (map.offsetY - map.scale * y),
+    };
+  }
+
+  /**
+   * Texture pixel coordinates -> game coordinates (inverse of gameToPixels).
+   * Returns null for invalid input (including a zero scale).
+   */
+  function pixelsToGame(px, py, map, textureWidth) {
+    const factor = textureFactor(textureWidth);
+    if (!isValidMap(map) || factor === null || map.scale === 0 ||
+        !Number.isFinite(px) || !Number.isFinite(py)) {
+      return null;
+    }
+    return {
+      x: (px / factor - map.offsetX) / map.scale,
+      y: (map.offsetY - py / factor) / map.scale,
+    };
+  }
+
+  /**
+   * Pixel positions of the game-coordinate grid lines covering a texture.
+   * Lines are drawn every `step` game units (default 10, the in-game grid).
+   * Returns { vertical: [{game, px}], horizontal: [{game, py}] } or null.
+   */
+  function gridLinePositions(map, textureWidth, textureHeight, step) {
+    const factor = textureFactor(textureWidth);
+    if (!isValidMap(map) || factor === null || map.scale === 0 ||
+        !Number.isFinite(textureHeight) || textureHeight <= 0) {
+      return null;
+    }
+    const gridStep = Number.isFinite(step) && step > 0 ? step : 10;
+
+    const topLeft = pixelsToGame(0, 0, map, textureWidth);
+    const bottomRight = pixelsToGame(textureWidth, textureHeight, map, textureWidth);
+    if (!topLeft || !bottomRight) {
+      return null;
+    }
+
+    const vertical = [];
+    const firstX = Math.ceil(Math.min(topLeft.x, bottomRight.x) / gridStep) * gridStep;
+    for (let gx = firstX; gx <= Math.max(topLeft.x, bottomRight.x); gx += gridStep) {
+      vertical.push({ game: gx, px: gameToPixels(gx, 0, map, textureWidth).x });
+    }
+
+    const horizontal = [];
+    const firstY = Math.ceil(Math.min(topLeft.y, bottomRight.y) / gridStep) * gridStep;
+    for (let gy = firstY; gy <= Math.max(topLeft.y, bottomRight.y); gy += gridStep) {
+      horizontal.push({ game: gy, py: gameToPixels(0, gy, map, textureWidth).y });
+    }
+
+    return { vertical, horizontal };
+  }
+
+  return { REFERENCE_WIDTH, textureFactor, gameToPixels, pixelsToGame, gridLinePositions };
+});

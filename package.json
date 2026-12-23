@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "electron .",
     "start": "electron-forge start",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish"
