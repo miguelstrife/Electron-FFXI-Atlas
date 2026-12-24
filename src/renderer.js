@@ -1,11 +1,37 @@
 // --- Constants and State ---
 const PlayerNavigatorInit = { X: 512, Y: 512 };
-const No_Map = window.ffxiAtlas.getPath('assets/maps/no_map.png');
+// Resolved asynchronously in initialize(): resource paths are validated
+// and built by the main process now (issue #12).
+let No_Map = '';
 let isTrackingEnabled = true;
 let zones = {}; // Will be loaded from file
 let playerState = { lastX: 0, lastY: 0, isMoving: false };
 let currentZoneId = -1;
 let currentMapId = -1;
+let currentMap = null; // Map object of the currently displayed map
+let currentTextureWidth = 2048; // Width of the loaded map texture (issue #11)
+
+// --- View transform state (issue #8) ---
+// The container transform is: base fit (computed in resizeAndCenterMap)
+// multiplied by the user's zoom, plus the user's pan offset. Tracking
+// updates never touch this state; only loadMap and resize reset/recompute
+// the base fit, and resetView() clears zoom/pan.
+let baseScale = 1;
+let baseX = 0;
+let baseY = 0;
+let zoomFactor = 1;
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 8;
+let panX = 0;
+let panY = 0;
+let gridEnabled = false;
+let gridGraphics = null;
+
+// --- Follow-cam state (issue #7, requested by @TeldinStarstorm) ---
+// While follow is on, every position update re-centers the view on the
+// player, keeping the user's zoom. Any manual drag turns it off.
+let followEnabled = false;
+let lastPlayerLocal = null; // Last player position, container-local px
 
 // --- PIXI App Setup ---
 const app = new PIXI.Application();
@@ -21,9 +47,18 @@ const zoneDatalist = document.getElementById('zone-datalist-options');
 const playerDataZoneName = document.getElementById('player-data-zone-name');
 const playerDataMapId = document.getElementById('player-data-map-id');
 const playerDataCoords = document.getElementById('player-data-coords');
+const playerDataClickCoords = document.getElementById('player-data-click-coords');
+const gridToggle = document.getElementById('grid-toggle');
+const followToggle = document.getElementById('follow-toggle');
+const themeToggle = document.getElementById('theme-toggle');
+const zoomInBtn = document.getElementById('zoom-in-btn');
+const zoomOutBtn = document.getElementById('zoom-out-btn');
+const zoomResetBtn = document.getElementById('zoom-reset-btn');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
 // UI references for the related maps feature
 const relatedMapsContainer = document.getElementById('related-maps-container');
 const relatedMapsLoader = document.getElementById('related-maps-loader');
+const relatedMapsCard = document.getElementById('related-maps-card');
 
 // --- Functions ---
 
@@ -34,10 +69,10 @@ const relatedMapsLoader = document.getElementById('related-maps-loader');
  * @param {object} zone - The zone object containing all its maps.
  * @returns {string} The formatted asset URL.
  */
-function getMapAssetUrl(mapName, mapId, zone) {
+async function getMapAssetUrl(mapName, mapId, zone) {
     const hasMultipleMaps = Object.keys(zone.maps).length > 1;
     const mapFileName = `${mapName}${hasMultipleMaps ? `_${mapId}` : ''}.png`;
-    return window.ffxiAtlas.getPath(`assets/maps/${mapFileName}`);
+    return window.ffxiAtlas.getMapPath(`assets/maps/${mapFileName}`);
 }
 
 /**
@@ -61,19 +96,147 @@ function startPlayerNavigatorAnimation() {
 }
 
 /**
- * Scales and centers the main map container to fit the canvas.
- * This preserves the map's aspect ratio.
+ * Applies the current view transform (base fit * user zoom + user pan)
+ * to the map container. Player and grid live inside the same container,
+ * so they follow the same transform.
+ */
+function applyViewTransform() {
+    mapContainer.scale.set(baseScale * zoomFactor);
+    mapContainer.x = baseX + panX;
+    mapContainer.y = baseY + panY;
+}
+
+/**
+ * Computes the base fit (scale and centering that fit the whole map in
+ * the canvas, preserving aspect ratio) and reapplies the view transform.
+ * The user's zoom/pan are preserved; only loadMap resets them.
  */
 function resizeAndCenterMap() {
     const { width, height } = app.renderer.screen;
     if (mapContainer && mapSprite && mapSprite.texture.valid) {
         const mapWidth = mapSprite.texture.width;
         const mapHeight = mapSprite.texture.height;
-        const scale = Math.min(width / mapWidth, height / mapHeight);
-        mapContainer.scale.set(scale);
-        mapContainer.x = (width - mapContainer.width) / 2;
-        mapContainer.y = (height - mapContainer.height) / 2;
+        baseScale = Math.min(width / mapWidth, height / mapHeight);
+        baseX = (width - mapWidth * baseScale) / 2;
+        baseY = (height - mapHeight * baseScale) / 2;
+        applyViewTransform();
     }
+}
+
+/**
+ * Clears the user's zoom and pan, returning to the fitted view.
+ */
+function resetView() {
+    zoomFactor = 1;
+    panX = 0;
+    panY = 0;
+    resizeAndCenterMap();
+}
+
+/**
+ * Turns follow-cam on or off, keeping the switch in sync. Follow needs
+ * live tracking; without it the flag is forced off (issue #7).
+ */
+function setFollowEnabled(enabled) {
+    followEnabled = Boolean(enabled) && isTrackingEnabled;
+    if (followToggle) {
+        followToggle.checked = followEnabled;
+    }
+}
+
+/**
+ * Keeps the follow switch usable only while tracking is on, and forces
+ * follow off when tracking stops. Call after any tracking state change.
+ */
+function refreshFollowAvailability() {
+    if (followToggle) {
+        followToggle.disabled = !isTrackingEnabled;
+    }
+    if (!isTrackingEnabled && followEnabled) {
+        setFollowEnabled(false);
+    }
+}
+
+/**
+ * Re-centers the view on the last known player position, preserving the
+ * user's zoom (only the pan changes). No-op before the first position
+ * update has arrived.
+ */
+function centerOnPlayer() {
+    if (!lastPlayerLocal) {
+        return;
+    }
+    const pan = window.AtlasCoords.panToCenter(
+        lastPlayerLocal,
+        { x: baseX, y: baseY },
+        baseScale * zoomFactor,
+        app.renderer.screen
+    );
+    if (pan) {
+        panX = pan.x;
+        panY = pan.y;
+        applyViewTransform();
+    }
+}
+
+/**
+ * Zooms around a canvas point (e.g. the cursor), keeping the world
+ * point under it stationary. factor > 1 zooms in, < 1 zooms out.
+ */
+function zoomAt(canvasPoint, factor) {
+    const newZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomFactor * factor));
+    if (newZoom === zoomFactor) {
+        return;
+    }
+    // World (container-local) point currently under the canvas point.
+    const worldX = (canvasPoint.x - mapContainer.x) / mapContainer.scale.x;
+    const worldY = (canvasPoint.y - mapContainer.y) / mapContainer.scale.y;
+    zoomFactor = newZoom;
+    applyViewTransform();
+    // Re-anchor so the same world point stays under the canvas point.
+    panX += canvasPoint.x - (mapContainer.x + worldX * mapContainer.scale.x);
+    panY += canvasPoint.y - (mapContainer.y + worldY * mapContainer.scale.y);
+    applyViewTransform();
+}
+
+/**
+ * Draws the game-coordinate grid over the current map (issue #8).
+ * Lines are spaced in game units; the step grows for very large maps so
+ * the line count stays readable.
+ */
+function redrawGrid() {
+    if (!gridGraphics) {
+        return;
+    }
+    gridGraphics.clear();
+    if (!gridEnabled || !currentMap || !mapSprite || !mapSprite.texture.valid) {
+        return;
+    }
+    const textureWidth = mapSprite.texture.width;
+    const textureHeight = mapSprite.texture.height;
+    const origin = window.AtlasCoords.pixelsToGame(0, 0, currentMap, textureWidth);
+    const corner = window.AtlasCoords.pixelsToGame(textureWidth, textureHeight, currentMap, textureWidth);
+    if (!origin || !corner) {
+        return;
+    }
+    let step = 10;
+    while (Math.abs(corner.x - origin.x) / step > 128) {
+        step *= 2;
+    }
+    const grid = window.AtlasCoords.gridLinePositions(currentMap, textureWidth, textureHeight, step);
+    if (!grid) {
+        return;
+    }
+    gridGraphics.setStrokeStyle({ width: 1, color: 0xffffff, alpha: 0.25 });
+    for (const line of grid.vertical) {
+        gridGraphics.moveTo(line.px, 0);
+        gridGraphics.lineTo(line.px, textureHeight);
+    }
+    for (const line of grid.horizontal) {
+        gridGraphics.moveTo(0, line.py);
+        gridGraphics.lineTo(textureWidth, line.py);
+    }
+    gridGraphics.stroke();
 }
 
 /**
@@ -88,11 +251,9 @@ function gameToPixels(x, y, map) {
         console.warn('Invalid map data for conversion:', map);
         return { x: 0, y: 0 };
     }
-    // Convert game coordinates to pixel coordinates based on the map's scale and offset
-    let posX = 2 * (map.offsetX + map.scale * x);
-    let posY = 2 * (map.offsetY - map.scale * y);
-   
-    return { x: posX * 2, y: posY * 2 };
+    // The conversion factor is derived from the loaded texture's width
+    // (see src/coords.js, issue #11) instead of the old fixed x4.
+    return window.AtlasCoords.gameToPixels(x, y, map, currentTextureWidth);
 }
 
 /**
@@ -106,12 +267,14 @@ async function loadMap(zoneId, mapId) {
     
     const zone = zones[zoneId];
     let mapPath = No_Map;
+    currentMap = null;
 
     if (zone) {
         const map = zone.maps[mapId - 1];
         if (map) {
+            currentMap = map;
             // Use helper function to get the map path
-            mapPath = getMapAssetUrl(zone.mapName, mapId, zone);
+            mapPath = await getMapAssetUrl(zone.mapName, mapId, zone);
         }
     }
 
@@ -121,8 +284,18 @@ async function loadMap(zoneId, mapId) {
         console.error(`Failed to load map: ${mapPath}`, error);
         mapSprite.texture = await PIXI.Assets.load(No_Map);
     }
-    
+
+    // Remember the real texture size for coordinate conversion (#11) and
+    // start each map from the fitted view: manual zoom/pan reset here,
+    // and only here (tracking updates must not fight the user, #8).
+    if (mapSprite.texture && mapSprite.texture.width) {
+        currentTextureWidth = mapSprite.texture.width;
+    }
+    zoomFactor = 1;
+    panX = 0;
+    panY = 0;
     resizeAndCenterMap();
+    redrawGrid();
     updateRelatedMapsUI(zoneId); // Refresh related maps to show active one
 }
 
@@ -133,6 +306,14 @@ async function loadMap(zoneId, mapId) {
 function updateRelatedMapsUI(zoneId) {
     relatedMapsContainer.innerHTML = ''; // Clear previous maps
     const zone = zones[zoneId];
+    const maps = zone && zone.maps ? Object.values(zone.maps) : [];
+
+    // Related Maps only makes sense when the zone has another map to
+    // relate to; a single-map zone hides the whole panel (issue #26).
+    if (relatedMapsCard) {
+        relatedMapsCard.classList.toggle('d-none', maps.length <= 1);
+    }
+
     if (!zone || !zone.maps) {
         relatedMapsLoader.classList.add('d-none');
         return;
@@ -140,13 +321,11 @@ function updateRelatedMapsUI(zoneId) {
 
     relatedMapsLoader.classList.remove('d-none'); // Show loader
 
-    const maps = Object.values(zone.maps);
-
-    setTimeout(() => {
-        maps.forEach(map => {
+    setTimeout(async () => {
+        for (const map of maps) {
             const mapId = map.mapId;
             const mapName = zone.mapName;
-            const mapPath = getMapAssetUrl(mapName, mapId, zone);
+            const mapPath = await getMapAssetUrl(mapName, mapId, zone);
 
             const col = document.createElement('div');
             col.className = 'col';
@@ -180,6 +359,7 @@ function updateRelatedMapsUI(zoneId) {
                 trackingSwitch.checked = false;
                 isTrackingEnabled = false;
                 playerNavigator.visible = false;
+                refreshFollowAvailability();
             });
 
             // Append badge and image to the wrapper
@@ -189,7 +369,7 @@ function updateRelatedMapsUI(zoneId) {
             // Append the wrapper to the column
             col.appendChild(wrapper);
             relatedMapsContainer.appendChild(col);
-        });
+        }
         relatedMapsLoader.classList.add('d-none'); // Hide loader
     }, 10);
 }
@@ -200,7 +380,9 @@ function updateRelatedMapsUI(zoneId) {
  */
 function updatePlayerDataUI(data) {
     const zone = zones[data.zoneId];
-    playerDataZoneName.textContent = zone ? zone.mapName.replace(/_/g, ' ') : 'Unknown';
+    const zoneLabel = zone ? zone.mapName.replace(/_/g, ' ') : 'Unknown';
+    // With protocol v2 the character name travels in the packet (#10).
+    playerDataZoneName.textContent = data.name ? `${data.name} · ${zoneLabel}` : zoneLabel;
     playerDataMapId.textContent = data.mapId || 'N/A';
     playerDataCoords.textContent = data.x ? `${data.x.toFixed(2)}, ${data.y.toFixed(2)}, ${data.z.toFixed(2)}` : 'N/A';
 }
@@ -227,6 +409,31 @@ function calculateHeadingRotation(position2d, playerNavigator) {
     // Update the last known position for the next frame's calculation
     playerState.lastX = position2d.x;
     playerState.lastY = position2d.y;
+}
+
+/**
+ * Converts a game heading (radians, protocol v2) to the navigator
+ * sprite's rotation. Isolated in one place on purpose: the exact zero
+ * point and sign of FFXI's heading against this sprite (drawn pointing
+ * up) must be calibrated in game; until then this is a first
+ * approximation and the delta-based inference remains the fallback when
+ * no heading arrives.
+ */
+function headingToNavigatorRotation(heading) {
+    return heading;
+}
+
+/**
+ * Applies a protocol-v2 heading to the navigator, keeping the movement
+ * bookkeeping (for the blink animation) from the position delta.
+ */
+function applyHeading(heading, position2d, playerNavigator) {
+    const dx = position2d.x - playerState.lastX;
+    const dy = position2d.y - playerState.lastY;
+    playerState.isMoving = Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1;
+    playerState.lastX = position2d.x;
+    playerState.lastY = position2d.y;
+    playerNavigator.rotation = headingToNavigatorRotation(heading);
 }
 
 /**
@@ -264,11 +471,183 @@ function getMapIdFromPlayerPosition(playerPosition, zone) {
 }
 
 /**
+ * Wires the view controls (issue #8): wheel zoom centered on the cursor,
+ * drag to pan, zoom buttons, grid toggle and click-to-inspect game
+ * coordinates. Attached to the canvas DOM element; coordinates are
+ * converted through the container transform so they stay correct at any
+ * zoom/pan.
+ */
+function setupViewControls() {
+    const canvas = app.canvas;
+    const canvasPoint = (event) => {
+        const rect = canvas.getBoundingClientRect();
+        // The canvas CSS size can differ from its pixel size; normalize.
+        return {
+            x: (event.clientX - rect.left) * (canvas.width / rect.width),
+            y: (event.clientY - rect.top) * (canvas.height / rect.height),
+        };
+    };
+
+    canvas.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        zoomAt(canvasPoint(event), event.deltaY < 0 ? 1.1 : 1 / 1.1);
+    }, { passive: false });
+
+    // Drag to pan; a press that barely moves counts as a click.
+    let dragState = null;
+    canvas.addEventListener('pointerdown', (event) => {
+        dragState = { startX: event.clientX, startY: event.clientY, panX, panY, moved: false };
+        canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+        if (!dragState) {
+            return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const dx = (event.clientX - dragState.startX) * (canvas.width / rect.width);
+        const dy = (event.clientY - dragState.startY) * (canvas.height / rect.height);
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            dragState.moved = true;
+        }
+        if (dragState.moved) {
+            // A manual drag takes over the view: follow-cam turns off
+            // (and its switch unchecks) instead of fighting the user.
+            if (followEnabled) {
+                setFollowEnabled(false);
+            }
+            panX = dragState.panX + dx;
+            panY = dragState.panY + dy;
+            applyViewTransform();
+        }
+    });
+    canvas.addEventListener('pointerup', (event) => {
+        const wasDrag = dragState && dragState.moved;
+        dragState = null;
+        if (wasDrag || !currentMap) {
+            return;
+        }
+        // Click: canvas point -> container-local (texture) pixels -> game.
+        const point = canvasPoint(event);
+        const local = {
+            x: (point.x - mapContainer.x) / mapContainer.scale.x,
+            y: (point.y - mapContainer.y) / mapContainer.scale.y,
+        };
+        const game = window.AtlasCoords.pixelsToGame(local.x, local.y, currentMap, currentTextureWidth);
+        if (game && playerDataClickCoords) {
+            playerDataClickCoords.textContent = `${game.x.toFixed(2)}, ${game.y.toFixed(2)}`;
+        }
+    });
+
+    if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => zoomAt({ x: app.renderer.screen.width / 2, y: app.renderer.screen.height / 2 }, 1.25));
+    }
+    if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => zoomAt({ x: app.renderer.screen.width / 2, y: app.renderer.screen.height / 2 }, 1 / 1.25));
+    }
+    if (zoomResetBtn) {
+        zoomResetBtn.addEventListener('click', () => {
+            resetView();
+            // Reset also re-centers on the player and re-enables follow
+            // (when tracking is on): "fitted view + following me" is the
+            // fastest way back to a known-good view (issue #7).
+            if (isTrackingEnabled) {
+                setFollowEnabled(true);
+                centerOnPlayer();
+            }
+        });
+    }
+    if (followToggle) {
+        followToggle.addEventListener('change', (event) => {
+            // Re-centering happens on the next position update (they
+            // stream in continuously while playing).
+            setFollowEnabled(event.target.checked);
+        });
+    }
+    if (themeToggle) {
+        // Dark mode (issue #7, requested by @TeldinStarstorm). The saved
+        // theme is applied before first paint by the inline script in
+        // renderer.html; here we only sync the switch and persist
+        // changes. Bootstrap 5.3 does the rest via data-bs-theme.
+        themeToggle.checked = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        themeToggle.addEventListener('change', (event) => {
+            const theme = event.target.checked ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            try {
+                localStorage.setItem('ffxi-atlas-theme', theme);
+            } catch (e) { /* persistence is best-effort */ }
+        });
+    }
+    // Collapsible sidebar panels (issue #26): clicking a panel header
+    // toggles its body; the state is persisted in localStorage key
+    // 'ffxi-atlas-panels' ({ "<panel>": expanded }) and restored before
+    // first paint by the inline script in renderer.html.
+    const panelState = (() => {
+        try {
+            return JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
+        } catch (e) {
+            return {};
+        }
+    })();
+    document.querySelectorAll('.panel-toggle').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const panel = toggle.getAttribute('data-panel');
+            const body = panel && document.getElementById('panel-body-' + panel);
+            if (!panel || !body) {
+                return;
+            }
+            const expanded = !body.classList.toggle('d-none');
+            toggle.setAttribute('aria-expanded', String(expanded));
+            panelState[panel] = expanded;
+            try {
+                localStorage.setItem('ffxi-atlas-panels', JSON.stringify(panelState));
+            } catch (e) { /* persistence is best-effort */ }
+        });
+    });
+    if (gridToggle) {
+        gridToggle.addEventListener('change', (event) => {
+            gridEnabled = event.target.checked;
+            redrawGrid();
+        });
+    }
+    if (fullscreenBtn) {
+        // Fullscreen toggle (issue #7, requested by @Xahtrog). Uses the
+        // standard Fullscreen API on the renderer document only; the main
+        // process and preload are not involved.
+        fullscreenBtn.addEventListener('click', () => {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                const request = document.documentElement.requestFullscreen();
+                if (request && typeof request.catch === 'function') {
+                    request.catch(() => { /* fullscreen denied: stay windowed */ });
+                }
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            fullscreenBtn.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+            // The canvas CSS tracks its container (width/height: 100%), and
+            // PIXI's own 'resize' hook also recomputes the base fit; call it
+            // here as well so the fitted view is correct immediately after
+            // the layout change.
+            resizeAndCenterMap();
+        });
+    }
+}
+
+/**
  * Initializes the entire application.
  */
 async function initialize() {
-    // Init PIXI
-    await app.init({ background: '#343a40', height: 1024, width: 1024 });
+    // Init PIXI. The renderer tracks #map-container's real size via
+    // resizeTo (issue #29): with a fixed size the CSS stretched the
+    // canvas to fill the layout and the map lost its aspect ratio
+    // whenever the window was resized. With resizeTo, renderer.screen
+    // is the true container size, the 'resize' event below actually
+    // fires, and resizeAndCenterMap's uniform fit works as designed.
+    await app.init({
+        background: '#343a40',
+        resizeTo: document.getElementById('map-container'),
+    });
     document.getElementById('map-container').appendChild(app.canvas);
     app.stage.addChild(mapContainer);
     mapContainer.x = 0;
@@ -277,8 +656,10 @@ async function initialize() {
     // Enable sorting on the container to respect zIndex.
     mapContainer.sortableChildren = true;
 
-    // Load zone data and populate search
-    zones = window.ffxiAtlas.loadZones();
+    // Resolve the fallback map path and load zone data (both async now,
+    // served by the main process, issue #12)
+    No_Map = await window.ffxiAtlas.getMapPath('assets/maps/no_map.png');
+    zones = await window.ffxiAtlas.loadZones();
     Object.entries(zones).forEach(([zoneId, zone]) => {
         const option = document.createElement('option');
         // Use a more readable format for the display value
@@ -294,8 +675,14 @@ async function initialize() {
     mapSprite.zIndex = 0; // Set map to be at the bottom layer
     mapContainer.addChild(mapSprite);
 
-    const navigatorTexture = await PIXI.Assets.load(window.ffxiAtlas.getPath('/assets/compass/playerNavigator_3.png'));
+    // Grid overlay lives between the map sprite (zIndex 0) and the player.
+    gridGraphics = new PIXI.Graphics();
+    gridGraphics.zIndex = 1;
+    mapContainer.addChild(gridGraphics);
+
+    const navigatorTexture = await PIXI.Assets.load(await window.ffxiAtlas.getPath('assets/compass/playerNavigator_3.png'));
     playerNavigator = new PIXI.Sprite(navigatorTexture);
+    playerContainer.zIndex = 2;
     mapContainer.addChild(playerContainer);
     playerContainer.x = 0;
     playerContainer.y = 0;
@@ -312,13 +699,17 @@ async function initialize() {
     // Setup resize listener
     app.renderer.on('resize', resizeAndCenterMap);
     resizeAndCenterMap(); // Call once for initial sizing
-    
+
+    setupViewControls();
+    refreshFollowAvailability(); // Tracking starts on: follow is available
+
     // --- Event Listeners ---
 
     // Listener for the tracking mode switch
     trackingSwitch.addEventListener('change', (event) => {
         isTrackingEnabled = event.target.checked;
         playerNavigator.visible = isTrackingEnabled;
+        refreshFollowAvailability();
         if (!isTrackingEnabled) {
             // Clear player data when tracking is off
             updatePlayerDataUI({});
@@ -337,6 +728,7 @@ async function initialize() {
             trackingSwitch.checked = false;
             isTrackingEnabled = false;
             playerNavigator.visible = false;
+            refreshFollowAvailability();
             loadMap(zoneId, 1);
             updatePlayerDataUI({ mapId: zoneId, zoneId: zoneId});
             // currentZoneId = zoneId;
@@ -344,7 +736,7 @@ async function initialize() {
     });
 
     // Listener for position updates from the main process
-    window.ffxiAtlas.onPositionUpdate(async ({ x, y, z, zoneId }) => {
+    window.ffxiAtlas.onPositionUpdate(async ({ x, y, z, zoneId, name, heading }) => {
         if (!isTrackingEnabled) {
             return; // Do nothing if tracking is disabled
         }
@@ -364,12 +756,26 @@ async function initialize() {
         if (zoneId !== currentZoneId || map.mapId !== currentMapId) {
             await loadMap(zoneId, map.mapId);
         }
+        currentMap = map;
 
         // Update UI and player navigator position
-        updatePlayerDataUI({ x, y, z, zoneId, mapId: map.mapId });
+        updatePlayerDataUI({ x, y, z, zoneId, mapId: map.mapId, name });
         const position2d = gameToPixels(x, y, map);
-        calculateHeadingRotation(position2d, playerNavigator);
+        // Protocol v2 sends the real heading (#10); legacy CSV packets
+        // keep the delta-based inference.
+        if (typeof heading === 'number' && Number.isFinite(heading)) {
+            applyHeading(heading, position2d, playerNavigator);
+        } else {
+            calculateHeadingRotation(position2d, playerNavigator);
+        }
         playerNavigator.position.set(position2d.x, position2d.y);
+
+        // Follow-cam (issue #7): keep the player centered at the user's
+        // current zoom by adjusting only the pan.
+        lastPlayerLocal = position2d;
+        if (followEnabled) {
+            centerOnPlayer();
+        }
     });
 }
 

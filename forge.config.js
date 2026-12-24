@@ -5,12 +5,29 @@ module.exports = {
   packagerConfig: {
     asar: true,
     executableName: 'ffxi-atlas',
+    // data-future/ holds JSON the app does not use yet (see data/README.md);
+    // keep it out of the packaged build, both from the app copy (this
+    // ignore rule) and from extraResource below (it only copies ./data).
+    ignore: [/^\/data-future($|\/)/],
      extraResource: [
       './assets',
       './data',
       './scripts',
     ],
   },
+  publishers: [
+    {
+      name: '@electron-forge/publisher-github',
+      config: {
+        repository: {
+          owner: 'miguelstrife',
+          name: 'Electron-FFXI-Atlas',
+        },
+        prerelease: false,
+        draft: true,
+      },
+    },
+  ],
   rebuildConfig: {},
   makers: [
     {
