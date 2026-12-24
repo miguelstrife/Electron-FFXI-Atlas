@@ -58,6 +58,7 @@ const fullscreenBtn = document.getElementById('fullscreen-btn');
 // UI references for the related maps feature
 const relatedMapsContainer = document.getElementById('related-maps-container');
 const relatedMapsLoader = document.getElementById('related-maps-loader');
+const relatedMapsCard = document.getElementById('related-maps-card');
 
 // --- Functions ---
 
@@ -305,14 +306,20 @@ async function loadMap(zoneId, mapId) {
 function updateRelatedMapsUI(zoneId) {
     relatedMapsContainer.innerHTML = ''; // Clear previous maps
     const zone = zones[zoneId];
+    const maps = zone && zone.maps ? Object.values(zone.maps) : [];
+
+    // Related Maps only makes sense when the zone has another map to
+    // relate to; a single-map zone hides the whole panel (issue #26).
+    if (relatedMapsCard) {
+        relatedMapsCard.classList.toggle('d-none', maps.length <= 1);
+    }
+
     if (!zone || !zone.maps) {
         relatedMapsLoader.classList.add('d-none');
         return;
     }
 
     relatedMapsLoader.classList.remove('d-none'); // Show loader
-
-    const maps = Object.values(zone.maps);
 
     setTimeout(async () => {
         for (const map of maps) {
@@ -570,6 +577,32 @@ function setupViewControls() {
             } catch (e) { /* persistence is best-effort */ }
         });
     }
+    // Collapsible sidebar panels (issue #26): clicking a panel header
+    // toggles its body; the state is persisted in localStorage key
+    // 'ffxi-atlas-panels' ({ "<panel>": expanded }) and restored before
+    // first paint by the inline script in renderer.html.
+    const panelState = (() => {
+        try {
+            return JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
+        } catch (e) {
+            return {};
+        }
+    })();
+    document.querySelectorAll('.panel-toggle').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const panel = toggle.getAttribute('data-panel');
+            const body = panel && document.getElementById('panel-body-' + panel);
+            if (!panel || !body) {
+                return;
+            }
+            const expanded = !body.classList.toggle('d-none');
+            toggle.setAttribute('aria-expanded', String(expanded));
+            panelState[panel] = expanded;
+            try {
+                localStorage.setItem('ffxi-atlas-panels', JSON.stringify(panelState));
+            } catch (e) { /* persistence is best-effort */ }
+        });
+    });
     if (gridToggle) {
         gridToggle.addEventListener('change', (event) => {
             gridEnabled = event.target.checked;
