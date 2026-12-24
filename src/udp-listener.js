@@ -1,18 +1,34 @@
 const dgram = require('dgram');
 const socket = dgram.createSocket('udp4');
 const { BrowserWindow } = require('electron');
+const { parsePacket, createCharacterTracker } = require('./udp-protocol');
 const UDP_PORT = 12345;
 
-socket.on('message', (msg, rinfo) => {
-    const [x, y, z, zoneId] = msg.toString().split(',');
-    const data = { x: parseFloat(x), y: parseFloat(y), z: parseFloat(z), zoneId: zoneId.trim() };
+// Latest state per character; the renderer shows the active one (#10).
+const tracker = createCharacterTracker();
+
+socket.on('message', (msg) => {
+    const packet = parsePacket(msg);
+    if (!packet) {
+        // Malformed or foreign packet on the port: ignore it silently
+        // instead of forwarding NaN values to the renderer.
+        return;
+    }
+
+    const active = tracker.update(packet);
+
     //Send to renderer process
     const win = BrowserWindow.getAllWindows()[0];
-    if (win) {
-        win.webContents.send('position', data);
+    if (win && active) {
+        win.webContents.send('position', {
+            x: active.x,
+            y: active.y,
+            z: active.z,
+            zoneId: active.zoneId,
+            name: active.name,
+            heading: active.heading,
+        });
     }
-    // For debugging purposes, log the received position
-    // console.log(`Received position update: x=${x}, y=${y}, z=${z}, zoneId=${zoneId} from ${rinfo.address}:${rinfo.port}`);
 });
 
 socket.on('error', (err) => {
