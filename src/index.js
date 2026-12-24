@@ -61,6 +61,12 @@ app.on('window-all-closed', () => {
 
 if (require('electron-squirrel-startup')) app.quit();
 
+// Auto-update from this repo's GitHub Releases (issue #9).
+// update-electron-app only acts in a packaged app; in development it
+// logs a notice and does nothing.
+const { updateElectronApp } = require('update-electron-app');
+updateElectronApp();
+
 app.whenReady().then(() => {
   createWindow();
 

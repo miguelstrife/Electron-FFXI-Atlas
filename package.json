@@ -1,6 +1,6 @@
 {
   "name": "electron-ffxi-atlas",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "An app to view Final Fantasy XI Maps",
   "license": "ISC",
   "author": "miguelstrife",
@@ -28,6 +28,7 @@
     "electron": "^37.1.0"
   },
   "dependencies": {
-    "electron-squirrel-startup": "^1.0.1"
+    "electron-squirrel-startup": "^1.0.1",
+    "update-electron-app": "^3.3.0"
   }
 }
