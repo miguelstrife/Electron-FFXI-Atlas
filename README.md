@@ -25,7 +25,7 @@ Grab the latest release from the [Releases page](https://github.com/miguelstrife
 
 - **Windows:** the `.exe` installer
 - **macOS:** the `.zip`
-- **Linux:** the `.deb`, `.rpm` or `.zip`
+- **Linux:** the `.deb` or `.zip` (on Fedora/RHEL, use the `.zip`; the `.rpm` package is temporarily unavailable, see issue #38)
 
 Once installed, the app updates itself automatically when a new release is published. You still need a map pack and the Ashita addon — see steps 4 and 5 below, which apply to the installed app too.
 
