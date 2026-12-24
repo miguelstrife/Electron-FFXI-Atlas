@@ -4,18 +4,96 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FFXI Atlas</title>
+  <script>
+        // Apply the saved theme before first paint to avoid a flash of
+        // the wrong theme (dark mode requested in issue #7).
+        try {
+            if (localStorage.getItem('ffxi-atlas-theme') === 'dark') {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+            }
+        } catch (e) { /* localStorage unavailable: keep the default theme */ }
+  </script>
   <link href="..\scripts\renderer\bootstrap.min.css" rel="stylesheet">
   <style>
         body {
-            background-color: #f0f2f5;
+            /* Bootstrap theme variables, so light and dark both work. */
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
         }
         #map-container canvas {
             width: 100% !important;
             height: 100% !important;
             border-radius: 0.375rem; /* Match Bootstrap's border-radius */
         }
+        /* Below the lg breakpoint the layout is natural page flow, so
+           the map container needs an explicit height for PIXI's
+           resizeTo to measure (issue #29); at lg the full-window
+           layout below overrides it with height: 100%. */
+        #map-container {
+            height: 70vh;
+        }
         .card {
             margin-bottom: 1.5rem;
+        }
+        .side-column .card {
+            margin-bottom: 1rem;
+        }
+        /* Collapsible panel headers (issue #26): the whole header is a
+           button; the chevron points right when collapsed and rotates
+           down when expanded. */
+        .panel-toggle {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0;
+            background: none;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .panel-chevron {
+            display: inline-block;
+            font-size: 0.8em;
+            transition: transform 0.2s ease-in-out;
+        }
+        .panel-toggle[aria-expanded="true"] .panel-chevron {
+            transform: rotate(90deg);
+        }
+        /* Full-window layout (issue #7, requested by @Xahtrog): on wide
+           screens the app fills the window with no page scroll; the map
+           column takes the available height and the side column scrolls
+           internally if its content is taller than the window. Below the
+           lg breakpoint the layout falls back to natural page flow.
+           Since issue #26 the layout is a flex column: the global
+           toolbar takes its natural height and the map/sidebar row
+           takes the rest. */
+        @media (min-width: 992px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            .app-layout {
+                display: flex;
+                flex-direction: column;
+                height: calc(100vh - 2rem); /* body is p-3: 1rem top + 1rem bottom */
+            }
+            .app-layout > .row {
+                flex: 1;
+                min-height: 0;
+            }
+            .map-column,
+            .side-column {
+                height: 100%;
+            }
+            #map-container {
+                height: 100%;
+            }
+            .side-column {
+                overflow-y: auto;
+            }
         }
         .related-map-thumb {
             cursor: pointer;
@@ -41,71 +119,118 @@
     </style>
 </head>
 <body class="p-3">
-    <div class="container-fluid">
+    <div class="container-fluid app-layout">
+        <!-- Global toolbar (issue #26): app-wide controls live here, not
+             in the sidebar. The long explanations from the old Mode card
+             are kept as tooltips on each switch. -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="tracking-mode-switch" checked>
+                    <label class="form-check-label" for="tracking-mode-switch" title="Toggle to enable or disable live player tracking.">Real-time Tracking</label>
+                </div>
+                <!-- Follow-cam (issue #7, requested by @TeldinStarstorm) -->
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="follow-toggle">
+                    <label class="form-check-label" for="follow-toggle" title="Keep the map centered on you, at your current zoom. Dragging the map turns it off.">Follow Player</label>
+                </div>
+                <!-- Dark mode (issue #7, requested by @TeldinStarstorm) -->
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="theme-toggle">
+                    <label class="form-check-label" for="theme-toggle" title="Toggle the dark theme. Your choice is remembered.">Dark Mode</label>
+                </div>
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="grid-toggle">
+                    <label class="form-check-label" for="grid-toggle" title="Show the game coordinate grid over the map. Scroll to zoom, drag to pan, click the map to inspect its game coordinates.">Coordinate Grid</label>
+                </div>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <div class="btn-group" role="group" aria-label="Zoom controls">
+                        <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
+                        <button type="button" class="btn btn-outline-secondary" id="zoom-reset-btn">Reset view</button>
+                        <button type="button" class="btn btn-outline-secondary" id="zoom-in-btn">+</button>
+                    </div>
+                    <!-- Fullscreen toggle (issue #7, requested by @Xahtrog) -->
+                    <button type="button" class="btn btn-outline-secondary" id="fullscreen-btn">Fullscreen</button>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
             <!-- Left Column: Map Display -->
-            <div class="col-lg-8">
+            <div class="col-lg-8 map-column">
                 <div id="map-container" class="shadow-sm"></div>
             </div>
 
-            <!-- Right Column: Controls and Data -->
-            <div class="col-lg-4">
-                <!-- Mode Control Card -->
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Mode</h5>
-                        <div class="form-check form-switch fs-5">
-                            <input class="form-check-input" type="checkbox" role="switch" id="tracking-mode-switch" checked>
-                            <label class="form-check-label" for="tracking-mode-switch">Real-time Tracking</label>
-                        </div>
-                        <small class="form-text text-muted">Toggle to enable or disable live player tracking.</small>
-                    </div>
-                </div>
-
-                <!-- Player Data Card -->
+            <!-- Right Column: Data panels (collapsible, issue #26) -->
+            <div class="col-lg-4 side-column">
+                <!-- Player Data Panel -->
                 <div class="card shadow-sm">
                     <div class="card-header">
-                        Player Data
+                        <button type="button" class="panel-toggle" data-panel="player-data" aria-expanded="true" aria-controls="panel-body-player-data">
+                            <span>Player Data</span>
+                            <span class="panel-chevron" aria-hidden="true">&#10095;</span>
+                        </button>
                     </div>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            Zone Name
-                            <span id="player-data-zone-name" class="badge bg-primary rounded-pill">N/A</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            Map ID
-                            <span id="player-data-map-id" class="badge bg-secondary rounded-pill">N/A</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            Coordinates (X, Y, Z)
-                            <span id="player-data-coords" class="badge bg-secondary rounded-pill">N/A</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Map Selection Card -->
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">Map Selection</h5>
-                        <label for="zone-search-input" class="form-label">Search for a zone:</label>
-                        <input class="form-control" list="zone-datalist-options" id="zone-search-input" placeholder="Type to search...">
-                        <datalist id="zone-datalist-options">
-                            <!-- Options will be populated by renderer.js -->
-                        </datalist>
+                    <div id="panel-body-player-data">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Zone Name
+                                <span id="player-data-zone-name" class="badge bg-primary rounded-pill">N/A</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Map ID
+                                <span id="player-data-map-id" class="badge bg-secondary rounded-pill">N/A</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Coordinates (X, Y, Z)
+                                <span id="player-data-coords" class="badge bg-secondary rounded-pill">N/A</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Map Click (X, Y)
+                                <span id="player-data-click-coords" class="badge bg-info rounded-pill">N/A</span>
+                            </li>
+                        </ul>
                     </div>
                 </div>
 
-                <!-- Related Maps Card -->
+                <!-- Map Selection Panel -->
                 <div class="card shadow-sm">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        Related Maps
-                        <div id="related-maps-loader" class="spinner-border spinner-border-sm text-primary d-none" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                    <div class="card-header">
+                        <button type="button" class="panel-toggle" data-panel="map-selection" aria-expanded="true" aria-controls="panel-body-map-selection">
+                            <span>Map Selection</span>
+                            <span class="panel-chevron" aria-hidden="true">&#10095;</span>
+                        </button>
+                    </div>
+                    <div id="panel-body-map-selection">
+                        <div class="card-body">
+                            <label for="zone-search-input" class="form-label">Search for a zone:</label>
+                            <input class="form-control" list="zone-datalist-options" id="zone-search-input" placeholder="Type to search...">
+                            <datalist id="zone-datalist-options">
+                                <!-- Options will be populated by renderer.js -->
+                            </datalist>
                         </div>
                     </div>
-                    <div class="card-body">
-                        <div id="related-maps-container" class="row row-cols-2 row-cols-lg-3 g-2">
-                            <!-- Map thumbnails will be populated here -->
+                </div>
+
+                <!-- Related Maps Panel: auto-hidden by renderer.js when the
+                     current zone has no related maps (issue #26) -->
+                <div class="card shadow-sm" id="related-maps-card">
+                    <div class="card-header">
+                        <button type="button" class="panel-toggle" data-panel="related-maps" aria-expanded="true" aria-controls="panel-body-related-maps">
+                            <span>Related Maps</span>
+                            <span class="d-flex align-items-center gap-2">
+                                <span id="related-maps-loader" class="spinner-border spinner-border-sm text-primary d-none" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </span>
+                                <span class="panel-chevron" aria-hidden="true">&#10095;</span>
+                            </span>
+                        </button>
+                    </div>
+                    <div id="panel-body-related-maps">
+                        <div class="card-body">
+                            <div id="related-maps-container" class="row row-cols-2 row-cols-lg-3 g-2">
+                                <!-- Map thumbnails will be populated here -->
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -113,9 +238,28 @@
         </div>
     </div>
 
+    <script>
+        // Restore the saved panel collapse states before first paint
+        // (issue #26), the same trick the theme script in <head> uses.
+        // State shape: { "<panel>": true|false } in localStorage key
+        // 'ffxi-atlas-panels'; true means expanded (the default).
+        try {
+            const savedPanels = JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
+            for (const [panel, expanded] of Object.entries(savedPanels)) {
+                if (expanded) continue;
+                const body = document.getElementById('panel-body-' + panel);
+                const toggle = document.querySelector('[data-panel="' + panel + '"]');
+                if (body) body.classList.add('d-none');
+                if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            }
+        } catch (e) { /* localStorage unavailable: keep panels expanded */ }
+    </script>
+
     <!-- PIXI and Bootstrap JS -->
     <script src="..\scripts\renderer\pixi.min.js"></script>
     <script src="..\scripts\renderer\bootstrap.bundle.min.js"></script>
+    <!-- Pure coordinate conversions (also used by the Node tests) -->
+    <script src="coords.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>

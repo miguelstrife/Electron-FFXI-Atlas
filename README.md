@@ -7,15 +7,31 @@ FFXI Atlas is a cross-platform Electron app that displays zone maps from *Final 
 ## ✨ Features
 
 - 🧭 Real-time player position tracking (requires Ashita v4)
-- 🌍 Interactive, high-resolution maps for all FFXI zones
-- 🔍 Zoom, pan, and coordinate grid overlays
+- 🌍 High-resolution maps for all FFXI zones, with thumbnails to switch between the maps of multi-map zones
+- 🔎 Zone search by name
 - 🔄 Automatic zone detection (requires Ashita v4)
-- 💡 Lightweight communication bridge via UDP/WebSocket
+- 💡 Lightweight communication bridge via UDP
+- 🔍 Zoom, pan and a game-coordinate grid overlay, with click-to-inspect coordinates
+- 🎥 Follow-cam that keeps the map centered on your character
+- 🌙 Dark mode and a collapsible side panel
+- ⬆️ Automatic updates from GitHub Releases
 - ⚔️ Designed for adventurers, collectors, and explorers
 
 ---
 
-## 🚀 Getting Started
+## 📥 Download
+
+Grab the latest release from the [Releases page](https://github.com/miguelstrife/Electron-FFXI-Atlas/releases):
+
+- **Windows:** the `.exe` installer
+- **macOS:** the `.zip`
+- **Linux:** the `.deb`, `.rpm` or `.zip`
+
+Once installed, the app updates itself automatically when a new release is published. You still need a map pack and the Ashita addon — see steps 4 and 5 below, which apply to the installed app too.
+
+---
+
+## 🚀 Getting Started (from source)
 
 ### Prerequisites
 
@@ -27,13 +43,12 @@ FFXI Atlas is a cross-platform Electron app that displays zone maps from *Final 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/miguelstrife/electron-ffxi-atlas.git
-cd electron-ffxi-atlas.git
+git clone https://github.com/miguelstrife/Electron-FFXI-Atlas.git
+cd Electron-FFXI-Atlas
 ```
 
 ### 2. Install dependencies
 ```bash
-cd electron-ffxi-atlas
 npm install
 ```
 
@@ -46,6 +61,6 @@ npm run start
   
 ### 5. Configure Ashita v4 plugin
 - Download Ashita v4
-- Create a folder named 'ffxiatlas' in your Ashita v4 addon directory, usually ```ashita-v4\addons\ffxiatlas\ffxiatlas.lua``` 
-- Copy ```ffxiatlas.lua``` from ```scripts\ashita\addon\ffxiatlas.lua```
+- Create a folder named 'ffxiatlas' in your Ashita v4 addon directory, usually ```ashita-v4\addons\ffxiatlas\``` 
+- Copy ```ffxiatlas.lua``` from ```scripts\ashita\addon\ffxiatlas\ffxiatlas.lua``` into that folder (so it ends up as ```ashita-v4\addons\ffxiatlas\ffxiatlas.lua```)
 - In your Ashita load script, add ```/addon load ffxiatlas``` or type it in the chatbox once you character is loaded in FFXI.

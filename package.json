@@ -1,6 +1,6 @@
 {
   "name": "electron-ffxi-atlas",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "An app to view Final Fantasy XI Maps",
   "license": "ISC",
   "author": "miguelstrife",
@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "electron .",
     "start": "electron-forge start",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
+    "validate": "node scripts/validate-data.js",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish"
@@ -22,10 +23,12 @@
     "@electron-forge/maker-zip": "^7.8.1",
     "@electron-forge/plugin-auto-unpack-natives": "^7.8.1",
     "@electron-forge/plugin-fuses": "^7.8.1",
+    "@electron-forge/publisher-github": "^7.8.1",
     "@electron/fuses": "^1.8.0",
     "electron": "^37.1.0"
   },
   "dependencies": {
-    "electron-squirrel-startup": "^1.0.1"
+    "electron-squirrel-startup": "^1.0.1",
+    "update-electron-app": "^3.3.0"
   }
 }
