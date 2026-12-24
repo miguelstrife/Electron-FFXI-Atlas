@@ -49,12 +49,9 @@ module.exports = {
         options: { bin: 'ffxi-atlas' },
       },
     },
-    {
-      name: '@electron-forge/maker-rpm',
-      config: {
-        options: { bin: 'ffxi-atlas' },
-      },
-    },
+    // maker-rpm removed for v1.1.0: rpmbuild fails in %install with
+    // electron-installer-redhat 3.4.0 on current ubuntu-latest (#38).
+    // Linux ships .deb + .zip until the maker is restored.
   ],
   plugins: [
     {
