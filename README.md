@@ -11,14 +11,27 @@ FFXI Atlas is a cross-platform Electron app that displays zone maps from *Final 
 - 🔎 Zone search by name
 - 🔄 Automatic zone detection (requires Ashita v4)
 - 💡 Lightweight communication bridge via UDP
+- 🔍 Zoom, pan and a game-coordinate grid overlay, with click-to-inspect coordinates
+- 🎥 Follow-cam that keeps the map centered on your character
+- 🌙 Dark mode and a collapsible side panel
+- ⬆️ Automatic updates from GitHub Releases
 - ⚔️ Designed for adventurers, collectors, and explorers
-
-> Zoom, pan and a coordinate grid overlay are **not** in v1.0.1 yet — they
-> are tracked in the GitHub issues.
 
 ---
 
-## 🚀 Getting Started
+## 📥 Download
+
+Grab the latest release from the [Releases page](https://github.com/miguelstrife/Electron-FFXI-Atlas/releases):
+
+- **Windows:** the `.exe` installer
+- **macOS:** the `.zip`
+- **Linux:** the `.deb`, `.rpm` or `.zip`
+
+Once installed, the app updates itself automatically when a new release is published. You still need a map pack and the Ashita addon — see steps 4 and 5 below, which apply to the installed app too.
+
+---
+
+## 🚀 Getting Started (from source)
 
 ### Prerequisites
 
