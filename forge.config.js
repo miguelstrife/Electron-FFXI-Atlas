@@ -42,11 +42,18 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-deb',
-      config: {},
+      config: {
+        // The packaged binary is named by packagerConfig.executableName
+        // ('ffxi-atlas'); the Linux makers default to package.json's
+        // name and fail to find the binary without this (issue #35).
+        options: { bin: 'ffxi-atlas' },
+      },
     },
     {
       name: '@electron-forge/maker-rpm',
-      config: {},
+      config: {
+        options: { bin: 'ffxi-atlas' },
+      },
     },
   ],
   plugins: [
