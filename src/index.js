@@ -1,7 +1,14 @@
-const { app, BrowserWindow, ipcMain } = require('electron/main');
+const { app, BrowserWindow, ipcMain, Menu, dialog, shell } = require('electron/main');
 const path = require('path');
 const fs = require('fs');
 const { resolveWithinRoots } = require('./path-validation');
+const {
+  loadSettings,
+  saveSettings,
+  isDirectory,
+  effectiveMapsDir,
+  resolveMapFile,
+} = require('./settings');
 
 // Start UDP listener
 require('./udp-listener');
@@ -12,12 +19,99 @@ const getResourcesBase = () => (app.isPackaged
   ? process.resourcesPath
   : path.join(__dirname, '..'));
 
+const getDefaultMapsDir = () => path.join(getResourcesBase(), 'assets', 'maps');
+
 // The only directories the renderer may resolve paths in (issue #12).
+// Maps no longer go through here: they use atlas:resolve-map below so
+// the folder can be configured (issue #51).
 const ALLOWED_PATH_ROOTS = [
   path.join('assets', 'maps'),
   path.join('assets', 'compass'),
   'data',
 ];
+
+// User settings (issue #51), loaded when the app is ready.
+let settings = { mapsDir: null };
+let mainWindow = null;
+
+const getSettingsDir = () => app.getPath('userData');
+
+function mapsDirStatusLabel() {
+  if (!settings.mapsDir) return 'Default (assets/maps)';
+  if (isDirectory(settings.mapsDir)) return settings.mapsDir;
+  return `${settings.mapsDir} (not found — using default)`;
+}
+
+// Persists a new maps folder choice (null = back to the default),
+// refreshes the menu and tells the renderer to reload its map.
+function setMapsDir(win, mapsDir) {
+  settings = { mapsDir };
+  try {
+    saveSettings(getSettingsDir(), settings);
+  } catch {
+    // A failed save must not break the session's choice.
+  }
+  buildMenu(win);
+  win.webContents.send('atlas:maps-dir-changed', {
+    mapsDir: effectiveMapsDir(settings, getDefaultMapsDir()),
+  });
+}
+
+// Application menu (issue #51). Until now the app used Electron's
+// default menu; the custom one keeps the standard Edit/View roles and
+// adds the maps folder controls under File.
+function buildMenu(win) {
+  const fileSubmenu = [
+    {
+      label: 'Set Maps Folder…',
+      click: async () => {
+        const result = await dialog.showOpenDialog(win, {
+          title: 'Choose the folder that contains the map images',
+          properties: ['openDirectory'],
+        });
+        if (!result.canceled && result.filePaths.length > 0) {
+          setMapsDir(win, result.filePaths[0]);
+        }
+      },
+    },
+    {
+      label: 'Reset Maps Folder',
+      enabled: Boolean(settings.mapsDir),
+      click: () => setMapsDir(win, null),
+    },
+    { type: 'separator' },
+    { label: `Maps folder: ${mapsDirStatusLabel()}`, enabled: false },
+  ];
+  if (process.platform !== 'darwin') {
+    fileSubmenu.push({ type: 'separator' }, { role: 'quit' });
+  }
+
+  const template = [
+    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
+    { label: 'File', submenu: fileSubmenu },
+    { role: 'editMenu' },
+    { role: 'viewMenu' },
+    {
+      label: 'Help',
+      submenu: [
+        {
+          label: 'FFXI Atlas on GitHub',
+          click: () => shell.openExternal('https://github.com/miguelstrife/Electron-FFXI-Atlas'),
+        },
+        {
+          label: 'About FFXI Atlas',
+          click: () => dialog.showMessageBox(win, {
+            type: 'info',
+            title: 'About FFXI Atlas',
+            message: `FFXI Atlas ${app.getVersion()}`,
+            detail: `Maps folder: ${mapsDirStatusLabel()}`,
+          }),
+        },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
 
 // Zone data is read here, in the main process, not in the preload (#12).
 ipcMain.handle('atlas:load-zones', async () => {
@@ -32,6 +126,18 @@ ipcMain.handle('atlas:resolve-path', (_event, relativePath) => {
   const resolved = resolveWithinRoots(getResourcesBase(), ALLOWED_PATH_ROOTS, relativePath);
   if (!resolved) {
     throw new Error(`Path not allowed: ${relativePath}`);
+  }
+  return resolved;
+});
+
+// Resolves one map image by file name against the configured maps
+// folder (issue #51): the custom folder when set, the bundled
+// assets/maps otherwise, with the bundled no_map.png as the final
+// fallback for files that exist in neither.
+ipcMain.handle('atlas:resolve-map', (_event, fileName) => {
+  const resolved = resolveMapFile(settings, getDefaultMapsDir(), fileName);
+  if (!resolved) {
+    throw new Error(`Invalid map file name: ${fileName}`);
   }
   return resolved;
 });
@@ -52,7 +158,10 @@ const createWindow = () => {
     },
   });
 
+  mainWindow = win;
+  buildMenu(win);
   win.loadFile(path.join(__dirname, 'renderer.html'));
+  return win;
 }
 
 app.on('window-all-closed', () => {
@@ -68,7 +177,20 @@ const { updateElectronApp } = require('update-electron-app');
 updateElectronApp();
 
 app.whenReady().then(() => {
-  createWindow();
+  settings = loadSettings(getSettingsDir());
+  const win = createWindow();
+
+  // A configured maps folder that no longer exists falls back to the
+  // bundled default (effectiveMapsDir); warn once so the user knows
+  // their setting did not take effect (issue #51).
+  if (settings.mapsDir && !isDirectory(settings.mapsDir)) {
+    dialog.showMessageBox(win, {
+      type: 'warning',
+      title: 'Maps folder not found',
+      message: 'The custom maps folder no longer exists.',
+      detail: `Configured folder: ${settings.mapsDir}\nUsing the default assets/maps folder instead. Pick a new one from File > Set Maps Folder…`,
+    });
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

@@ -72,7 +72,7 @@ const relatedMapsCard = document.getElementById('related-maps-card');
 async function getMapAssetUrl(mapName, mapId, zone) {
     const hasMultipleMaps = Object.keys(zone.maps).length > 1;
     const mapFileName = `${mapName}${hasMultipleMaps ? `_${mapId}` : ''}.png`;
-    return window.ffxiAtlas.getMapPath(`assets/maps/${mapFileName}`);
+    return window.ffxiAtlas.resolveMap(mapFileName);
 }
 
 /**
@@ -658,7 +658,17 @@ async function initialize() {
 
     // Resolve the fallback map path and load zone data (both async now,
     // served by the main process, issue #12)
-    No_Map = await window.ffxiAtlas.getMapPath('assets/maps/no_map.png');
+    No_Map = await window.ffxiAtlas.resolveMap('no_map.png');
+
+    // When the maps folder changes from the application menu (issue
+    // #51), refresh the fallback path and reload the map on screen so
+    // the new folder takes effect without restarting the app.
+    window.ffxiAtlas.onMapsDirChanged(async () => {
+        No_Map = await window.ffxiAtlas.resolveMap('no_map.png');
+        if (currentZoneId !== -1) {
+            await loadMap(currentZoneId, currentMapId);
+        }
+    });
     zones = await window.ffxiAtlas.loadZones();
     Object.entries(zones).forEach(([zoneId, zone]) => {
         const option = document.createElement('option');

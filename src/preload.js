@@ -11,4 +11,10 @@ contextBridge.exposeInMainWorld('ffxiAtlas', {
   // stay inside assets/maps, assets/compass or data.
   getMapPath: (relativePath) => ipcRenderer.invoke('atlas:resolve-path', relativePath),
   getPath: (relativePath) => ipcRenderer.invoke('atlas:resolve-path', relativePath),
+  // Async: resolves one map image by file name against the maps folder
+  // configured in the main process (issue #51; assets/maps by default).
+  resolveMap: (fileName) => ipcRenderer.invoke('atlas:resolve-map', fileName),
+  // The main process sends this when the maps folder changes from the
+  // application menu, so the renderer can reload the current map.
+  onMapsDirChanged: (callback) => ipcRenderer.on('atlas:maps-dir-changed', (event, data) => callback(data)),
 });
