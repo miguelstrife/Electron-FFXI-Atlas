@@ -1,6 +1,10 @@
 {
   "name": "electron-ffxi-atlas",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/miguelstrife/Electron-FFXI-Atlas.git"
+  },
   "description": "An app to view Final Fantasy XI Maps",
   "license": "ISC",
   "author": "miguelstrife",
