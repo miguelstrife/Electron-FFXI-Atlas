@@ -65,6 +65,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 1rem;
+            align-items: flex-start; /* a collapsed card must not stretch to the tallest sibling */
         }
         .dock-zone-bottom .card {
             flex: 1 1 300px;
@@ -154,6 +155,15 @@
                 flex: 0 0 340px;
                 overflow-y: auto;
                 min-height: 0;
+            }
+            /* The bottom zone must never starve the map row: as a
+               flex item of the fixed-height layout it cannot shrink
+               below its content size, so an uncapped tall panel (the
+               NM list) would squeeze the map to zero height and
+               overflow the window. Cap it and let it scroll. */
+            .dock-zone-bottom {
+                max-height: 38vh;
+                overflow-y: auto;
             }
         }
         .related-map-thumb {
