@@ -4,8 +4,10 @@
  * NM pop chains (issue #58): the prerequisite route for
  * force-popped NMs — which items to bring and which NMs drop
  * them — keyed exactly like data/nms.json ({ zoneId: { name:
- * chain } }). The dataset is hand-curated (data/chains.json);
- * this store is its fail-safe reader, with the same contract as
+ * chain } }). The dataset (data/chains.json) is generated from
+ * LandSandBoat by scripts/extract-chains.js, with a hand-curated
+ * core that always wins on regeneration; this store is its
+ * fail-safe reader, with the same contract as
  * the treasure and NM stores: unusable input yields a store with
  * `available === false`, malformed chains/steps are skipped
  * individually, and nothing here ever throws.
@@ -74,7 +76,49 @@
     };
   }
 
-  const api = { createStore, sanitizeChain, sanitizeStep };
+  /**
+   * The full route for one NM: its chain with every NM-sourced
+   * step recursively expanded, so the whole tree can be rendered
+   * at once (the panel's "View all" modal). Returns null when
+   * the NM has no chain. A source that is already an ancestor in
+   * the tree is flagged `cycle` and not expanded again; the
+   * depth cap is a belt-and-suspenders guard.
+   * Node: { zoneId, name, steps: [{ item, itemId, qty,
+   *   text: string | null,
+   *   source: null | { zoneId, name, cycle, tree: node | null } }] }
+   * (`tree` is null when the source has no chain of its own.)
+   */
+  function expandTree(store, zoneId, name) {
+    const build = (zid, nmName, ancestors, depth) => {
+      const chain = store.forNm(zid, nmName);
+      if (!chain) return null;
+      const nextAncestors = new Set(ancestors);
+      nextAncestors.add(`${zid}:${nmName}`);
+      return {
+        zoneId: Number(zid),
+        name: nmName,
+        steps: chain.steps.map((step) => {
+          const out = { item: step.item, itemId: step.itemId, qty: step.qty, text: null, source: null };
+          if (step.from.name) {
+            const key = `${step.from.zoneId}:${step.from.name}`;
+            const cycle = nextAncestors.has(key);
+            out.source = {
+              zoneId: step.from.zoneId,
+              name: step.from.name,
+              cycle,
+              tree: !cycle && depth < 12 ? build(step.from.zoneId, step.from.name, nextAncestors, depth + 1) : null,
+            };
+          } else {
+            out.text = step.from.text;
+          }
+          return out;
+        }),
+      };
+    };
+    return build(zoneId, name, new Set(), 0);
+  }
+
+  const api = { createStore, sanitizeChain, sanitizeStep, expandTree };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;

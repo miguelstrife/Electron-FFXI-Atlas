@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createStore } = require('../src/chains');
+const { createStore, expandTree } = require('../src/chains');
 
 const SKY = {
   130: {
@@ -74,4 +74,47 @@ test('itemId is kept only when a positive number', () => {
   });
   assert.equal(store.forNm(1, 'A').steps[0].itemId, 1424);
   assert.equal(store.forNm(1, 'B').steps[0].itemId, null);
+});
+
+test('expandTree expands the whole route recursively', () => {
+  const store = createStore({
+    1: {
+      Top: {
+        steps: [
+          { item: 'Seal B', from: { zoneId: 2, name: 'Mid' } },
+          { item: 'Loose Item', from: { text: 'Crafted' } },
+        ],
+      },
+    },
+    2: {
+      Mid: { steps: [{ item: 'Deep Item', from: { zoneId: 3, name: 'Leaf' } }] },
+    },
+    3: {
+      Leaf: { steps: [{ item: 'Root Item', from: { text: 'Aura Pot (same zone)' } }] },
+    },
+  });
+  const tree = expandTree(store, 1, 'Top');
+  assert.equal(tree.name, 'Top');
+  assert.equal(tree.steps[0].source.name, 'Mid');
+  assert.equal(tree.steps[0].source.tree.name, 'Mid');
+  const deep = tree.steps[0].source.tree.steps[0];
+  assert.equal(deep.source.name, 'Leaf');
+  assert.equal(deep.source.tree.steps[0].text, 'Aura Pot (same zone)');
+  assert.equal(tree.steps[1].text, 'Crafted');
+  assert.equal(tree.steps[1].source, null);
+});
+
+test('expandTree returns null without a chain and stops at cycles', () => {
+  const store = createStore({
+    1: {
+      A: { steps: [{ item: 'X', from: { zoneId: 1, name: 'B' } }] },
+      B: { steps: [{ item: 'Y', from: { zoneId: 1, name: 'A' } }] },
+    },
+  });
+  assert.equal(expandTree(store, 1, 'Nobody'), null);
+  const tree = expandTree(store, 1, 'A');
+  const back = tree.steps[0].source.tree.steps[0].source;
+  assert.equal(back.name, 'A');
+  assert.equal(back.cycle, true);
+  assert.equal(back.tree, null);
 });

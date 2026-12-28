@@ -754,7 +754,20 @@ function buildNmRow(nm, state) {
             event.stopPropagation();
             chainSteps.classList.toggle('d-none');
         });
-        chainBox.appendChild(chainToggle);
+        const chainHeader = document.createElement('div');
+        chainHeader.className = 'd-flex justify-content-between align-items-baseline';
+        chainHeader.appendChild(chainToggle);
+        const viewAllBtn = document.createElement('button');
+        viewAllBtn.type = 'button';
+        viewAllBtn.className = 'btn btn-sm btn-outline-secondary py-0';
+        viewAllBtn.textContent = 'View all';
+        viewAllBtn.title = 'Show the whole route as one tree';
+        viewAllBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            openChainModal(currentZoneId, nm.name);
+        });
+        chainHeader.appendChild(viewAllBtn);
+        chainBox.appendChild(chainHeader);
         for (const step of chain.steps) {
             const stepEl = document.createElement('div');
             stepEl.className = 'small';
@@ -797,6 +810,103 @@ function buildNmRow(nm, state) {
         setNmFocus(currentZoneId, isFocused ? null : nm.name);
     });
     return row;
+}
+
+let chainModalInstance = null;
+
+/**
+ * Opens the full-chain modal (issue #58): the NM's whole pop
+ * route as one recursively expanded tree, instead of expanding
+ * a single level and clicking through link by link.
+ */
+function openChainModal(zoneId, name) {
+    if (!chainStore || !window.AtlasChains.expandTree) return;
+    const tree = window.AtlasChains.expandTree(chainStore, zoneId, name);
+    const title = document.getElementById('chain-modal-title');
+    const body = document.getElementById('chain-modal-body');
+    const modalEl = document.getElementById('chain-modal');
+    if (!tree || !title || !body || !modalEl || !window.bootstrap) return;
+    title.textContent = `Pop chain — ${name}`;
+    body.innerHTML = '';
+    body.appendChild(renderChainNode(tree, true));
+    if (!chainModalInstance) chainModalInstance = new window.bootstrap.Modal(modalEl);
+    chainModalInstance.show();
+}
+
+function closeChainModal() {
+    if (chainModalInstance) chainModalInstance.hide();
+}
+
+/** Renders one NM node of the full-chain tree, recursively. */
+function renderChainNode(node, isRoot) {
+    const box = document.createElement('div');
+    const header = document.createElement('div');
+    header.className = 'd-flex align-items-baseline gap-2 flex-wrap';
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = node.name;
+    header.appendChild(nameEl);
+    const zone = zones[node.zoneId];
+    const whereEl = document.createElement('span');
+    whereEl.className = 'small text-muted';
+    whereEl.textContent = zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${node.zoneId}`;
+    header.appendChild(whereEl);
+    const goBtn = document.createElement('button');
+    goBtn.type = 'button';
+    goBtn.className = 'btn btn-link btn-sm p-0 text-decoration-none';
+    goBtn.textContent = 'go to map';
+    goBtn.addEventListener('click', () => {
+        closeChainModal();
+        goToChainSource({ zoneId: node.zoneId, name: node.name });
+    });
+    header.appendChild(goBtn);
+    box.appendChild(header);
+    const stepsEl = document.createElement('div');
+    stepsEl.className = 'mt-1';
+    for (const step of node.steps) {
+        const stepEl = document.createElement('div');
+        stepEl.className = 'small';
+        const itemEl = document.createElement('strong');
+        itemEl.textContent = step.qty > 1 ? `${step.item} ×${step.qty}` : step.item;
+        stepEl.appendChild(itemEl);
+        if (step.text) {
+            const src = document.createElement('span');
+            src.className = 'text-muted';
+            src.textContent = ` — ${step.text}`;
+            stepEl.appendChild(src);
+        } else if (step.source) {
+            stepEl.appendChild(document.createTextNode(' — drops: '));
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'btn btn-link btn-sm p-0 text-decoration-none align-baseline';
+            link.textContent = step.source.name;
+            const srcRef = { zoneId: step.source.zoneId, name: step.source.name };
+            link.addEventListener('click', () => {
+                closeChainModal();
+                goToChainSource(srcRef);
+            });
+            stepEl.appendChild(link);
+            if (step.source.cycle) {
+                const cyc = document.createElement('span');
+                cyc.className = 'text-muted';
+                cyc.textContent = ' (already in this route)';
+                stepEl.appendChild(cyc);
+            }
+        }
+        stepsEl.appendChild(stepEl);
+        if (step.source && step.source.tree) {
+            const nested = renderChainNode(step.source.tree, false);
+            nested.className = 'ms-3 ps-2 border-start mb-1';
+            stepsEl.appendChild(nested);
+        }
+    }
+    if (isRoot) {
+        const note = document.createElement('div');
+        note.className = 'small text-muted mt-1';
+        note.textContent = "Trade each NM's items to its ??? to spawn it.";
+        stepsEl.appendChild(note);
+    }
+    box.appendChild(stepsEl);
+    return box;
 }
 
 /**
