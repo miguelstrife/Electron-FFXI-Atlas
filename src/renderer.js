@@ -645,12 +645,12 @@ function setNmFocus(zoneId, name) {
  * placeholder/drops/grid lines, and the live TOD line (issue #46).
  * Clicking the row toggles focus.
  */
-function buildNmRow(nm, state) {
+function buildNmRow(nm, state, opts = {}) {
     const row = document.createElement('div');
     row.className = 'border rounded p-2 mb-2' + (state === 'focused' ? ' border-danger' : '');
     if (state === 'dimmed') row.classList.add('opacity-50');
     row.style.cursor = 'pointer';
-    row.title = 'Click to focus this NM';
+    row.title = opts.mapId ? "Click to go to this NM's map" : 'Click to focus this NM';
 
     const head = document.createElement('div');
     const icon = document.createElement('span');
@@ -665,6 +665,11 @@ function buildNmRow(nm, state) {
         const tag = document.createElement('span');
         tag.className = 'small text-muted float-end';
         tag.textContent = 'hidden';
+        head.appendChild(tag);
+    } else if (opts.mapId) {
+        const tag = document.createElement('span');
+        tag.className = 'small text-muted float-end';
+        tag.textContent = `Map ${opts.mapId}`;
         head.appendChild(tag);
     }
     row.appendChild(head);
@@ -806,6 +811,12 @@ function buildNmRow(nm, state) {
     }
 
     row.addEventListener('click', () => {
+        // A row from another map of the zone jumps there instead
+        // of focusing (its marker is not on the current map).
+        if (opts.mapId && state !== 'focused') {
+            jumpToNm(currentZoneId, nm);
+            return;
+        }
         const isFocused = focusedNm && focusedNm.zoneId === currentZoneId && focusedNm.name === nm.name;
         setNmFocus(currentZoneId, isFocused ? null : nm.name);
     });
@@ -1088,6 +1099,22 @@ function updateNmPanel() {
             nmList.appendChild(buildNmRow(nm, state));
         };
         currentMapNms.forEach(renderRow);
+        if (elsewhere.length) {
+            const divider = document.createElement('div');
+            divider.className = 'small text-muted mt-2 mb-1';
+            divider.textContent = 'Other maps in this zone';
+            nmList.appendChild(divider);
+            for (const nm of elsewhere) {
+                const anchor = window.AtlasNm.nmAnchor(nm);
+                let mapId = null;
+                if (anchor) {
+                    const map = getMapIdFromPlayerPosition(window.AtlasNm.toPosition(anchor), zones[currentZoneId]);
+                    if (map) mapId = map.mapId;
+                }
+                const isFocusedNm = focusing && nm.name === focusedNm.name;
+                nmList.appendChild(buildNmRow(nm, isFocusedNm ? 'focused' : 'elsewhere', { mapId }));
+            }
+        }
         noSpawn.forEach(renderRow);
     } catch (error) {
         console.warn('NM panel update failed; feature disabled in the panel only.', error);
