@@ -194,6 +194,64 @@ function parseKind(spawnCondition) {
   return clean ? 'other' : null;
 }
 
+const TIME_RANGE_RE = /(\d+(?:\.\d+)?)\s*[-–~]\s*(\d+(?:\.\d+)?)\s*(minutes?|mins?|hours?|hrs?)\b/i;
+const EVERY_TIME_RE = /every\s+(\d+(?:\.\d+)?)\s*(minutes?|mins?|hours?|hrs?)\b/i;
+const MINIMUM_TIME_RE = /(?:(\d+(?:\.\d+)?)\s*(minutes?|mins?|hours?|hrs?)\.?\s+minimum|minimum\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(minutes?|mins?|hours?|hrs?))/i;
+
+function toMinutes(value, unit) {
+  return Math.round(Number(value) * (/^min/i.test(unit) ? 1 : 60));
+}
+
+/**
+ * Parses a respawn window out of a wiki spawn condition (issue
+ * #46). All values are minutes.
+ *
+ * Timed NMs get a hard window: "Timed: 21-24 hrs." ->
+ * { min: 1260, max: 1440 }; "Timed: 10-15 min." -> { min: 10,
+ * max: 15 }. An "open window every N minutes/hours" phrase adds
+ * `interval` (the kings' sub-windows).
+ *
+ * Lottery NMs are different: many carry a minimum wait after the
+ * TOD before the placeholder can produce the NM again, and the
+ * lottery then stays open until it pops — there is no closing
+ * time. Those parse to an open-ended window { min, max: null }:
+ * "Lottery: Devil Manta every 8 Hr." (Charybdis) -> { min: 480,
+ * max: null }; "Lottery: Specter every 16-32 Hr." (the Shadows)
+ * -> { min: 960, max: null }. Only minimums of 8 hours or more
+ * are modelled: shorter "every X" figures on lottery NMs are the
+ * placeholder's own cycle, not an eligibility lockout, and
+ * presenting them as a countdown would mislead.
+ *
+ * Returns null when nothing sane is present — most NMs have no
+ * documented window, and the TOD tracker treats those as
+ * elapsed-time only.
+ */
+function parseWindow(spawnCondition, kind) {
+  const raw = String(spawnCondition || '');
+  const range = TIME_RANGE_RE.exec(raw);
+  if (kind === 'lottery') {
+    let min = null;
+    if (range) {
+      min = toMinutes(range[1], range[3]);
+    } else {
+      const every = EVERY_TIME_RE.exec(raw);
+      const minimum = MINIMUM_TIME_RE.exec(raw);
+      if (every) min = toMinutes(every[1], every[2]);
+      else if (minimum) min = toMinutes(minimum[1] ?? minimum[3], minimum[2] ?? minimum[4]);
+    }
+    return min !== null && min >= 480 ? { min, max: null } : null;
+  }
+  if (!range) return null;
+  const win = { min: toMinutes(range[1], range[3]), max: toMinutes(range[2], range[3]) };
+  if (!(win.min > 0 && win.max > win.min)) return null;
+  const iv = EVERY_TIME_RE.exec(raw);
+  if (iv) {
+    const ivMin = toMinutes(iv[1], iv[2]);
+    if (ivMin > 0 && ivMin <= win.max - win.min) win.interval = ivMin;
+  }
+  return win;
+}
+
 /** Cleans the wiki placeholder list (drops template junk entries). */
 function cleanPlaceholders(list) {
   if (!Array.isArray(list)) return [];
@@ -299,6 +357,8 @@ function buildZoneNms(mobsText, regionsText, wikiNms) {
       rec.kind = kind;
       rec.placeholders = placeholders;
       rec.grid = grid;
+      const win = parseWindow(w.spawnCondition, kind);
+      if (win && (kind === 'timed' || kind === 'lottery')) rec.window = win;
       if (!rec.level) rec.level = parseWikiLevel(w.level);
       if (!rec.species && w.family) rec.species = String(w.family).toLowerCase();
     }
@@ -309,6 +369,8 @@ function buildZoneNms(mobsText, regionsText, wikiNms) {
     const rec = recordFor(w.name);
     rec.confidence = 'wiki';
     rec.kind = parseKind(w.spawnCondition);
+    const win = parseWindow(w.spawnCondition, rec.kind);
+    if (win && (rec.kind === 'timed' || rec.kind === 'lottery')) rec.window = win;
     rec.placeholders = cleanPlaceholders(w.placeholders);
     rec.grid = cleanGrid(w.position);
     rec.level = parseWikiLevel(w.level);
@@ -387,5 +449,5 @@ if (require.main === module) {
 
 module.exports = {
   humanize, normalizeName, parseMobsYaml, parseRegionsYaml,
-  parseKind, cleanGrid, parseWikiLevel, buildZoneNms,
+  parseKind, parseWindow, cleanGrid, parseWikiLevel, buildZoneNms,
 };

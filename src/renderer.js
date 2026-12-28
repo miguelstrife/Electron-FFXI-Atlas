@@ -77,6 +77,16 @@ let nmEnabled = true;
 let focusedNm = null; // { zoneId, name } | null
 let currentMapNms = []; // NM records with a spawn on the current map
 
+// --- TOD tracker state (issue #46) ---
+// todStore maps "<zoneId>:<name>" -> TOD epoch ms and persists via
+// the main process (atlas-tods.json). todLineRefs points at the
+// live panel row elements the 1-second tick refreshes in place;
+// todPrevStates remembers each tracked NM's last window state so
+// the tick can fire a notification when a window opens.
+let todStore = null;
+const todLineRefs = new Map(); // key -> { text, chip, clearBtn, nm }
+const todPrevStates = new Map(); // key -> window state string
+
 // --- Follow-cam state (issue #7, requested by @TeldinStarstorm) ---
 // While follow is on, every position update re-centers the view on the
 // player, keeping the user's zoom. Any manual drag turns it off.
@@ -631,8 +641,8 @@ function setNmFocus(zoneId, name) {
 
 /**
  * Builds one NM panel row: icon, name, level/species, kind chip,
- * placeholder/drops/grid lines, and the (disabled) TOD stub that
- * issue #46 will wire up. Clicking the row toggles focus.
+ * placeholder/drops/grid lines, and the live TOD line (issue #46).
+ * Clicking the row toggles focus.
  */
 function buildNmRow(nm, state) {
     const row = document.createElement('div');
@@ -689,24 +699,145 @@ function buildNmRow(nm, state) {
         row.appendChild(el);
     }
 
-    // TOD stub (issue #46): present in the layout, not yet functional.
+    // TOD line (issue #46): live text + window chip, refreshed in
+    // place by the 1-second tick (see updateTodLine). Set TOD stamps
+    // the current time; the ✕ clears it. Both stop propagation so
+    // they don't toggle the row's focus.
+    const todKey = window.AtlasTod.keyFor(currentZoneId, nm.name);
     const tod = document.createElement('div');
-    tod.className = 'small text-muted mt-1';
-    tod.appendChild(document.createTextNode('Last TOD: — '));
+    tod.className = 'small mt-1 d-flex align-items-center flex-wrap gap-2';
+    const todText = document.createElement('span');
+    todText.className = 'text-muted';
+    tod.appendChild(todText);
+    const todChip = document.createElement('span');
+    todChip.className = 'badge d-none';
+    tod.appendChild(todChip);
     const todBtn = document.createElement('button');
     todBtn.type = 'button';
     todBtn.className = 'btn btn-outline-secondary btn-sm py-0';
     todBtn.textContent = 'Set TOD';
-    todBtn.disabled = true;
+    todBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        stampTod(todKey);
+    });
     tod.appendChild(todBtn);
-    tod.appendChild(document.createTextNode(' (#46)'));
+    const todClear = document.createElement('button');
+    todClear.type = 'button';
+    todClear.className = 'btn btn-outline-danger btn-sm py-0 px-1 d-none';
+    todClear.textContent = '✕';
+    todClear.title = 'Clear TOD';
+    todClear.addEventListener('click', (event) => {
+        event.stopPropagation();
+        clearTod(todKey);
+    });
+    tod.appendChild(todClear);
     row.appendChild(tod);
+    todLineRefs.set(todKey, { text: todText, chip: todChip, clearBtn: todClear, nm });
+    updateTodLine(todKey);
 
     row.addEventListener('click', () => {
         const isFocused = focusedNm && focusedNm.zoneId === currentZoneId && focusedNm.name === nm.name;
         setNmFocus(currentZoneId, isFocused ? null : nm.name);
     });
     return row;
+}
+
+/** Persists the TOD map through the main process (fire-and-forget). */
+function persistTods() {
+    if (!todStore || !window.ffxiAtlas.saveTods) return;
+    window.ffxiAtlas.saveTods(todStore.toJSON()).catch(() => {});
+}
+
+/** Stamps an NM's TOD to now (issue #46) and persists it. */
+function stampTod(key) {
+    if (!todStore) return;
+    todStore.set(key, Date.now());
+    todPrevStates.delete(key); // re-seeded by the next tick
+    persistTods();
+    updateTodLine(key);
+}
+
+/** Clears an NM's TOD (issue #46) and persists the removal. */
+function clearTod(key) {
+    if (!todStore) return;
+    todStore.clear(key);
+    todPrevStates.delete(key);
+    persistTods();
+    updateTodLine(key);
+}
+
+/**
+ * Refreshes one visible TOD line in place: "Last TOD 13:02 ·
+ * ⏱ 02:41:07 ago" plus the window chip (waiting / OPEN / passed)
+ * for NMs with a documented respawn window. Windowless and
+ * lottery NMs show elapsed time only — they have no clock
+ * (issue #46 design, after DWTod).
+ */
+function updateTodLine(key) {
+    const refs = todLineRefs.get(key);
+    if (!refs || !todStore) return;
+    const status = window.AtlasTod.windowStatus(refs.nm, todStore.get(key), Date.now());
+    const { text, chip, clearBtn } = refs;
+    if (!status) {
+        text.textContent = 'Last TOD: —';
+        chip.classList.add('d-none');
+        clearBtn.classList.add('d-none');
+        return;
+    }
+    text.textContent =
+        `Last TOD ${window.AtlasTod.formatClock(status.tod)} · ⏱ ${window.AtlasTod.formatDuration(status.elapsedMs)} ago`;
+    clearBtn.classList.remove('d-none');
+    chip.classList.remove('d-none', 'bg-warning', 'text-dark', 'bg-success', 'bg-secondary');
+    if (status.state === 'waiting') {
+        chip.classList.add('bg-warning', 'text-dark');
+        chip.textContent = status.openEnded && refs.nm.kind === 'lottery'
+            ? `Lottery in ${window.AtlasTod.formatDuration(status.opensInMs)}`
+            : `Window in ${window.AtlasTod.formatDuration(status.opensInMs)}`;
+    } else if (status.state === 'open') {
+        chip.classList.add('bg-success');
+        chip.textContent = status.openEnded
+            ? (refs.nm.kind === 'lottery' ? 'LOTTERY OPEN' : 'WINDOW OPEN')
+            : status.windowIndex
+                ? `WINDOW OPEN ${status.windowIndex}/${status.windowCount}`
+                : 'WINDOW OPEN';
+    } else if (status.state === 'passed') {
+        chip.classList.add('bg-secondary');
+        chip.textContent = 'Window passed';
+    } else {
+        chip.classList.add('d-none');
+    }
+}
+
+/**
+ * The 1-second TOD tick (issue #46): refreshes the visible lines
+ * and watches every tracked NM — in any zone — for the
+ * waiting -> open transition, which fires a desktop notification.
+ */
+function todTick() {
+    if (!todStore || !nmStore || !nmStore.available) return;
+    const now = Date.now();
+    for (const key of todStore.keys()) {
+        const sep = key.indexOf(':');
+        if (sep < 0) continue;
+        const zoneId = Number(key.slice(0, sep));
+        const name = key.slice(sep + 1);
+        const nm = nmStore.forZone(zoneId).find((n) => n.name === name);
+        if (!nm) continue;
+        const status = window.AtlasTod.windowStatus(nm, todStore.get(key), now);
+        if (!status) continue;
+        const prev = todPrevStates.get(key);
+        if (prev === 'waiting' && status.state === 'open') {
+            try {
+                new Notification(`Window open: ${name}`, {
+                    body: `The respawn window for ${name} is open.`,
+                });
+            } catch {
+                // Notifications are best-effort; the panel chip still turns green.
+            }
+        }
+        todPrevStates.set(key, status.state);
+    }
+    for (const key of todLineRefs.keys()) updateTodLine(key);
 }
 
 /**
@@ -718,6 +849,7 @@ function updateNmPanel() {
     if (!nmStatus || !nmList) return;
     try {
         nmList.innerHTML = '';
+        todLineRefs.clear();
         const focusing = focusedNm && focusedNm.zoneId === currentZoneId;
         if (nmFocusBanner) {
             nmFocusBanner.classList.toggle('d-none', !focusing);
@@ -1349,6 +1481,16 @@ async function initialize() {
         console.warn('NM data failed to load; markers disabled.', error);
         nmStore = window.AtlasNm.createStore(null);
     }
+
+    // TOD state (issue #46): persisted TODs, restored at startup;
+    // the tick starts once and runs for the app's lifetime.
+    try {
+        todStore = window.AtlasTod.createTodStore(await window.ffxiAtlas.loadTods());
+    } catch (error) {
+        console.warn('TOD state failed to load; tracker starts empty.', error);
+        todStore = window.AtlasTod.createTodStore(null);
+    }
+    setInterval(todTick, 1000);
     if (!nmStore.available) {
         nmEnabled = false;
         if (nmsToggle) {

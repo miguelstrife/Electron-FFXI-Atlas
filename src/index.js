@@ -9,6 +9,7 @@ const {
   effectiveMapsDir,
   resolveMapFile,
 } = require('./settings');
+const { sanitizeTodMap } = require('./tod');
 
 // Start UDP listener
 require('./udp-listener');
@@ -143,6 +144,32 @@ ipcMain.handle('atlas:load-nms', async () => {
     return JSON.parse(content);
   } catch {
     return null;
+  }
+});
+
+// TOD state (issue #46): the renderer's time-of-death map,
+// persisted as atlas-tods.json in userData. Same fail-safe
+// contract: load resolves to {} on any problem; save sanitizes
+// through the shared tod module and never throws to the renderer.
+const TODS_FILE_NAME = 'atlas-tods.json';
+
+ipcMain.handle('atlas:load-tods', async () => {
+  try {
+    const filePath = path.join(app.getPath('userData'), TODS_FILE_NAME);
+    const content = await fs.promises.readFile(filePath, 'utf-8');
+    return sanitizeTodMap(JSON.parse(content));
+  } catch {
+    return {};
+  }
+});
+
+ipcMain.handle('atlas:save-tods', async (_event, tods) => {
+  try {
+    const filePath = path.join(app.getPath('userData'), TODS_FILE_NAME);
+    await fs.promises.writeFile(filePath, `${JSON.stringify(sanitizeTodMap(tods), null, 2)}\n`, 'utf-8');
+    return true;
+  } catch {
+    return false;
   }
 });
 
