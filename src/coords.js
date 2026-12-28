@@ -4,15 +4,23 @@
  * Pure coordinate conversions between FFXI game coordinates and map pixels.
  *
  * The zone data in data/zonesWithMaps.json expresses each map in a
- * 512-unit reference space: pixel = offset + scale * gameCoord.
+ * 256-unit reference space: pixel = offset + scale * gameCoord.
  * A loaded map texture is wider than that reference space, so every
  * conversion is scaled by:
  *
- *     factor = textureWidth / 512
+ *     factor = textureWidth / 256
  *
- * With a 2048px texture the factor is 4, which reproduces exactly the
- * historical renderer formula (it multiplied by 2 twice). With a 1024px
- * texture the factor is 2 and every result is half.
+ * With a 1024px texture the factor is 4; with a 2048px texture it is 8.
+ *
+ * Calibration note (issue #44): this reference width was previously
+ * 512, which plotted every position at half scale toward the top-left
+ * — the player marker included, not just the treasure markers that
+ * exposed it. The 256 value is verified against the Remapster 1024
+ * map pack: LandSandBoat NPC positions land in their BG Wiki grid
+ * cells (Davoi: Bernal J-8, Lootblox J-7), the Davoi pond NPCs land
+ * on their drawn pond icons (Screaming Pond within ~1px), and the
+ * Ordelle's Caves chest points land on the spawn markers printed on
+ * the Vana'diel Atlas map itself.
  *
  * This module is environment-agnostic: it works as a CommonJS module in
  * Node (tests) and as a classic browser script (window.AtlasCoords).
@@ -25,7 +33,7 @@
     root.AtlasCoords = api;
   }
 })(typeof self !== 'undefined' ? self : this, function () {
-  const REFERENCE_WIDTH = 512;
+  const REFERENCE_WIDTH = 256;
 
   function textureFactor(textureWidth) {
     if (typeof textureWidth !== 'number' || !Number.isFinite(textureWidth) || textureWidth <= 0) {
