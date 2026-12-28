@@ -133,6 +133,19 @@ ipcMain.handle('atlas:load-treasure', async () => {
   }
 });
 
+// NM data (issue #45). Same fail-safe contract as treasure: a
+// missing or corrupt file resolves to null and the renderer
+// disables the NM layer with a friendly notice.
+ipcMain.handle('atlas:load-nms', async () => {
+  try {
+    const filePath = path.join(getResourcesBase(), 'data', 'nms.json');
+    const content = await fs.promises.readFile(filePath, 'utf-8');
+    return JSON.parse(content);
+  } catch {
+    return null;
+  }
+});
+
 // Resolves a resource path for the renderer after validating it stays
 // inside the allowed roots; rejects traversal outside them (#12).
 ipcMain.handle('atlas:resolve-path', (_event, relativePath) => {

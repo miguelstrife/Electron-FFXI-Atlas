@@ -1,0 +1,110 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  humanize, parseMobsYaml, parseRegionsYaml, parseKind, cleanGrid, buildZoneNms,
+} = require('../scripts/extract-nms');
+
+const MOBS = `
+templates:
+
+  Valkurm_Emperor:
+    id:         4124
+    species:    fly
+    type:       [notorious]
+    loot:
+      drops:
+        - chance: always
+          item:   insect_wing
+        - chance: common
+          item:   empress_hairpin
+
+  Damselfly:
+    id:         4000
+    species:    fly
+    type:       [normal]
+
+spawns:
+  17199437:
+    template: Damselfly
+    region:   w_325
+    level:    [21, 22]
+  17199438:
+    template: Valkurm_Emperor
+    region:   w_325
+    level:    [29, 30]
+`;
+
+const REGIONS = `
+regions:
+
+  w_325:
+    poly:
+      - [100.0, -1.0, 200.0]
+      - [140.0, -1.0, 200.0]
+      - [140.0, -1.0, 260.0]
+      - [100.0, -1.0, 260.0]
+    holes:
+      -   - [110.0, -1.0, 210.0]
+          - [111.0, -1.0, 210.0]
+`;
+
+test('humanize turns consts into display names', () => {
+  assert.equal(humanize('empress_hairpin'), 'Empress Hairpin');
+  assert.equal(humanize('Valkurm_Emperor'), 'Valkurm Emperor');
+});
+
+test('parseMobsYaml reads templates, drops and spawns', () => {
+  const { templates, spawns } = parseMobsYaml(MOBS);
+  const emp = templates.get('Valkurm_Emperor');
+  assert.deepEqual(emp.types, ['notorious']);
+  assert.equal(emp.species, 'fly');
+  assert.deepEqual(emp.drops, ['insect_wing', 'empress_hairpin']);
+  assert.equal(spawns.length, 2);
+  assert.equal(spawns[1].region, 'w_325');
+  assert.deepEqual(spawns[1].level, [29, 30]);
+});
+
+test('parseRegionsYaml reads the first poly ring and ignores holes', () => {
+  const regions = parseRegionsYaml(REGIONS);
+  assert.equal(regions.get('w_325').length, 4);
+});
+
+test('parseKind classifies wiki spawn conditions', () => {
+  assert.equal(parseKind('Lottery: Damselfly'), 'lottery');
+  assert.equal(parseKind('Timed:'), 'timed');
+  assert.equal(parseKind('Quest: Yomi Okuri'), 'quest');
+  assert.equal(parseKind(''), null);
+});
+
+test('cleanGrid extracts a grid ref and rejects junk', () => {
+  assert.equal(cleanGrid('(E/F-8/9) Map 1'), '(E/F-8/9)');
+  assert.equal(cleanGrid('() Map'), null);
+});
+
+test('buildZoneNms merges LSB spawns with wiki kind/placeholders', () => {
+  const wiki = [{
+    name: 'Valkurm Emperor', level: '29-30', family: 'Fly',
+    spawnCondition: 'Lottery: Damselfly', placeholders: ['Damselfly'],
+    position: '(E/F-8/9) Map 1',
+  }, {
+    name: 'Capricious Nobody', level: '', family: 'Morbol',
+    spawnCondition: 'Lottery: Morbol', placeholders: ['Morbol'],
+    position: '(G-9) Map 1',
+  }];
+  const nms = buildZoneNms(MOBS, REGIONS, wiki);
+  const emp = nms.find((n) => n.name === 'Valkurm Emperor');
+  assert.equal(emp.kind, 'lottery');
+  assert.deepEqual(emp.placeholders, ['Damselfly']);
+  assert.deepEqual(emp.level, [29, 30]);
+  assert.deepEqual(emp.drops, ['Insect Wing', 'Empress Hairpin']);
+  assert.equal(emp.spawns.length, 1);
+  assert.equal(emp.spawns[0].area.poly.length, 4);
+  assert.deepEqual(emp.spawns[0].area.center, [120, -1, 230]);
+  assert.equal(emp.confidence, 'lsb');
+  const nobody = nms.find((n) => n.name === 'Capricious Nobody');
+  assert.equal(nobody.confidence, 'wiki');
+  assert.equal(nobody.grid, '(G-9)');
+  assert.equal(nobody.spawns.length, 0);
+});

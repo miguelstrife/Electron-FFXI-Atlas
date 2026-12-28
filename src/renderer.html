@@ -153,6 +153,11 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="coffers-toggle" checked>
                     <label class="form-check-label" for="coffers-toggle" title="Show treasure coffer spawn points on the map. Click a marker to mark it checked while you hunt for the coffer.">Coffers</label>
                 </div>
+                <!-- NM markers (issue #45) -->
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="nms-toggle" checked>
+                    <label class="form-check-label" for="nms-toggle" title="Show Notorious Monster spawn points and areas on the map. Click a marker or a panel row to focus a single NM.">NMs</label>
+                </div>
                 <div class="d-flex align-items-center gap-2 ms-auto">
                     <div class="btn-group" role="group" aria-label="Zoom controls">
                         <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
@@ -269,6 +274,34 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Notorious Monsters Panel (issue #45): search across
+                     all zones, the current map's NM list, and the
+                     single-NM focus mode. renderer.js fills it in;
+                     when the data file is unavailable it shows a
+                     friendly notice and the layer disables itself. -->
+                <div class="card shadow-sm" id="nm-card">
+                    <div class="card-header">
+                        <button type="button" class="panel-toggle" data-panel="nm" aria-expanded="true" aria-controls="panel-body-nm">
+                            <span>Notorious Monsters</span>
+                            <span class="panel-chevron" aria-hidden="true">&#10095;</span>
+                        </button>
+                    </div>
+                    <div id="panel-body-nm">
+                        <div class="card-body">
+                            <div class="position-relative mb-2">
+                                <input type="text" class="form-control form-control-sm" id="nm-search" placeholder="Search a Notorious Monster…" autocomplete="off">
+                                <div id="nm-results" class="list-group position-absolute w-100 d-none" style="z-index: 30;"></div>
+                            </div>
+                            <div id="nm-focus-banner" class="alert alert-danger d-none align-items-center justify-content-between py-1 px-2 mb-2" role="alert">
+                                <span class="small">Solo: <strong id="nm-focus-name"></strong></span>
+                                <button type="button" class="btn btn-light btn-sm" id="nm-show-all-btn">Show all</button>
+                            </div>
+                            <p id="nm-status" class="small mb-2">Loading NM data…</p>
+                            <div id="nm-list"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -297,6 +330,7 @@
     <script src="coords.js"></script>
     <!-- Treasure data store + hunt tracker (also used by the Node tests) -->
     <script src="treasure.js"></script>
+    <script src="nm.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>
