@@ -32,6 +32,14 @@
         #map-container {
             height: 70vh;
         }
+        /* Hover tooltip for the map markers (PIXI has no native
+           tooltips): follows the cursor, never intercepts it. */
+        #map-tooltip {
+            position: fixed;
+            z-index: 1090;
+            pointer-events: none;
+            max-width: 300px;
+        }
         .card {
             margin-bottom: 1.5rem;
         }
@@ -174,6 +182,7 @@
             <!-- Left Column: Map Display -->
             <div class="col-lg-8 map-column">
                 <div id="map-container" class="shadow-sm"></div>
+                <div id="map-tooltip" class="d-none small bg-dark text-light border rounded px-2 py-1 shadow"></div>
             </div>
 
             <!-- Right Column: Data panels (collapsible, issue #26) -->
@@ -323,6 +332,19 @@
         } catch (e) { /* localStorage unavailable: keep panels expanded */ }
     </script>
 
+    <!-- Full pop-chain modal (issue #58): the whole route, staged -->
+    <div class="modal fade" id="chain-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="chain-modal-title">Pop chain</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="chain-modal-body"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- PIXI and Bootstrap JS -->
     <script src="..\scripts\renderer\pixi.min.js"></script>
     <script src="..\scripts\renderer\bootstrap.bundle.min.js"></script>
@@ -332,6 +354,7 @@
     <script src="treasure.js"></script>
     <script src="nm.js"></script>
     <script src="tod.js"></script>
+    <script src="chains.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>

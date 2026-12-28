@@ -84,6 +84,7 @@ let currentMapNms = []; // NM records with a spawn on the current map
 // todPrevStates remembers each tracked NM's last window state so
 // the tick can fire a notification when a window opens.
 let todStore = null;
+let chainStore = null; // pop chains (issue #58), fail-safe like the rest
 const todLineRefs = new Map(); // key -> { text, chip, clearBtn, nm }
 const todPrevStates = new Map(); // key -> window state string
 
@@ -316,6 +317,26 @@ function redrawGrid() {
 }
 
 /**
+ * Hover tooltip for map markers (PIXI objects have no native
+ * tooltips): a fixed-position div that follows the cursor and
+ * explains the glyph under it — chest vs coffer, NM kind, event
+ * and pop-chain marks.
+ */
+const mapTooltipEl = document.getElementById('map-tooltip');
+function showMapTooltip(event, text) {
+    if (!mapTooltipEl) return;
+    mapTooltipEl.textContent = text;
+    mapTooltipEl.classList.remove('d-none');
+    if (event && typeof event.clientX === 'number' && typeof event.clientY === 'number') {
+        mapTooltipEl.style.left = `${event.clientX + 14}px`;
+        mapTooltipEl.style.top = `${event.clientY + 18}px`;
+    }
+}
+function hideMapTooltip() {
+    if (mapTooltipEl) mapTooltipEl.classList.add('d-none');
+}
+
+/**
  * Draws one treasure marker glyph (issue #44): an amber chest or a
  * purple-and-gold coffer, in texture pixels so it scales with the
  * map. A checked marker is dimmed and stamped with a green check.
@@ -367,6 +388,13 @@ function drawTreasureMarker(record, checked) {
     g.eventMode = 'static';
     g.cursor = 'pointer';
     g.hitArea = new PIXI.Rectangle(-s, -s, s * 2, s * 2);
+    g.on('pointerover', (event) => {
+        const what = record.type === 'chest' ? 'Treasure Chest' : 'Treasure Coffer';
+        showMapTooltip(event, checked
+            ? `${what} point — already checked (click to unmark)`
+            : `${what} point — click to mark it checked`);
+    });
+    g.on('pointerout', hideMapTooltip);
     let downAt = null;
     g.on('pointerdown', (event) => {
         downAt = { x: event.global.x, y: event.global.y };
@@ -389,6 +417,7 @@ function drawTreasureMarker(record, checked) {
  * [x, height, z] is converted by AtlasTreasure.toPosition).
  */
 function redrawTreasureMarkers() {
+    hideMapTooltip();
     if (!treasureLayer) {
         return;
     }
@@ -466,6 +495,9 @@ function updateTreasurePanel() {
                 const icon = document.createElement('span');
                 icon.innerHTML = type === 'chest' ? TREASURE_ICON_CHEST : TREASURE_ICON_COFFER;
                 icon.style.marginRight = '5px';
+                icon.title = type === 'chest'
+                    ? 'Treasure Chest — the wooden chest: gil and items, opened with the chest key'
+                    : 'Treasure Coffer — the purple diamond: artifact armor and maps, opened with the coffer key';
                 const label = document.createElement('span');
                 const level = zoneTreasure.levels[type];
                 label.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · lock level ${level} (THF tools)` : ''}`;
@@ -556,6 +588,14 @@ function drawNmMarker(nm) {
         }
         setNmFocus(currentZoneId, focusedNm && focusedNm.name === nm.name ? null : nm.name);
     });
+    container.on('pointerover', (event) => {
+        let text = nm.name;
+        if (nm.kind && NM_KIND_STYLES[nm.kind]) text += ` · ${NM_KIND_STYLES[nm.kind][0].toLowerCase()} spawn`;
+        if (nm.event) text += ` · ✦ Event NM (${nm.event})`;
+        if (chainStore && chainStore.forNm(currentZoneId, nm.name)) text += ' · ⛓ has a pop chain';
+        showMapTooltip(event, text);
+    });
+    container.on('pointerout', hideMapTooltip);
     return container;
 }
 
@@ -589,6 +629,7 @@ function drawDashedPolygon(g, points) {
  * multi-floor zones resolve by height exactly like treasure.
  */
 function redrawNmMarkers() {
+    hideMapTooltip();
     if (!nmLayer) {
         return;
     }
@@ -644,26 +685,38 @@ function setNmFocus(zoneId, name) {
  * placeholder/drops/grid lines, and the live TOD line (issue #46).
  * Clicking the row toggles focus.
  */
-function buildNmRow(nm, state) {
+function buildNmRow(nm, state, opts = {}) {
     const row = document.createElement('div');
     row.className = 'border rounded p-2 mb-2' + (state === 'focused' ? ' border-danger' : '');
     if (state === 'dimmed') row.classList.add('opacity-50');
     row.style.cursor = 'pointer';
-    row.title = 'Click to focus this NM';
+    row.title = opts.mapId ? "Click to go to this NM's map" : 'Click to focus this NM';
 
     const head = document.createElement('div');
     const icon = document.createElement('span');
     icon.innerHTML = NM_ICON;
     icon.style.marginRight = '5px';
+    icon.title = 'Notorious Monster';
     const nameEl = document.createElement('strong');
     nameEl.className = 'small';
     nameEl.textContent = nm.name;
     head.appendChild(icon);
     head.appendChild(nameEl);
+    if (nm.event) {
+        const glyph = document.createElement('span');
+        glyph.textContent = ' ✦';
+        glyph.title = `Event NM — spawned by the ${nm.event} event, not popped`;
+        head.appendChild(glyph);
+    }
     if (state === 'dimmed') {
         const tag = document.createElement('span');
         tag.className = 'small text-muted float-end';
         tag.textContent = 'hidden';
+        head.appendChild(tag);
+    } else if (opts.mapId) {
+        const tag = document.createElement('span');
+        tag.className = 'small text-muted float-end';
+        tag.textContent = `Map ${opts.mapId}`;
         head.appendChild(tag);
     }
     row.appendChild(head);
@@ -671,6 +724,7 @@ function buildNmRow(nm, state) {
     const meta = [];
     if (nm.level) meta.push(nm.level[0] === nm.level[1] ? `Lv ${nm.level[0]}` : `Lv ${nm.level[0]}–${nm.level[1]}`);
     if (nm.species) meta.push(nm.species);
+    if (nm.event) meta.push(`Event: ${nm.event}`);
     if (meta.length) {
         const metaEl = document.createElement('div');
         metaEl.className = 'small text-muted';
@@ -735,11 +789,227 @@ function buildNmRow(nm, state) {
     todLineRefs.set(todKey, { text: todText, chip: todChip, clearBtn: todClear, nm });
     updateTodLine(todKey);
 
+    // Pop chain (issue #58): a collapsible stepper of the items
+    // this NM takes and where each comes from. Steps sourced from
+    // another NM are links that jump to it (same machinery as the
+    // NM search), so the route is navigable, not just readable.
+    const chain = chainStore ? chainStore.forNm(currentZoneId, nm.name) : null;
+    if (chain) {
+        const chainBox = document.createElement('div');
+        chainBox.className = 'mt-1';
+        const chainToggle = document.createElement('button');
+        chainToggle.type = 'button';
+        chainToggle.className = 'btn btn-link btn-sm p-0 text-decoration-none';
+        chainToggle.textContent = `⛓ Pop chain · ${chain.steps.length} step${chain.steps.length === 1 ? '' : 's'}`;
+        chainToggle.title = 'Pop chain — the items traded to a ??? to spawn this NM, step by step';
+        const chainSteps = document.createElement('div');
+        chainSteps.className = 'd-none mt-1';
+        chainToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            chainSteps.classList.toggle('d-none');
+        });
+        const chainHeader = document.createElement('div');
+        chainHeader.className = 'd-flex justify-content-between align-items-baseline';
+        chainHeader.appendChild(chainToggle);
+        const viewAllBtn = document.createElement('button');
+        viewAllBtn.type = 'button';
+        viewAllBtn.className = 'btn btn-sm btn-outline-secondary py-0';
+        viewAllBtn.textContent = 'View all';
+        viewAllBtn.title = 'Show the full route, stage by stage';
+        viewAllBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            openChainModal(currentZoneId, nm.name);
+        });
+        chainHeader.appendChild(viewAllBtn);
+        chainBox.appendChild(chainHeader);
+        for (const step of chain.steps) {
+            const stepEl = document.createElement('div');
+            stepEl.className = 'small';
+            const itemEl = document.createElement('strong');
+            itemEl.textContent = step.qty > 1 ? `${step.item} ×${step.qty}` : step.item;
+            stepEl.appendChild(itemEl);
+            if (step.from.name) {
+                stepEl.appendChild(document.createTextNode(' — drops: '));
+                const link = document.createElement('button');
+                link.type = 'button';
+                link.className = 'btn btn-link btn-sm p-0 text-decoration-none align-baseline';
+                const hasOwnChain = chainStore.forNm(step.from.zoneId, step.from.name);
+                link.textContent = step.from.name + (hasOwnChain ? ' ⛓' : '');
+                link.title = hasOwnChain
+                    ? `${step.from.name} is itself force-popped — jump to it`
+                    : `Jump to ${step.from.name}`;
+                link.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    goToChainSource(step.from);
+                });
+                stepEl.appendChild(link);
+            } else {
+                const src = document.createElement('span');
+                src.className = 'text-muted';
+                src.textContent = ` — ${step.from.text}`;
+                stepEl.appendChild(src);
+            }
+            chainSteps.appendChild(stepEl);
+        }
+        const tradeNote = document.createElement('div');
+        tradeNote.className = 'small text-muted';
+        tradeNote.textContent = 'Trade to the ??? to spawn it.';
+        chainSteps.appendChild(tradeNote);
+        chainBox.appendChild(chainSteps);
+        row.appendChild(chainBox);
+    }
+
     row.addEventListener('click', () => {
+        // A row from another map of the zone jumps there instead
+        // of focusing (its marker is not on the current map).
+        if (opts.mapId && state !== 'focused') {
+            jumpToNm(currentZoneId, nm);
+            return;
+        }
         const isFocused = focusedNm && focusedNm.zoneId === currentZoneId && focusedNm.name === nm.name;
         setNmFocus(currentZoneId, isFocused ? null : nm.name);
     });
     return row;
+}
+
+let chainModalInstance = null;
+/** Session-only farm checklist for the route modal (issue #58). */
+const chainChecklist = new Set();
+
+/**
+ * Opens the full-route modal (issue #58): every mob in the
+ * NM's pop chain assembled into one plan, grouped in stages
+ * by dependency — farm the base drops first, the target last —
+ * instead of expanding a single level and clicking through.
+ */
+function openChainModal(zoneId, name) {
+    if (!chainStore || !window.AtlasChains.routePlan) return;
+    const plan = window.AtlasChains.routePlan(chainStore, zoneId, name);
+    const title = document.getElementById('chain-modal-title');
+    const body = document.getElementById('chain-modal-body');
+    const modalEl = document.getElementById('chain-modal');
+    if (!plan || !title || !body || !modalEl || !window.bootstrap) return;
+    title.textContent = `Pop chain — ${name}`;
+    body.innerHTML = '';
+    const summary = document.createElement('div');
+    summary.className = 'small text-muted mb-2';
+    summary.textContent = `Full route · ${plan.totalMobs} mob${plan.totalMobs === 1 ? '' : 's'} · ${plan.zoneCount} zone${plan.zoneCount === 1 ? '' : 's'} · in the order you do them. Click any NM to jump to its map.`;
+    body.appendChild(summary);
+    plan.stages.forEach((stageNodes, index) => {
+        const header = document.createElement('div');
+        header.className = `fw-bold text-uppercase mt-3`;
+        if (index === 0) header.classList.remove('mt-3');
+        let suffix = '';
+        if (plan.stages.length === 1 || index === plan.stages.length - 1) suffix = ' — target';
+        else if (index === 0) suffix = ' — no prerequisites';
+        header.textContent = `Stage ${index + 1}${suffix}`;
+        body.appendChild(header);
+        const grid = document.createElement('div');
+        grid.className = 'row row-cols-1 row-cols-md-2 g-2 mt-1';
+        for (const node of stageNodes) grid.appendChild(renderRouteCard(node));
+        body.appendChild(grid);
+    });
+    const note = document.createElement('div');
+    note.className = 'small text-muted mt-3';
+    note.textContent = "Trade each NM's items to its ??? to spawn it. The checklist is a session scratchpad — it clears when the app closes.";
+    body.appendChild(note);
+    if (!chainModalInstance) chainModalInstance = new window.bootstrap.Modal(modalEl);
+    chainModalInstance.show();
+}
+
+function closeChainModal() {
+    if (chainModalInstance) chainModalInstance.hide();
+}
+
+/** One mob's card in the staged route plan. */
+function renderRouteCard(node) {
+    const col = document.createElement('div');
+    col.className = 'col';
+    const card = document.createElement('div');
+    card.className = 'card h-100';
+    const cardBody = document.createElement('div');
+    cardBody.className = 'card-body py-2 px-3';
+    const applyChecked = () => {
+        const done = chainChecklist.has(node.key);
+        card.classList.toggle('opacity-50', done);
+        nameEl.classList.toggle('text-decoration-line-through', done);
+    };
+    const header = document.createElement('div');
+    header.className = 'd-flex align-items-baseline gap-2';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'form-check-input mt-0 flex-shrink-0';
+    check.checked = chainChecklist.has(node.key);
+    check.title = 'Mark as farmed';
+    check.addEventListener('change', () => {
+        if (check.checked) chainChecklist.add(node.key);
+        else chainChecklist.delete(node.key);
+        applyChecked();
+    });
+    header.appendChild(check);
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = node.name;
+    header.appendChild(nameEl);
+    const zone = zones[node.zoneId];
+    const whereEl = document.createElement('span');
+    whereEl.className = 'small text-muted';
+    whereEl.textContent = (node.zoneLabel || (zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${node.zoneId}`))
+        + (node.isMob ? ' · regular mob' : '');
+    header.appendChild(whereEl);
+    cardBody.appendChild(header);
+    if (node.needs.length > 0) {
+        const needsEl = document.createElement('div');
+        needsEl.className = 'small';
+        const label = document.createElement('span');
+        label.className = 'text-muted';
+        label.textContent = 'needs ';
+        needsEl.appendChild(label);
+        const items = document.createElement('strong');
+        items.textContent = node.needs.join(' + ');
+        needsEl.appendChild(items);
+        cardBody.appendChild(needsEl);
+    }
+    if (node.drops.length > 0 && !node.isTarget) {
+        const dropsEl = document.createElement('div');
+        dropsEl.className = 'small';
+        const label = document.createElement('span');
+        label.className = 'text-muted';
+        label.textContent = 'drops ';
+        dropsEl.appendChild(label);
+        const items = document.createElement('span');
+        items.className = 'text-warning';
+        items.textContent = node.drops.join(', ');
+        dropsEl.appendChild(items);
+        cardBody.appendChild(dropsEl);
+    }
+    card.appendChild(cardBody);
+    col.appendChild(card);
+    applyChecked();
+    if (!node.isMob) {
+        card.style.cursor = 'pointer';
+        card.title = `Jump to ${node.name}`;
+        card.addEventListener('click', (event) => {
+            if (event.target === check) return;
+            closeChainModal();
+            goToChainSource({ zoneId: node.zoneId, name: node.name });
+        });
+    }
+    return col;
+}
+
+/**
+ * Navigates to a pop-chain step's source NM (issue #58): reuses
+ * the search jump, which loads the NM's zone and map and focuses
+ * it (with the usual cross-zone tracking semantics).
+ */
+function goToChainSource(from) {
+    if (!nmStore || !nmStore.available) return;
+    const target = nmStore.forZone(from.zoneId).find((n) => n.name === from.name);
+    if (target) {
+        jumpToNm(from.zoneId, target);
+    } else if (from.zoneId === currentZoneId) {
+        setNmFocus(from.zoneId, from.name);
+    }
 }
 
 /** Persists the TOD map through the main process (fire-and-forget). */
@@ -878,6 +1148,22 @@ function updateNmPanel() {
             nmList.appendChild(buildNmRow(nm, state));
         };
         currentMapNms.forEach(renderRow);
+        if (elsewhere.length) {
+            const divider = document.createElement('div');
+            divider.className = 'small text-muted mt-2 mb-1';
+            divider.textContent = 'Other maps in this zone';
+            nmList.appendChild(divider);
+            for (const nm of elsewhere) {
+                const anchor = window.AtlasNm.nmAnchor(nm);
+                let mapId = null;
+                if (anchor) {
+                    const map = getMapIdFromPlayerPosition(window.AtlasNm.toPosition(anchor), zones[currentZoneId]);
+                    if (map) mapId = map.mapId;
+                }
+                const isFocusedNm = focusing && nm.name === focusedNm.name;
+                nmList.appendChild(buildNmRow(nm, isFocusedNm ? 'focused' : 'elsewhere', { mapId }));
+            }
+        }
         noSpawn.forEach(renderRow);
     } catch (error) {
         console.warn('NM panel update failed; feature disabled in the panel only.', error);
@@ -935,7 +1221,16 @@ function renderNmResults() {
         item.className = 'list-group-item list-group-item-action py-1 px-2';
         const nameEl = document.createElement('span');
         nameEl.className = 'small fw-semibold';
-        nameEl.textContent = nm.name;
+        // Same-name NMs in different zones are different encounters
+        // (Kirin: Sky's in the Shrine vs the Strange Happenings one
+        // in Ru'Aun) — flag the ones with a pop chain so the right
+        // record is recognizable at a glance.
+        const hasChain = chainStore && chainStore.forNm(zoneId, nm.name);
+        nameEl.textContent = nm.name + (hasChain ? ' ⛓' : '') + (nm.event ? ' ✦' : '');
+        const titles = [];
+        if (hasChain) titles.push('Has a pop chain');
+        if (nm.event) titles.push(`Event NM — ${nm.event}`);
+        if (titles.length) nameEl.title = titles.join(' · ');
         const whereEl = document.createElement('span');
         whereEl.className = 'small text-muted float-end';
         let where = zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${zoneId}`;
@@ -1491,6 +1786,14 @@ async function initialize() {
         todStore = window.AtlasTod.createTodStore(null);
     }
     setInterval(todTick, 1000);
+
+    // Pop chains (issue #58), same fail-safe pattern.
+    try {
+        chainStore = window.AtlasChains.createStore(await window.ffxiAtlas.loadChains());
+    } catch (error) {
+        console.warn('Chain data failed to load; pop chains hidden.', error);
+        chainStore = window.AtlasChains.createStore(null);
+    }
     if (!nmStore.available) {
         nmEnabled = false;
         if (nmsToggle) {

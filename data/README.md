@@ -38,6 +38,19 @@ node scripts/extract-nms.js --lsb <landSandBoat dir> --wiki <nms.json>
 
 Run `npm run validate` after regenerating either file.
 
+### Event NMs (`event` on an NM record)
+
+Some records carry an `event` name (currently only "Strange
+Happenings"). The extractor sets it when the NM's mob script
+delegates to a server event system (`xi.events.*`): these NMs
+are neither popped nor roaming, and several share a name with
+a regular NM elsewhere (Kirin in Ru'Aun Gardens vs Sky's Kirin
+in the Shrine). The panel and the NM search mark them with a
+✦ so they are not confused with the regular encounter. Exactly
+three records carry it: Kirin (Ru'Aun Gardens), Alexander
+(Alzadaal Undersea Ruins) and Fafnir (The Boyahda Tree) — the
+Dragon's Aery Fafnir is the regular HNM and is not flagged.
+
 ### Respawn windows (`window` on an NM record)
 
 Some records carry a `window` object, in **minutes**, which drives
@@ -62,6 +75,54 @@ To correct or add a window: fix the spawn condition's parsing in
 `parseWindow` (or the crawl data it reads) and regenerate — a hand
 edit to `nms.json` works too, but the next regeneration overwrites
 it. Either way, finish with `npm run validate`.
+
+## `chains.json` — NM pop chains (issue #58)
+
+The prerequisite route for force-popped NMs: which items to
+trade to the `???`, and where each item comes from. Keyed like
+`nms.json`: `{ "<zoneId>": { "<NM name>": { "steps": [...] } } }`.
+Each step is `{ "item", "itemId"?, "qty"?, "from" }`, where
+`from` is either `{ "zoneId", "name" }` — an NM that drops the
+item; the panel renders it as a link that jumps to that NM — or
+`{ "text" }` for a source that is not an NM (a regular mob, or
+no mob drop at all).
+
+**Generated, with a curated core.** Regenerate with:
+
+```
+node scripts/extract-chains.js --lsb <landSandBoat dir> --report <report file>
+```
+
+The extractor reads the `???` trade handlers in LandSandBoat's
+`scripts/zones/*/npcs/` (the items a pop takes and the mob it
+spawns, including dual pops like Behemoth / King Behemoth on one
+`???` and raw numeric item ids like the Jailer of Fortitude's
+12 Ghrah M Chips), resolves each item's source from the
+`mobs.yaml` loot tables, and writes a review report counting
+everything it skipped and why. **Hand-curated chains in the
+existing file always win** — the generator only fills targets
+that have none. The curated reference set is the **Sky route**,
+verified by hand against the LSB trade scripts and loot tables:
+each god takes a gem and a season stone (Genbu: Gem of the
+North from Zipacna + Winterstone from Olla Grande, who is
+himself force-popped with a flask from an Aura Pot…), and Kirin
+takes the four gods' seals. Note the modern layout: the gem
+droppers live in Ve'Lugannon Palace and the stones in the Shrine
+of Ru'Avitau — not all in Ru'Aun Gardens as in the classic era.
+
+Known gaps, by construction: pops scripted outside `npcs/`
+(Abyssea's shared pop system, Dynamis), pops gated on key items
+or abyssites, mobs LandSandBoat does not script at all, and
+Voidwatch progression (a route of clears and key items, not
+item trades — it needs the `kill` / `keyitem` step types from
+the original design). The report from each run lists the skips.
+
+To correct a generated chain: fix the extractor (or the LSB
+data it reads) and regenerate, or promote the entry to curated
+by editing `chains.json` — curated entries survive
+regeneration. Finish with `npm run validate`: it checks the
+structure and warns when a chain or a step points at an NM that
+has no record in `nms.json`.
 
 ### TODs are user state, not repo data
 

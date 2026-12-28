@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 
-const { validateZones } = require('../scripts/validate-data');
+const { validateZones, validateChains, chainRefWarnings } = require('../scripts/validate-data');
 
 const validZone = {
   mapName: 'example_zone',
@@ -19,6 +19,32 @@ const validZone = {
     },
   ],
 };
+
+test('validateChains accepts the Sky shape and reports bad steps', () => {
+  const good = {
+    130: { Genbu: { steps: [{ item: 'Gem of the North', itemId: 1424, from: { zoneId: 177, name: 'Zipacna' } }] } },
+    178: { 'Olla Grande': { steps: [{ item: 'Flask', from: { text: 'Aura Pot (same zone)' } }] } },
+  };
+  assert.deepEqual(validateChains(good), []);
+  const bad = { 130: { Genbu: { steps: [{ item: 'Gem of the North' }] } } };
+  assert.ok(validateChains(bad).some((e) => /source/.test(e)));
+  assert.ok(validateChains({ 130: { Genbu: { steps: [] } } }).length > 0);
+  assert.ok(validateChains(null).length > 0);
+});
+
+test('chainRefWarnings flags references to NMs that do not exist', () => {
+  const nms = { 130: { nms: [{ name: 'Genbu' }] }, 177: { nms: [{ name: 'Zipacna' }] } };
+  const chains = {
+    130: {
+      Genbu: { steps: [{ item: 'Gem of the North', from: { zoneId: 177, name: 'Zipacna' } }] },
+      Ghost: { steps: [{ item: 'Nothing', from: { zoneId: 177, name: 'Nobody' } }] },
+    },
+  };
+  const warnings = chainRefWarnings(chains, nms);
+  assert.ok(warnings.some((w) => /Ghost has a chain but no NM record/.test(w)));
+  assert.ok(warnings.some((w) => /unknown NM Nobody/.test(w)));
+  assert.equal(chainRefWarnings({ 130: { Genbu: chains[130].Genbu } }, nms).length, 0);
+});
 
 test('the real zonesWithMaps.json passes validation', () => {
   const file = path.join(__dirname, '..', 'data', 'zonesWithMaps.json');

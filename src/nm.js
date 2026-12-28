@@ -71,6 +71,9 @@
       species: typeof raw.species === 'string' && raw.species ? raw.species : null,
       level,
       kind: typeof raw.kind === 'string' && /^[a-z]+$/.test(raw.kind) ? raw.kind : null,
+      event: typeof raw.event === 'string' && raw.event.trim().length > 0 && raw.event.length <= 60
+        ? raw.event.trim()
+        : null,
       placeholders: cleanStrings(raw.placeholders, 4),
       drops: cleanStrings(raw.drops, 6),
       spawns: Array.isArray(raw.spawns) ? raw.spawns.map(sanitizeSpawn).filter(Boolean) : [],

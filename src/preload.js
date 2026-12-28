@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('ffxiAtlas', {
   // persisted by the main process in userData. loadTods resolves to
   // {} when nothing is stored yet or the file is unusable.
   loadTods: () => ipcRenderer.invoke('atlas:load-tods'),
+  // Pop chains (issue #58): resolves to the parsed chains.json, or
+  // null when the file is missing/corrupt — no chains are shown.
+  loadChains: () => ipcRenderer.invoke('atlas:load-chains'),
   saveTods: (tods) => ipcRenderer.invoke('atlas:save-tods', tods),
   // Async: resolves to an absolute path, validated in the main process to
   // stay inside assets/maps, assets/compass or data.

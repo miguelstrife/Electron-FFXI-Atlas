@@ -1,0 +1,1324 @@
+{
+  "2": {
+    "Mycophile": {
+      "steps": [
+        {
+          "item": "Woozyshroom",
+          "itemId": 4373,
+          "from": {
+            "text": "Dropped by Mycohopper (regular mob, aydeewa subterrane)"
+          }
+        },
+        {
+          "item": "Sleepshroom",
+          "itemId": 4374,
+          "from": {
+            "zoneId": 77,
+            "name": "Ellyllon"
+          }
+        },
+        {
+          "item": "Danceshroom",
+          "itemId": 4375,
+          "from": {
+            "text": "Dropped by Mycohopper (regular mob, aydeewa subterrane)"
+          }
+        }
+      ]
+    }
+  },
+  "5": {
+    "Geush Urvan": {
+      "steps": [
+        {
+          "item": "Haunted Muleta",
+          "itemId": 1824,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "7": {
+    "Feeler Antlion": {
+      "steps": [
+        {
+          "item": "Antlion Trap",
+          "itemId": 1825,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "9": {
+    "Golden Tongued Culberry": {
+      "steps": [
+        {
+          "item": "Odorous Knife",
+          "itemId": 18014,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        },
+        {
+          "item": "Odorous Knife P1",
+          "itemId": 18016,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "11": {
+    "Goblin Wolfman": {
+      "steps": [
+        {
+          "item": "Bottle of Goblin Drink",
+          "itemId": 4541,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "12": {
+    "Bugbear Matman": {
+      "steps": [
+        {
+          "item": "Air Tank",
+          "itemId": 1878,
+          "from": {
+            "text": "Dropped by Hobgoblin Venerer (regular mob, bibiki bay)"
+          }
+        }
+      ]
+    },
+    "Goblin Collector": {
+      "steps": [
+        {
+          "item": "Premium Bag",
+          "itemId": 1827,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "24": {
+    "Amaltheia": {
+      "steps": [
+        {
+          "item": "Relic Shield",
+          "itemId": 15066,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Kurrea": {
+      "steps": [
+        {
+          "item": "Bowl of Adamantoise Soup",
+          "itemId": 5210,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "25": {
+    "Gration": {
+      "steps": [
+        {
+          "item": "Picaroons Shield",
+          "itemId": 12370,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "33": {
+    "Jailer Of Hope": {
+      "steps": [
+        {
+          "item": "First Virtue",
+          "itemId": 1850,
+          "from": {
+            "zoneId": 34,
+            "name": "Jailer Of Temperance"
+          }
+        },
+        {
+          "item": "Deed of Placidity",
+          "itemId": 1851,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        },
+        {
+          "item": "High Quality Phuabo Organ",
+          "itemId": 1852,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Jailer Of Justice": {
+      "steps": [
+        {
+          "item": "Second Virtue",
+          "itemId": 1853,
+          "from": {
+            "zoneId": 35,
+            "name": "Jailer Of Fortitude"
+          }
+        },
+        {
+          "item": "Deed of Moderation",
+          "itemId": 1854,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        },
+        {
+          "item": "High Quality Xzomit Organ",
+          "itemId": 1855,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Jailer Of Love": {
+      "steps": [
+        {
+          "item": "Fourth Virtue",
+          "itemId": 1848,
+          "from": {
+            "zoneId": 33,
+            "name": "Jailer Of Justice"
+          }
+        },
+        {
+          "item": "Fifth Virtue",
+          "itemId": 1847,
+          "from": {
+            "zoneId": 33,
+            "name": "Jailer Of Hope"
+          }
+        },
+        {
+          "item": "Sixth Virtue",
+          "itemId": 1849,
+          "from": {
+            "zoneId": 33,
+            "name": "Jailer Of Prudence"
+          }
+        }
+      ]
+    },
+    "Jailer Of Prudence": {
+      "steps": [
+        {
+          "item": "Third Virtue",
+          "itemId": 1856,
+          "from": {
+            "zoneId": 35,
+            "name": "Jailer Of Faith"
+          }
+        },
+        {
+          "item": "Deed of Sensibility",
+          "itemId": 1870,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        },
+        {
+          "item": "High Quality Hpemde Organ",
+          "itemId": 1871,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "34": {
+    "Ixaern Mnk": {
+      "steps": [
+        {
+          "item": "High Quality Aern Organ",
+          "itemId": 1900,
+          "qty": 3,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "35": {
+    "Jailer Of Faith": {
+      "steps": [
+        {
+          "item": "High Quality Euvhi Organ",
+          "itemId": 1899,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Jailer Of Fortitude": {
+      "steps": [
+        {
+          "item": "Ghrah M Chip",
+          "itemId": 1872,
+          "qty": 12,
+          "from": {
+            "text": "Dropped by Eoghrah (regular mob, grand palace of huxzoi)"
+          }
+        }
+      ]
+    }
+  },
+  "51": {
+    "Gotoh Zha The Redolent": {
+      "steps": [
+        {
+          "item": "Bagged Sheep Botfly",
+          "itemId": 2575,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Iriz Ima": {
+      "steps": [
+        {
+          "item": "Bunch of Senorita Pamamas",
+          "itemId": 2577,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Tinnin": {
+      "steps": [
+        {
+          "item": "Jug of Monkey Wine",
+          "itemId": 2573,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Vulpangue": {
+      "steps": [
+        {
+          "item": "Hellcage Butterfly",
+          "itemId": 2580,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "52": {
+    "Dea": {
+      "steps": [
+        {
+          "item": "Olzhiryan Cactus Paddle",
+          "itemId": 2576,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Lividroot Amooshah": {
+      "steps": [
+        {
+          "item": "Jar of Oily Blood",
+          "itemId": 2578,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "54": {
+    "Lil Apkallu": {
+      "steps": [
+        {
+          "item": "Greenling",
+          "itemId": 2601,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Nuhn": {
+      "steps": [
+        {
+          "item": "Whole Rose Scampi",
+          "itemId": 2596,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Velionis": {
+      "steps": [
+        {
+          "item": "Golden Teeth",
+          "itemId": 2600,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Zareehkl The Jubilant": {
+      "steps": [
+        {
+          "item": "Merrow No 11 Molting",
+          "itemId": 2598,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "61": {
+    "Anantaboga": {
+      "steps": [
+        {
+          "item": "Slab of Raw Buffalo",
+          "itemId": 2587,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Brass Borer": {
+      "steps": [
+        {
+          "item": "Clump of Shadeleaves",
+          "itemId": 2590,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Claret": {
+      "steps": [
+        {
+          "item": "Beaker of Pectin",
+          "itemId": 2591,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Khromasoul Bhurborlor": {
+      "steps": [
+        {
+          "item": "Vinegar Pie",
+          "itemId": 2585,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Sarameya": {
+      "steps": [
+        {
+          "item": "Chunk of Buffalo Corpse",
+          "itemId": 2583,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "62": {
+    "Achamoth": {
+      "steps": [
+        {
+          "item": "Jar of Rock Juice",
+          "itemId": 2586,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Big Bomb": {
+      "steps": [
+        {
+          "item": "Smoke Filled Flask",
+          "itemId": 2384,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Dextrose": {
+      "steps": [
+        {
+          "item": "Pinch of Granulated Sugar",
+          "itemId": 2589,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Reacton": {
+      "steps": [
+        {
+          "item": "Lump of Bone Charcoal",
+          "itemId": 2588,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "65": {
+    "Chamrosh": {
+      "steps": [
+        {
+          "item": "Jug of Floral Nectar",
+          "itemId": 2581,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Iriri Samariri": {
+      "steps": [
+        {
+          "item": "Strand of Samariri Corpsehair",
+          "itemId": 2579,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "68": {
+    "Chigre": {
+      "steps": [
+        {
+          "item": "Bottle of Spoilt Blood",
+          "itemId": 2602,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Nosferatu": {
+      "steps": [
+        {
+          "item": "Vial of Pure Blood",
+          "itemId": 2584,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Pandemonium Warden": {
+      "steps": [
+        {
+          "item": "Pandemonium Key",
+          "itemId": 2572,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "72": {
+    "Armed Gears": {
+      "steps": [
+        {
+          "item": "Bar of Ferrite",
+          "itemId": 2574,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Cheese Hoarder Gigiroon": {
+      "steps": [
+        {
+          "item": "Wedge of Rodent Cheese",
+          "itemId": 2582,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Ob": {
+      "steps": [
+        {
+          "item": "Flask of Cog Lubricant",
+          "itemId": 2592,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Wulgaru": {
+      "steps": [
+        {
+          "item": "Opalus Gem",
+          "itemId": 2597,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "79": {
+    "Experimental Lamia": {
+      "steps": [
+        {
+          "item": "Clump of Myrrh",
+          "itemId": 2595,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Mahjlaef The Paintorn": {
+      "steps": [
+        {
+          "item": "Bound Exorcism Treatise",
+          "itemId": 2594,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Tyger": {
+      "steps": [
+        {
+          "item": "Chunk of Singed Buffalo",
+          "itemId": 2593,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Verdelet": {
+      "steps": [
+        {
+          "item": "Mint Drop",
+          "itemId": 2599,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "107": {
+    "Bubbly Bernie": {
+      "steps": [
+        {
+          "item": "Quus 1",
+          "itemId": 4514,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        },
+        {
+          "item": "Quus 2",
+          "itemId": 5793,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "112": {
+    "Chaos Elemental": {
+      "steps": [
+        {
+          "item": "Faded Crystal",
+          "itemId": 613,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "117": {
+    "Yara Ma Yha Who": {
+      "steps": [
+        {
+          "item": "Flask of Distilled Water",
+          "itemId": 4509,
+          "from": {
+            "zoneId": 77,
+            "name": "Cactuar Cantautor"
+          }
+        }
+      ]
+    }
+  },
+  "124": {
+    "Edacious Opo Opo": {
+      "steps": [
+        {
+          "item": "Bunch of Pamamas",
+          "itemId": 4468,
+          "from": {
+            "zoneId": 77,
+            "name": "Mischievous Micholas"
+          }
+        },
+        {
+          "item": "Bunch of Wild Pamamas",
+          "itemId": 4596,
+          "from": {
+            "zoneId": 123,
+            "name": "Mischievous Micholas"
+          }
+        }
+      ]
+    }
+  },
+  "127": {
+    "Behemoth": {
+      "steps": [
+        {
+          "item": "Beastly Shank",
+          "itemId": 3341,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "King Behemoth": {
+      "steps": [
+        {
+          "item": "Savory Shank",
+          "itemId": 3342,
+          "from": {
+            "zoneId": 127,
+            "name": "Behemoth"
+          }
+        }
+      ]
+    }
+  },
+  "128": {
+    "Adamantoise": {
+      "steps": [
+        {
+          "item": "Clump of Blue Pondweed",
+          "itemId": 3343,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Aspidochelone": {
+      "steps": [
+        {
+          "item": "Clump of Red Pondweed",
+          "itemId": 3344,
+          "from": {
+            "zoneId": 128,
+            "name": "Adamantoise"
+          }
+        }
+      ]
+    }
+  },
+  "130": {
+    "Byakko": {
+      "steps": [
+        {
+          "from": {
+            "name": "Despot",
+            "zoneId": 130
+          },
+          "item": "Gem of the West",
+          "itemId": 1422
+        },
+        {
+          "from": {
+            "name": "Ullikummi",
+            "zoneId": 178
+          },
+          "item": "Autumnstone",
+          "itemId": 1423
+        }
+      ]
+    },
+    "Genbu": {
+      "steps": [
+        {
+          "from": {
+            "name": "Zipacna",
+            "zoneId": 177
+          },
+          "item": "Gem of the North",
+          "itemId": 1424
+        },
+        {
+          "from": {
+            "name": "Olla Grande",
+            "zoneId": 178
+          },
+          "item": "Winterstone",
+          "itemId": 1425
+        }
+      ]
+    },
+    "Seiryu": {
+      "steps": [
+        {
+          "from": {
+            "name": "Steam Cleaner",
+            "zoneId": 177
+          },
+          "item": "Gem of the East",
+          "itemId": 1418
+        },
+        {
+          "from": {
+            "name": "Mother Globe",
+            "zoneId": 178
+          },
+          "item": "Springstone",
+          "itemId": 1419
+        }
+      ]
+    },
+    "Suzaku": {
+      "steps": [
+        {
+          "from": {
+            "name": "Brigandish Blade",
+            "zoneId": 177
+          },
+          "item": "Gem of the South",
+          "itemId": 1420
+        },
+        {
+          "from": {
+            "name": "Faust",
+            "zoneId": 178
+          },
+          "item": "Summerstone",
+          "itemId": 1421
+        }
+      ]
+    }
+  },
+  "149": {
+    "One Eyed Gwajboj": {
+      "steps": [
+        {
+          "item": "Well Weight",
+          "itemId": 1095,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "154": {
+    "Fafnir": {
+      "steps": [
+        {
+          "item": "Jug of Honey Wine",
+          "itemId": 3339,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Nidhogg": {
+      "steps": [
+        {
+          "item": "Cup of Sweet Tea",
+          "itemId": 3340,
+          "from": {
+            "zoneId": 154,
+            "name": "Fafnir"
+          }
+        }
+      ]
+    }
+  },
+  "158": {
+    "Alkyoneus": {
+      "steps": [
+        {
+          "item": "Moldy Buckler",
+          "itemId": 2385,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Pallas": {
+      "steps": [
+        {
+          "item": "Hoary Battle Horn",
+          "itemId": 2386,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "159": {
+    "Beryl Footed Molberry": {
+      "steps": [
+        {
+          "item": "Tonberry Rattle",
+          "itemId": 1266,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Crimson Toothed Pawberry": {
+      "steps": [
+        {
+          "item": "Offering To Uggalepih",
+          "itemId": 1183,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Death From Above": {
+      "steps": [
+        {
+          "item": "Bag of Bee Larvae",
+          "itemId": 1267,
+          "from": {
+            "text": "Dropped by Wespe TU (regular mob, temple of uggalepih)"
+          }
+        }
+      ]
+    },
+    "Sacrificial Goblet": {
+      "steps": [
+        {
+          "item": "Uggalepih Whistle",
+          "itemId": 1184,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Sozu Rogberry": {
+      "steps": [
+        {
+          "item": "Flickering Lantern",
+          "itemId": 2387,
+          "from": {
+            "text": "Dropped by Tonberry Trailer (regular mob, den of rancor)"
+          }
+        }
+      ]
+    }
+  },
+  "160": {
+    "Hakutaku": {
+      "steps": [
+        {
+          "item": "Hakutaku Eye Cluster",
+          "itemId": 1298,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    },
+    "Rancor Torch": {
+      "steps": [
+        {
+          "item": "Rancor Flame",
+          "itemId": 1139,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "173": {
+    "Morion Worm": {
+      "steps": [
+        {
+          "item": "Chunk of Iron Ore",
+          "itemId": 643,
+          "from": {
+            "zoneId": 101,
+            "name": "Bigmouth Billy"
+          }
+        }
+      ]
+    }
+  },
+  "174": {
+    "Phantom Worm": {
+      "steps": [
+        {
+          "item": "Chunk of Darksteel Ore",
+          "itemId": 645,
+          "from": {
+            "zoneId": 208,
+            "name": "Antican Consul"
+          }
+        }
+      ]
+    }
+  },
+  "177": {
+    "Brigandish Blade": {
+      "steps": [
+        {
+          "item": "Curtana",
+          "itemId": 16575,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "178": {
+    "Kirin": {
+      "steps": [
+        {
+          "from": {
+            "name": "Genbu",
+            "zoneId": 130
+          },
+          "item": "Seal of Genbu",
+          "itemId": 1404
+        },
+        {
+          "from": {
+            "name": "Seiryu",
+            "zoneId": 130
+          },
+          "item": "Seal of Seiryu",
+          "itemId": 1405
+        },
+        {
+          "from": {
+            "name": "Byakko",
+            "zoneId": 130
+          },
+          "item": "Seal of Byakko",
+          "itemId": 1406
+        },
+        {
+          "from": {
+            "name": "Suzaku",
+            "zoneId": 130
+          },
+          "item": "Seal of Suzaku",
+          "itemId": 1407
+        }
+      ]
+    },
+    "Olla Grande": {
+      "steps": [
+        {
+          "from": {
+            "text": "Aura Pot (same zone)"
+          },
+          "item": "Flask of Ro'Maeve Spring Water",
+          "itemId": 1195
+        }
+      ]
+    },
+    "Ullikummi": {
+      "steps": [
+        {
+          "from": {
+            "text": "Aura Statue (same zone)"
+          },
+          "item": "Chunk of Diorite",
+          "itemId": 2388
+        }
+      ]
+    }
+  },
+  "191": {
+    "Chocoboleech": {
+      "steps": [
+        {
+          "item": "Vial of Fresh Blood",
+          "itemId": 1898,
+          "from": {
+            "zoneId": 107,
+            "name": "Carnero"
+          }
+        }
+      ]
+    }
+  },
+  "197": {
+    "Awd Goggie": {
+      "steps": [
+        {
+          "item": "Rolanberry",
+          "itemId": 4365,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "200": {
+    "Guardian Statue": {
+      "steps": [
+        {
+          "item": "Nail Puller",
+          "itemId": 1094,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "204": {
+    "Altedour I Tavnazia": {
+      "steps": [
+        {
+          "item": "Tavnazia Bell",
+          "itemId": 1098,
+          "from": {
+            "text": "Dropped by Dark Stalker Blm (regular mob, the eldieme necropolis)"
+          }
+        }
+      ]
+    }
+  },
+  "205": {
+    "Tarasque": {
+      "steps": [
+        {
+          "item": "Rattling Egg",
+          "itemId": 1189,
+          "from": {
+            "text": "Dropped by Ash Lizard (regular mob, ifrit s cauldron)"
+          }
+        }
+      ]
+    }
+  },
+  "208": {
+    "Tribunus VII I": {
+      "steps": [
+        {
+          "item": "Antican Tag",
+          "itemId": 1190,
+          "from": {
+            "text": "No mob drop in the server data (quest, craft or vendor)"
+          }
+        }
+      ]
+    }
+  },
+  "261": {
+    "Mastop": {
+      "steps": [
+        {
+          "item": "Celadon Yggrete Shard Iv",
+          "itemId": 6014,
+          "from": {
+            "text": "Dropped by Colossal Spider (regular mob, ceizak battlegrounds)"
+          }
+        }
+      ]
+    },
+    "Supernal Chapuli": {
+      "steps": [
+        {
+          "item": "Celadon Yggrete Shard Ii",
+          "itemId": 6012,
+          "from": {
+            "text": "Dropped by Blanched Mandragora (regular mob, ceizak battlegrounds)"
+          }
+        }
+      ]
+    },
+    "Taxet": {
+      "steps": [
+        {
+          "item": "Celadon Yggrete Shard V",
+          "itemId": 6015,
+          "from": {
+            "text": "Dropped by Fernfelling Chapuli (regular mob, ceizak battlegrounds)"
+          }
+        }
+      ]
+    },
+    "Transcendent Scorpion": {
+      "steps": [
+        {
+          "item": "Celadon Yggrete Shard Iii",
+          "itemId": 6013,
+          "from": {
+            "text": "Dropped by Careening Twitherym (regular mob, ceizak battlegrounds)"
+          }
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "source": "Hand-curated entries plus scripts/extract-chains.js output (LandSandBoat). Entries listed in \"generated\" are regenerated on each run; everything else is curated and always wins.",
+    "generated": [
+      "107:Bubbly Bernie",
+      "112:Chaos Elemental",
+      "117:Yara Ma Yha Who",
+      "11:Goblin Wolfman",
+      "124:Edacious Opo Opo",
+      "127:Behemoth",
+      "127:King Behemoth",
+      "128:Adamantoise",
+      "128:Aspidochelone",
+      "12:Bugbear Matman",
+      "12:Goblin Collector",
+      "149:One Eyed Gwajboj",
+      "154:Fafnir",
+      "154:Nidhogg",
+      "158:Alkyoneus",
+      "158:Pallas",
+      "159:Beryl Footed Molberry",
+      "159:Crimson Toothed Pawberry",
+      "159:Death From Above",
+      "159:Sacrificial Goblet",
+      "159:Sozu Rogberry",
+      "160:Hakutaku",
+      "160:Rancor Torch",
+      "173:Morion Worm",
+      "174:Phantom Worm",
+      "177:Brigandish Blade",
+      "191:Chocoboleech",
+      "197:Awd Goggie",
+      "200:Guardian Statue",
+      "204:Altedour I Tavnazia",
+      "205:Tarasque",
+      "208:Tribunus VII I",
+      "24:Amaltheia",
+      "24:Kurrea",
+      "25:Gration",
+      "261:Mastop",
+      "261:Supernal Chapuli",
+      "261:Taxet",
+      "261:Transcendent Scorpion",
+      "2:Mycophile",
+      "33:Jailer Of Hope",
+      "33:Jailer Of Justice",
+      "33:Jailer Of Love",
+      "33:Jailer Of Prudence",
+      "34:Ixaern Mnk",
+      "35:Jailer Of Faith",
+      "35:Jailer Of Fortitude",
+      "51:Gotoh Zha The Redolent",
+      "51:Iriz Ima",
+      "51:Tinnin",
+      "51:Vulpangue",
+      "52:Dea",
+      "52:Lividroot Amooshah",
+      "54:Lil Apkallu",
+      "54:Nuhn",
+      "54:Velionis",
+      "54:Zareehkl The Jubilant",
+      "5:Geush Urvan",
+      "61:Anantaboga",
+      "61:Brass Borer",
+      "61:Claret",
+      "61:Khromasoul Bhurborlor",
+      "61:Sarameya",
+      "62:Achamoth",
+      "62:Big Bomb",
+      "62:Dextrose",
+      "62:Reacton",
+      "65:Chamrosh",
+      "65:Iriri Samariri",
+      "68:Chigre",
+      "68:Nosferatu",
+      "68:Pandemonium Warden",
+      "72:Armed Gears",
+      "72:Cheese Hoarder Gigiroon",
+      "72:Ob",
+      "72:Wulgaru",
+      "79:Experimental Lamia",
+      "79:Mahjlaef The Paintorn",
+      "79:Tyger",
+      "79:Verdelet",
+      "7:Feeler Antlion",
+      "9:Golden Tongued Culberry"
+    ]
+  }
+}
