@@ -120,6 +120,19 @@ ipcMain.handle('atlas:load-zones', async () => {
   return JSON.parse(content);
 });
 
+// Treasure data (issue #44). A missing or corrupt file is NOT an
+// error: the handler resolves to null and the renderer disables the
+// coffer/chest markers with a friendly notice instead of crashing.
+ipcMain.handle('atlas:load-treasure', async () => {
+  try {
+    const filePath = path.join(getResourcesBase(), 'data', 'treasure.json');
+    const content = await fs.promises.readFile(filePath, 'utf-8');
+    return JSON.parse(content);
+  } catch {
+    return null;
+  }
+});
+
 // Resolves a resource path for the renderer after validating it stays
 // inside the allowed roots; rejects traversal outside them (#12).
 ipcMain.handle('atlas:resolve-path', (_event, relativePath) => {
