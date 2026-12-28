@@ -182,18 +182,27 @@
         }
         return n;
       },
-      /** Clears one map's marks (start a fresh round on this map). */
-      resetMap(zoneId, mapId) {
-        const prefix = prefixOf(zoneId, mapId);
+      /**
+       * Clears one map's marks (start a fresh round on this map).
+       * With `type`, only that type's marks go — chest and coffer
+       * hunts are independent (issue #44 feedback).
+       */
+      resetMap(zoneId, mapId, type = null) {
+        const prefix = type ? `${prefixOf(zoneId, mapId)}${type}:` : prefixOf(zoneId, mapId);
         for (const key of [...marks]) {
           if (key.startsWith(prefix)) marks.delete(key);
         }
       },
-      /** Clears every mark in the zone (the box was found). */
-      resetZone(zoneId) {
+      /**
+       * Clears the zone's marks (the box was found). With `type`,
+       * only that type's hunt in the zone ends.
+       */
+      resetZone(zoneId, type = null) {
         const prefix = `${zoneId}:`;
         for (const key of [...marks]) {
-          if (key.startsWith(prefix)) marks.delete(key);
+          if (!key.startsWith(prefix)) continue;
+          if (type && key.split(':')[2] !== type) continue;
+          marks.delete(key);
         }
       },
       clear() {

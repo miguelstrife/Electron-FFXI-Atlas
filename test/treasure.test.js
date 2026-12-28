@@ -99,3 +99,17 @@ test('hunt: toggle, count per map, reset map, reset zone', () => {
   assert.equal(hunt.isChecked(147, 1, 'chest', 0), true);
   assert.equal(hunt.size(), 1);
 });
+
+test('hunt resets can be scoped to a single type', () => {
+  const hunt = createHunt();
+  hunt.toggle(200, 2, 'chest', 0);
+  hunt.toggle(200, 2, 'coffer', 1);
+  hunt.toggle(200, 3, 'chest', 0);
+  hunt.resetMap(200, 2, 'chest');
+  assert.equal(hunt.isChecked(200, 2, 'chest', 0), false);
+  assert.equal(hunt.isChecked(200, 2, 'coffer', 1), true, 'coffer marks survive a chest reset');
+  assert.equal(hunt.isChecked(200, 3, 'chest', 0), true, 'other maps survive');
+  hunt.resetZone(200, 'coffer');
+  assert.equal(hunt.isChecked(200, 2, 'coffer', 1), false);
+  assert.equal(hunt.isChecked(200, 3, 'chest', 0), true, 'chest hunt survives a coffer reset');
+});

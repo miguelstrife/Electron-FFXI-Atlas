@@ -143,10 +143,15 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="grid-toggle">
                     <label class="form-check-label" for="grid-toggle" title="Show the game coordinate grid over the map. Scroll to zoom, drag to pan, click the map to inspect its game coordinates.">Coordinate Grid</label>
                 </div>
-                <!-- Treasure markers (issue #44) -->
+                <!-- Treasure markers (issue #44): one switch per type,
+                     the two hunts are independent. -->
                 <div class="form-check form-switch m-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="treasure-toggle" checked>
-                    <label class="form-check-label" for="treasure-toggle" title="Show treasure chest and coffer spawn points on the map. Click a marker to mark it checked while you hunt for the box.">Treasure</label>
+                    <input class="form-check-input" type="checkbox" role="switch" id="chests-toggle" checked>
+                    <label class="form-check-label" for="chests-toggle" title="Show treasure chest spawn points on the map. Click a marker to mark it checked while you hunt for the chest.">Chests</label>
+                </div>
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="coffers-toggle" checked>
+                    <label class="form-check-label" for="coffers-toggle" title="Show treasure coffer spawn points on the map. Click a marker to mark it checked while you hunt for the coffer.">Coffers</label>
                 </div>
                 <div class="d-flex align-items-center gap-2 ms-auto">
                     <div class="btn-group" role="group" aria-label="Zoom controls">

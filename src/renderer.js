@@ -40,8 +40,16 @@ const TREASURE_ICON_COFFER = '<svg width="15" height="15" viewBox="-11 -11 22 22
 let treasureStore = null;
 let treasureHunt = null;
 let treasureLayer = null;
-let treasureEnabled = true;
-let currentMapTreasure = []; // Point records assigned to the current map
+// Chest and coffer hunts are independent: each type has its own
+// toolbar switch, counter and resets (issue #44 feedback — you
+// rarely hunt both at the same time).
+const treasureTypeEnabled = { chest: true, coffer: true };
+let currentMapTreasure = []; // Visible point records on the current map
+
+/** The treasure types whose switch is currently on. */
+function enabledTreasureTypes() {
+    return ['chest', 'coffer'].filter((type) => treasureTypeEnabled[type]);
+}
 
 // --- Follow-cam state (issue #7, requested by @TeldinStarstorm) ---
 // While follow is on, every position update re-centers the view on the
@@ -76,7 +84,8 @@ const relatedMapsContainer = document.getElementById('related-maps-container');
 const relatedMapsLoader = document.getElementById('related-maps-loader');
 const relatedMapsCard = document.getElementById('related-maps-card');
 // UI references for the treasure feature (issue #44)
-const treasureToggle = document.getElementById('treasure-toggle');
+const chestsToggle = document.getElementById('chests-toggle');
+const coffersToggle = document.getElementById('coffers-toggle');
 const treasureStatus = document.getElementById('treasure-status');
 const treasureKeysList = document.getElementById('treasure-keys');
 const treasureCount = document.getElementById('treasure-count');
@@ -343,10 +352,13 @@ function redrawTreasureMarkers() {
         child.destroy();
     }
     currentMapTreasure = [];
-    if (treasureEnabled && treasureStore && treasureStore.available && treasureHunt && currentMap && currentZoneId >= 0) {
+    if (enabledTreasureTypes().length > 0 && treasureStore && treasureStore.available && treasureHunt && currentMap && currentZoneId >= 0) {
         const zone = zones[currentZoneId];
         if (zone) {
             for (const record of treasureStore.pointsForZone(currentZoneId)) {
+                if (!treasureTypeEnabled[record.type]) {
+                    continue;
+                }
                 const map = getMapIdFromPlayerPosition(window.AtlasTreasure.toPosition(record.point), zone);
                 if (!map || map.mapId !== currentMapId) {
                     continue;
@@ -412,21 +424,32 @@ function updateTreasurePanel() {
                 icon.style.marginRight = '5px';
                 const label = document.createElement('span');
                 const level = zoneTreasure.levels[type];
-                label.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · pick lock level ${level}` : ''}`;
+                label.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · lock level ${level} (THF tools)` : ''}`;
                 li.appendChild(icon);
                 li.appendChild(label);
                 treasureKeysList.appendChild(li);
             }
         }
         if (treasureCount) {
-            if (currentMapTreasure.length === 0) {
-                treasureCount.textContent = 'No spawn points on this map.';
+            const enabled = enabledTreasureTypes();
+            if (enabled.length === 0) {
+                treasureCount.textContent = 'Chest and coffer markers are both hidden — turn one on in the toolbar.';
             } else {
-                const checked = treasureHunt.countForMap(currentZoneId, currentMapId, currentMapTreasure);
-                treasureCount.textContent = `${checked}/${currentMapTreasure.length} checked on this map`;
+                // One counter per visible type: the two hunts are
+                // tracked separately.
+                const segments = [];
+                for (const type of enabled) {
+                    const records = currentMapTreasure.filter((r) => r.type === type);
+                    if (records.length === 0) continue;
+                    const checked = treasureHunt.countForMap(currentZoneId, currentMapId, records);
+                    segments.push(`${type === 'chest' ? 'Chests' : 'Coffers'} ${checked}/${records.length}`);
+                }
+                treasureCount.textContent = segments.length
+                    ? `${segments.join(' · ')} checked on this map`
+                    : 'No spawn points on this map.';
             }
         }
-        setButtons(true);
+        setButtons(enabledTreasureTypes().length > 0);
     } catch (error) {
         console.warn('Treasure panel update failed; feature disabled in the panel only.', error);
         treasureStatus.textContent = 'Treasure data could not be displayed. The rest of the app is unaffected.';
@@ -805,26 +828,37 @@ function setupViewControls() {
             redrawGrid();
         });
     }
-    if (treasureToggle) {
-        treasureToggle.addEventListener('change', (event) => {
-            treasureEnabled = event.target.checked;
+    if (chestsToggle) {
+        chestsToggle.addEventListener('change', (event) => {
+            treasureTypeEnabled.chest = event.target.checked;
+            redrawTreasureMarkers();
+        });
+    }
+    if (coffersToggle) {
+        coffersToggle.addEventListener('change', (event) => {
+            treasureTypeEnabled.coffer = event.target.checked;
             redrawTreasureMarkers();
         });
     }
     if (treasureResetBtn) {
-        // Start a fresh round on this map: clear only its marks.
+        // Start a fresh round on this map for the visible type(s):
+        // each hunt resets independently.
         treasureResetBtn.addEventListener('click', () => {
             if (treasureHunt) {
-                treasureHunt.resetMap(currentZoneId, currentMapId);
+                for (const type of enabledTreasureTypes()) {
+                    treasureHunt.resetMap(currentZoneId, currentMapId, type);
+                }
                 redrawTreasureMarkers();
             }
         });
     }
     if (treasureFoundBtn) {
-        // The box was found: the zone's hunt is over, clear it all.
+        // The box was found: end the hunt for the visible type(s).
         treasureFoundBtn.addEventListener('click', () => {
             if (treasureHunt) {
-                treasureHunt.resetZone(currentZoneId);
+                for (const type of enabledTreasureTypes()) {
+                    treasureHunt.resetZone(currentZoneId, type);
+                }
                 redrawTreasureMarkers();
             }
         });
@@ -902,10 +936,13 @@ async function initialize() {
     }
     treasureHunt = window.AtlasTreasure.createHunt();
     if (!treasureStore.available) {
-        treasureEnabled = false;
-        if (treasureToggle) {
-            treasureToggle.checked = false;
-            treasureToggle.disabled = true;
+        treasureTypeEnabled.chest = false;
+        treasureTypeEnabled.coffer = false;
+        for (const toggle of [chestsToggle, coffersToggle]) {
+            if (toggle) {
+                toggle.checked = false;
+                toggle.disabled = true;
+            }
         }
     }
     updateTreasurePanel();
