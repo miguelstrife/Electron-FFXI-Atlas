@@ -27,6 +27,12 @@ let panY = 0;
 let gridEnabled = false;
 let gridGraphics = null;
 
+// Panel legend icons for the treasure markers (issue #44): inline
+// SVG twins of the PIXI glyphs drawn by drawTreasureMarker — a square
+// wooden chest and a purple-gold diamond coffer.
+const TREASURE_ICON_CHEST = '<svg width="15" height="15" viewBox="-10 -10 20 20" style="vertical-align:-2px" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#a05a2c" stroke="#ffffff" stroke-width="1.6"/><line x1="-9" y1="-3" x2="9" y2="-3" stroke="#5b3a1a" stroke-width="1.4"/><rect x="-2" y="-9" width="4" height="18" fill="#f1c40f"/><circle cx="0" cy="0" r="2.6" fill="#f1c40f" stroke="#5b3a1a"/></svg>';
+const TREASURE_ICON_COFFER = '<svg width="15" height="15" viewBox="-11 -11 22 22" style="vertical-align:-2px" aria-hidden="true"><polygon points="0,-10 10,0 0,10 -10,0" fill="#8e44ad" stroke="#f1c40f" stroke-width="2.2"/><circle cx="0" cy="0" r="3.2" fill="#f5e9ff" stroke="#5e3370"/></svg>';
+
 // --- Treasure markers state (issue #44) ---
 // The store wraps data/treasure.json (see src/treasure.js); when the
 // data is unavailable the feature disables itself instead of failing.
@@ -265,23 +271,37 @@ function redrawGrid() {
  */
 function drawTreasureMarker(record, checked) {
     const g = new PIXI.Graphics();
-    const s = 16;
+    const s = 18;
     if (record.type === 'chest') {
-        g.roundRect(-s / 2, -s / 3, s, (2 * s) / 3, 3);
-        g.fill({ color: 0xcd7f32, alpha: 0.95 });
-        g.setStrokeStyle({ width: 2, color: 0xffffff, alpha: 0.85 });
+        // A wooden chest seen from the front: domed lid, body, a gold
+        // centre strap and a lock. Square silhouette.
+        g.roundRect(-s / 2, -s / 2, s, s, 3);
+        g.fill({ color: 0xa05a2c, alpha: 0.97 });
+        g.setStrokeStyle({ width: 2, color: 0xffffff, alpha: 0.9 });
         g.stroke();
         g.moveTo(-s / 2, -s / 6);
         g.lineTo(s / 2, -s / 6);
         g.setStrokeStyle({ width: 1.5, color: 0x5b3a1a, alpha: 0.9 });
         g.stroke();
-    } else {
-        g.circle(0, 0, s / 2);
-        g.fill({ color: 0x8e44ad, alpha: 0.95 });
-        g.setStrokeStyle({ width: 2.5, color: 0xf1c40f, alpha: 0.95 });
-        g.stroke();
-        g.circle(0, 0, 3);
+        g.rect(-2, -s / 2, 4, s);
+        g.fill({ color: 0xf1c40f, alpha: 0.95 });
+        g.circle(0, 0, 2.6);
         g.fill({ color: 0xf1c40f, alpha: 1 });
+        g.setStrokeStyle({ width: 1.2, color: 0x5b3a1a, alpha: 1 });
+        g.stroke();
+    } else {
+        // A coffer is a diamond (rotated square) in purple and gold
+        // with a bright gem — a silhouette that cannot be confused
+        // with the square chest at map scale.
+        const r = s / 2 + 2;
+        g.poly([0, -r, r, 0, 0, r, -r, 0]);
+        g.fill({ color: 0x8e44ad, alpha: 0.97 });
+        g.setStrokeStyle({ width: 2.5, color: 0xf1c40f, alpha: 0.98 });
+        g.stroke();
+        g.circle(0, 0, 3.4);
+        g.fill({ color: 0xf5e9ff, alpha: 1 });
+        g.setStrokeStyle({ width: 1.2, color: 0x5e3370, alpha: 1 });
+        g.stroke();
     }
     if (checked) {
         g.setStrokeStyle({ width: 3.5, color: 0x2ecc71, alpha: 1 });
@@ -385,8 +405,16 @@ function updateTreasurePanel() {
                 const key = zoneTreasure.keys[type];
                 if (!key) continue;
                 const li = document.createElement('li');
+                // The same glyph as the map marker, so the key list
+                // doubles as the legend (issue #44 feedback).
+                const icon = document.createElement('span');
+                icon.innerHTML = type === 'chest' ? TREASURE_ICON_CHEST : TREASURE_ICON_COFFER;
+                icon.style.marginRight = '5px';
+                const label = document.createElement('span');
                 const level = zoneTreasure.levels[type];
-                li.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · pick lock level ${level}` : ''}`;
+                label.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · pick lock level ${level}` : ''}`;
+                li.appendChild(icon);
+                li.appendChild(label);
                 treasureKeysList.appendChild(li);
             }
         }
