@@ -51,6 +51,32 @@ function enabledTreasureTypes() {
     return ['chest', 'coffer'].filter((type) => treasureTypeEnabled[type]);
 }
 
+// Panel icon for NM rows (issue #45): an SVG twin of the crimson
+// starburst drawn on the map by drawNmMarker.
+const NM_ICON = '<svg width="15" height="15" viewBox="-12 -12 24 24" style="vertical-align:-2px" aria-hidden="true"><polygon points="0,-11 2.6,-4.3 7.8,-7.8 4.3,-2.6 11,0 4.3,2.6 7.8,7.8 2.6,4.3 0,11 -2.6,4.3 -7.8,7.8 -4.3,2.6 -11,0 -4.3,-2.6 -7.8,-7.8 -2.6,-4.3" fill="#dc3545" stroke="#ffffff" stroke-width="1.2"/><circle cx="0" cy="0" r="2.4" fill="#212529"/></svg>';
+
+// Spawn-kind chip labels/colours for the NM panel (issue #45).
+const NM_KIND_STYLES = {
+    lottery: ['LOTTERY', '#b8860b'],
+    timed: ['TIMED', '#0d6efd'],
+    quest: ['QUEST', '#6f42c1'],
+    mission: ['MISSION', '#6f42c1'],
+    unity: ['UNITY', '#0f766e'],
+    voidwatch: ['VOIDWATCH', '#0f766e'],
+    battlefield: ['BATTLEFIELD', '#6c757d'],
+    other: ['OTHER', '#6c757d'],
+};
+
+// --- Notorious Monster state (issue #45) ---
+// Same fail-safe contract as treasure: an unavailable store disables
+// the layer and the panel shows a friendly notice. Focus mode shows
+// a single NM (set from the panel, a marker click, or the search).
+let nmStore = null;
+let nmLayer = null;
+let nmEnabled = true;
+let focusedNm = null; // { zoneId, name } | null
+let currentMapNms = []; // NM records with a spawn on the current map
+
 // --- Follow-cam state (issue #7, requested by @TeldinStarstorm) ---
 // While follow is on, every position update re-centers the view on the
 // player, keeping the user's zoom. Any manual drag turns it off.
@@ -91,6 +117,14 @@ const treasureKeysList = document.getElementById('treasure-keys');
 const treasureCount = document.getElementById('treasure-count');
 const treasureResetBtn = document.getElementById('treasure-reset-btn');
 const treasureFoundBtn = document.getElementById('treasure-found-btn');
+const nmsToggle = document.getElementById('nms-toggle');
+const nmSearchInput = document.getElementById('nm-search');
+const nmResults = document.getElementById('nm-results');
+const nmFocusBanner = document.getElementById('nm-focus-banner');
+const nmFocusName = document.getElementById('nm-focus-name');
+const nmShowAllBtn = document.getElementById('nm-show-all-btn');
+const nmStatus = document.getElementById('nm-status');
+const nmList = document.getElementById('nm-list');
 
 // --- Functions ---
 
@@ -458,6 +492,324 @@ function updateTreasurePanel() {
 }
 
 /**
+ * Draws one NM starburst marker (issue #45): an 8-point crimson star
+ * with a white outline and dark centre — a third silhouette next to
+ * the chest square and the coffer diamond. Tapping it focuses the
+ * NM (drag-safe, same pattern as the treasure markers).
+ */
+function drawNmMarker(nm) {
+    const container = new PIXI.Container();
+    const g = new PIXI.Graphics();
+    const points = [];
+    for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * i) / 8 - Math.PI / 2;
+        const r = i % 2 === 0 ? 11 : 5;
+        points.push(Math.cos(angle) * r, Math.sin(angle) * r);
+    }
+    g.poly(points);
+    g.fill({ color: 0xdc3545, alpha: 0.97 });
+    g.setStrokeStyle({ width: 2, color: 0xffffff, alpha: 0.9 });
+    g.stroke();
+    g.circle(0, 0, 2.4);
+    g.fill({ color: 0x212529, alpha: 1 });
+    container.addChild(g);
+    container.eventMode = 'static';
+    container.hitArea = new PIXI.Circle(0, 0, 16);
+    let downPos = null;
+    container.on('pointerdown', (event) => {
+        downPos = { x: event.global.x, y: event.global.y };
+    });
+    container.on('pointertap', (event) => {
+        if (downPos) {
+            const dx = event.global.x - downPos.x;
+            const dy = event.global.y - downPos.y;
+            if (dx * dx + dy * dy > 64) return; // it was a map drag
+        }
+        setNmFocus(currentZoneId, focusedNm && focusedNm.name === nm.name ? null : nm.name);
+    });
+    return container;
+}
+
+/** Draws a dashed closed outline through pixel points (spawn areas). */
+function drawDashedPolygon(g, points) {
+    const dash = 9;
+    const gap = 6;
+    g.setStrokeStyle({ width: 2.5, color: 0xdc3545, alpha: 0.9 });
+    for (let i = 0; i < points.length; i++) {
+        const a = points[i];
+        const b = points[(i + 1) % points.length];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const length = Math.hypot(dx, dy);
+        if (length === 0) continue;
+        let t = 0;
+        while (t < length) {
+            const t2 = Math.min(t + dash, length);
+            g.moveTo(a.x + (dx * t) / length, a.y + (dy * t) / length);
+            g.lineTo(a.x + (dx * t2) / length, a.y + (dy * t2) / length);
+            g.stroke();
+            t += dash + gap;
+        }
+    }
+}
+
+/**
+ * Rebuilds the NM marker layer for the current zone/map and
+ * refreshes the NM panel. Spawn→map assignment reuses the player
+ * range lookup (anchors are converted with AtlasNm.toPosition), so
+ * multi-floor zones resolve by height exactly like treasure.
+ */
+function redrawNmMarkers() {
+    if (!nmLayer) {
+        return;
+    }
+    for (const child of nmLayer.removeChildren()) {
+        child.destroy();
+    }
+    currentMapNms = [];
+    if (nmEnabled && nmStore && nmStore.available && currentMap && currentZoneId >= 0) {
+        const zone = zones[currentZoneId];
+        if (zone) {
+            for (const nm of nmStore.forZone(currentZoneId)) {
+                if (focusedNm && focusedNm.zoneId === currentZoneId && nm.name !== focusedNm.name) {
+                    continue;
+                }
+                let onThisMap = false;
+                for (const spawn of nm.spawns) {
+                    const anchor = window.AtlasNm.spawnAnchor(spawn);
+                    if (!anchor) continue;
+                    const map = getMapIdFromPlayerPosition(window.AtlasNm.toPosition(anchor), zone);
+                    if (!map || map.mapId !== currentMapId) continue;
+                    onThisMap = true;
+                    if (spawn.area) {
+                        const outline = new PIXI.Graphics();
+                        const pixels = spawn.area.poly.map(([px, pz]) => gameToPixels(px, pz, currentMap));
+                        drawDashedPolygon(outline, pixels);
+                        nmLayer.addChild(outline);
+                        const c = gameToPixels(anchor[0], anchor[2], currentMap);
+                        const star = drawNmMarker(nm);
+                        star.position.set(c.x, c.y);
+                        nmLayer.addChild(star);
+                    } else {
+                        const p = gameToPixels(anchor[0], anchor[2], currentMap);
+                        const star = drawNmMarker(nm);
+                        star.position.set(p.x, p.y);
+                        nmLayer.addChild(star);
+                    }
+                }
+                if (onThisMap) currentMapNms.push(nm);
+            }
+        }
+    }
+    updateNmPanel();
+}
+
+/** Focuses a single NM (or clears the focus with name = null). */
+function setNmFocus(zoneId, name) {
+    focusedNm = name ? { zoneId, name } : null;
+    redrawNmMarkers();
+}
+
+/**
+ * Builds one NM panel row: icon, name, level/species, kind chip,
+ * placeholder/drops/grid lines, and the (disabled) TOD stub that
+ * issue #46 will wire up. Clicking the row toggles focus.
+ */
+function buildNmRow(nm, state) {
+    const row = document.createElement('div');
+    row.className = 'border rounded p-2 mb-2' + (state === 'focused' ? ' border-danger' : '');
+    if (state === 'dimmed') row.classList.add('opacity-50');
+    row.style.cursor = 'pointer';
+    row.title = 'Click to focus this NM';
+
+    const head = document.createElement('div');
+    const icon = document.createElement('span');
+    icon.innerHTML = NM_ICON;
+    icon.style.marginRight = '5px';
+    const nameEl = document.createElement('strong');
+    nameEl.className = 'small';
+    nameEl.textContent = nm.name;
+    head.appendChild(icon);
+    head.appendChild(nameEl);
+    if (state === 'dimmed') {
+        const tag = document.createElement('span');
+        tag.className = 'small text-muted float-end';
+        tag.textContent = 'hidden';
+        head.appendChild(tag);
+    }
+    row.appendChild(head);
+
+    const meta = [];
+    if (nm.level) meta.push(nm.level[0] === nm.level[1] ? `Lv ${nm.level[0]}` : `Lv ${nm.level[0]}–${nm.level[1]}`);
+    if (nm.species) meta.push(nm.species);
+    if (meta.length) {
+        const metaEl = document.createElement('div');
+        metaEl.className = 'small text-muted';
+        metaEl.textContent = meta.join(' · ');
+        row.appendChild(metaEl);
+    }
+
+    if (nm.kind && NM_KIND_STYLES[nm.kind]) {
+        const [label, color] = NM_KIND_STYLES[nm.kind];
+        const chip = document.createElement('span');
+        chip.className = 'badge mt-1';
+        chip.style.backgroundColor = color;
+        chip.textContent = label;
+        row.appendChild(chip);
+    }
+
+    const lines = [];
+    if (nm.placeholders.length) lines.push(`Placeholder: ${nm.placeholders.join(', ')}`);
+    if (nm.drops.length) lines.push(`Drops: ${nm.drops.join(', ')}`);
+    if (nm.spawns.length === 0 && nm.grid) lines.push(`Grid ${nm.grid} (wiki position, no exact spawn)`);
+    if (nm.spawns.length === 0 && !nm.grid) lines.push('No exact spawn position in the data yet.');
+    for (const line of lines) {
+        const el = document.createElement('div');
+        el.className = 'small';
+        el.textContent = line;
+        row.appendChild(el);
+    }
+
+    // TOD stub (issue #46): present in the layout, not yet functional.
+    const tod = document.createElement('div');
+    tod.className = 'small text-muted mt-1';
+    tod.appendChild(document.createTextNode('Last TOD: — '));
+    const todBtn = document.createElement('button');
+    todBtn.type = 'button';
+    todBtn.className = 'btn btn-outline-secondary btn-sm py-0';
+    todBtn.textContent = 'Set TOD';
+    todBtn.disabled = true;
+    tod.appendChild(todBtn);
+    tod.appendChild(document.createTextNode(' (#46)'));
+    row.appendChild(tod);
+
+    row.addEventListener('click', () => {
+        const isFocused = focusedNm && focusedNm.zoneId === currentZoneId && focusedNm.name === nm.name;
+        setNmFocus(currentZoneId, isFocused ? null : nm.name);
+    });
+    return row;
+}
+
+/**
+ * Fills the NM panel: focus banner, status line and the NM rows for
+ * the current map (spawned NMs first, then position-less ones).
+ * Never throws (issue #45 fail-safe, same as the treasure panel).
+ */
+function updateNmPanel() {
+    if (!nmStatus || !nmList) return;
+    try {
+        nmList.innerHTML = '';
+        const focusing = focusedNm && focusedNm.zoneId === currentZoneId;
+        if (nmFocusBanner) {
+            nmFocusBanner.classList.toggle('d-none', !focusing);
+            nmFocusBanner.classList.toggle('d-flex', Boolean(focusing));
+            if (focusing && nmFocusName) nmFocusName.textContent = focusedNm.name;
+        }
+        if (!nmStore || !nmStore.available) {
+            nmStatus.textContent = 'NM data is unavailable (data/nms.json could not be loaded). The rest of the app is unaffected.';
+            return;
+        }
+        const zoneNms = nmStore.forZone(currentZoneId);
+        if (zoneNms.length === 0) {
+            nmStatus.textContent = 'No Notorious Monsters recorded for this zone.';
+            return;
+        }
+        const onMapNames = new Set(currentMapNms.map((n) => n.name));
+        const noSpawn = zoneNms.filter((n) => n.spawns.length === 0);
+        const elsewhere = zoneNms.filter((n) => n.spawns.length > 0 && !onMapNames.has(n.name));
+        nmStatus.textContent =
+            `${currentMapNms.length} NM${currentMapNms.length === 1 ? '' : 's'} on this map` +
+            (elsewhere.length ? ` · ${elsewhere.length} on other maps of this zone` : '') +
+            (noSpawn.length ? ` · ${noSpawn.length} without an exact position` : '');
+        const renderRow = (nm) => {
+            let state = 'normal';
+            if (focusing) state = nm.name === focusedNm.name ? 'focused' : 'dimmed';
+            nmList.appendChild(buildNmRow(nm, state));
+        };
+        currentMapNms.forEach(renderRow);
+        noSpawn.forEach(renderRow);
+    } catch (error) {
+        console.warn('NM panel update failed; feature disabled in the panel only.', error);
+        nmStatus.textContent = 'NM data could not be displayed. The rest of the app is unaffected.';
+    }
+}
+
+/**
+ * Jumps to an NM chosen in the search (issue #45): loads its zone
+ * and its own map and focuses it. A cross-zone jump mirrors manual
+ * zone selection — live tracking turns off (and follow with it);
+ * in the same zone, tracking stays untouched.
+ */
+async function jumpToNm(zoneId, nm) {
+    const zone = zones[zoneId];
+    if (!zone) return;
+    let targetMapId = 1;
+    const anchor = window.AtlasNm.nmAnchor(nm);
+    if (anchor) {
+        const map = getMapIdFromPlayerPosition(window.AtlasNm.toPosition(anchor), zone);
+        if (map) targetMapId = map.mapId;
+    }
+    focusedNm = { zoneId, name: nm.name };
+    if (zoneId !== currentZoneId) {
+        trackingSwitch.checked = false;
+        isTrackingEnabled = false;
+        playerNavigator.visible = false;
+        refreshFollowAvailability();
+        if (zoneSearchInput) {
+            zoneSearchInput.value = zone.mapName.replace(/_/g, ' ');
+        }
+        await loadMap(zoneId, targetMapId);
+        updatePlayerDataUI({ mapId: zoneId, zoneId: zoneId });
+    } else if (targetMapId !== currentMapId) {
+        await loadMap(zoneId, targetMapId);
+    } else {
+        redrawNmMarkers();
+    }
+}
+
+/** Renders the NM search autocomplete dropdown. */
+function renderNmResults() {
+    if (!nmResults || !nmSearchInput) return;
+    const query = nmSearchInput.value;
+    const hits = nmStore && nmStore.available ? nmStore.search(query, 8) : [];
+    nmResults.innerHTML = '';
+    if (hits.length === 0) {
+        nmResults.classList.add('d-none');
+        return;
+    }
+    for (const { zoneId, nm } of hits) {
+        const zone = zones[zoneId];
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'list-group-item list-group-item-action py-1 px-2';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'small fw-semibold';
+        nameEl.textContent = nm.name;
+        const whereEl = document.createElement('span');
+        whereEl.className = 'small text-muted float-end';
+        let where = zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${zoneId}`;
+        const anchor = window.AtlasNm.nmAnchor(nm);
+        if (anchor && zone) {
+            const map = getMapIdFromPlayerPosition(window.AtlasNm.toPosition(anchor), zone);
+            if (map) where += ` · Map ${map.mapId}`;
+        } else {
+            where += ' · no exact position';
+        }
+        whereEl.textContent = where;
+        item.appendChild(nameEl);
+        item.appendChild(whereEl);
+        item.addEventListener('mousedown', (event) => {
+            event.preventDefault();
+            nmResults.classList.add('d-none');
+            nmSearchInput.value = '';
+            jumpToNm(zoneId, nm);
+        });
+        nmResults.appendChild(item);
+    }
+    nmResults.classList.remove('d-none');
+}
+
+/**
  * Converts FFXI game coordinates to pixel coordinates for the map.
  * @param {number} x - The player's X coordinate.
  * @param {number} y - The player's Y coordinate.
@@ -515,6 +867,7 @@ async function loadMap(zoneId, mapId) {
     resizeAndCenterMap();
     redrawGrid();
     redrawTreasureMarkers();
+    redrawNmMarkers();
     updateRelatedMapsUI(zoneId); // Refresh related maps to show active one
 }
 
@@ -840,6 +1193,29 @@ function setupViewControls() {
             redrawTreasureMarkers();
         });
     }
+    if (nmsToggle) {
+        nmsToggle.addEventListener('change', (event) => {
+            nmEnabled = event.target.checked;
+            redrawNmMarkers();
+        });
+    }
+    if (nmSearchInput) {
+        nmSearchInput.addEventListener('input', renderNmResults);
+        nmSearchInput.addEventListener('focus', renderNmResults);
+        nmSearchInput.addEventListener('blur', () => {
+            // Let a result's mousedown land before the list hides.
+            setTimeout(() => { if (nmResults) nmResults.classList.add('d-none'); }, 150);
+        });
+        nmSearchInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && nmResults && nmResults.firstChild) {
+                event.preventDefault();
+                nmResults.firstChild.dispatchEvent(new MouseEvent('mousedown'));
+            }
+        });
+    }
+    if (nmShowAllBtn) {
+        nmShowAllBtn.addEventListener('click', () => setNmFocus(currentZoneId, null));
+    }
     if (treasureResetBtn) {
         // Start a fresh round on this map for the visible type(s):
         // each hunt resets independently.
@@ -947,6 +1323,25 @@ async function initialize() {
     }
     updateTreasurePanel();
 
+    // NM data (issue #45), same fail-safe pattern as treasure.
+    try {
+        nmStore = window.AtlasNm.createStore(await window.ffxiAtlas.loadNms());
+    } catch (error) {
+        console.warn('NM data failed to load; markers disabled.', error);
+        nmStore = window.AtlasNm.createStore(null);
+    }
+    if (!nmStore.available) {
+        nmEnabled = false;
+        if (nmsToggle) {
+            nmsToggle.checked = false;
+            nmsToggle.disabled = true;
+        }
+        if (nmSearchInput) {
+            nmSearchInput.disabled = true;
+        }
+    }
+    updateNmPanel();
+
     Object.entries(zones).forEach(([zoneId, zone]) => {
         const option = document.createElement('option');
         // Use a more readable format for the display value
@@ -973,6 +1368,12 @@ async function initialize() {
     treasureLayer = new PIXI.Container();
     treasureLayer.zIndex = 1;
     mapContainer.addChild(treasureLayer);
+
+    // NM marker layer (issue #45): same band, added after treasure so
+    // NM stars draw above chest/coffer markers where they overlap.
+    nmLayer = new PIXI.Container();
+    nmLayer.zIndex = 1;
+    mapContainer.addChild(nmLayer);
 
     const navigatorTexture = await PIXI.Assets.load(await window.ffxiAtlas.getPath('assets/compass/playerNavigator_3.png'));
     playerNavigator = new PIXI.Sprite(navigatorTexture);

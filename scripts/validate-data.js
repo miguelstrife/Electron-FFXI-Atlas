@@ -172,6 +172,91 @@ function treasureRangeWarnings(data, zonesData) {
   return warnings;
 }
 
+/**
+ * Validates data/nms.json (issue #45), extracted from LandSandBoat +
+ * the BG Wiki research by scripts/extract-nms.js. Per zone an `nms`
+ * array of records; each record needs a name and well-formed spawns
+ * (point [x, y, z] or area {poly: [[x, z], ...>=3], center}). The
+ * range cross-check lives in nmRangeWarnings below.
+ */
+function validateNms(data, zonesData) {
+  const errors = [];
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    return ['nm data must be an object keyed by zone id'];
+  }
+  for (const [zoneId, entry] of Object.entries(data)) {
+    if (zoneId === '_meta') continue;
+    const where = `nm zone ${zoneId}`;
+    if (entry === null || typeof entry !== 'object' || !Array.isArray(entry.nms)) {
+      errors.push(`${where}: entry must be an object with an nms array`);
+      continue;
+    }
+    entry.nms.forEach((nm, i) => {
+      if (nm === null || typeof nm !== 'object' || typeof nm.name !== 'string' || nm.name.length === 0) {
+        errors.push(`${where}: nms[${i}] must have a non-empty name`);
+        return;
+      }
+      if (!Array.isArray(nm.spawns)) {
+        errors.push(`${where}: ${nm.name} spawns must be an array`);
+        return;
+      }
+      nm.spawns.forEach((spawn, j) => {
+        if (spawn && Array.isArray(spawn.point)) {
+          if (spawn.point.length < 3 || !spawn.point.slice(0, 3).every(isFiniteNumber)) {
+            errors.push(`${where}: ${nm.name} spawns[${j}].point must be [x, y, z] finite numbers`);
+          }
+        } else if (spawn && spawn.area) {
+          const poly = spawn.area.poly;
+          if (!Array.isArray(poly) || poly.length < 3 || !poly.every((p) => Array.isArray(p) && p.length >= 2 && p.slice(0, 2).every(isFiniteNumber))) {
+            errors.push(`${where}: ${nm.name} spawns[${j}].area.poly must be >=3 [x, z] points`);
+          }
+          if (!Array.isArray(spawn.area.center) || spawn.area.center.length < 3 || !spawn.area.center.slice(0, 3).every(isFiniteNumber)) {
+            errors.push(`${where}: ${nm.name} spawns[${j}].area.center must be [x, y, z] finite numbers`);
+          }
+        } else {
+          errors.push(`${where}: ${nm.name} spawns[${j}] must have a point or an area`);
+        }
+      });
+    });
+  }
+  return errors;
+}
+
+/**
+ * Cross-checks NM spawn anchors against the zone's map ranges, with
+ * the same semantics as treasureRangeWarnings: an anchor outside
+ * every range is a WARNING (the renderer's map lookup falls back to
+ * the zone's first map). Zones whose maps carry no ranges accept
+ * any anchor.
+ */
+function nmRangeWarnings(data, zonesData) {
+  const warnings = [];
+  if (data === null || typeof data !== 'object' || !zonesData) {
+    return warnings;
+  }
+  for (const [zoneId, entry] of Object.entries(data)) {
+    if (zoneId === '_meta' || entry === null || typeof entry !== 'object' || !Array.isArray(entry.nms)) continue;
+    const zone = zonesData[zoneId];
+    if (!zone || !Array.isArray(zone.maps) || zone.maps.length === 0) continue;
+    const rangedMaps = zone.maps.filter((m) => Array.isArray(m.ranges) && m.ranges.length > 0);
+    if (rangedMaps.length === 0) continue;
+    for (const nm of entry.nms) {
+      if (!nm || !Array.isArray(nm.spawns)) continue;
+      for (const spawn of nm.spawns) {
+        const anchor = spawn && (spawn.point || (spawn.area && spawn.area.center));
+        if (!Array.isArray(anchor) || anchor.length < 3) continue;
+        const pos = { x: anchor[0], y: anchor[2], z: anchor[1] };
+        const inside = rangedMaps.some((m) => m.ranges.some((r) =>
+          pos.x >= r.x1 && pos.x <= r.x2 && pos.y >= r.y1 && pos.y <= r.y2 && pos.z >= r.z1 && pos.z <= r.z2));
+        if (!inside) {
+          warnings.push(`nm zone ${zoneId}: ${nm.name} anchor [${anchor}] falls outside every map range (renderer will use the zone's first map)`);
+        }
+      }
+    }
+  }
+  return warnings;
+}
+
 function main() {
   const file = process.argv[2]
     ? path.resolve(process.argv[2])
@@ -220,10 +305,35 @@ function main() {
       console.warn(`validate-data: warning: ${warning}`);
     }
   }
+
+  // NM data (issue #45) is validated alongside, when present.
+  const nmsFile = path.join(path.dirname(file), 'nms.json');
+  if (fs.existsSync(nmsFile)) {
+    let nms;
+    try {
+      nms = JSON.parse(fs.readFileSync(nmsFile, 'utf-8'));
+    } catch (err) {
+      console.error(`validate-data: cannot read/parse ${nmsFile}: ${err.message}`);
+      process.exit(1);
+    }
+    const nmErrors = validateNms(nms, data);
+    if (nmErrors.length > 0) {
+      console.error(`validate-data: ${nmsFile} is INVALID (${nmErrors.length} problem(s)):`);
+      for (const error of nmErrors) {
+        console.error(`  - ${error}`);
+      }
+      process.exit(1);
+    }
+    const zoneCount = Object.keys(nms).filter((k) => k !== '_meta').length;
+    console.log(`validate-data: ${nmsFile} OK (${zoneCount} zones)`);
+    for (const warning of nmRangeWarnings(nms, data)) {
+      console.warn(`validate-data: warning: ${warning}`);
+    }
+  }
 }
 
 if (require.main === module) {
   main();
 }
 
-module.exports = { validateZones, validateTreasure, treasureRangeWarnings };
+module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings };
