@@ -1652,17 +1652,100 @@ function setupViewControls() {
             } catch (e) { /* persistence is best-effort */ }
         });
     }
-    // Collapsible sidebar panels (issue #26): clicking a panel header
-    // toggles its body; the state is persisted in localStorage key
-    // 'ffxi-atlas-panels' ({ "<panel>": expanded }) and restored before
-    // first paint by the inline script in renderer.html.
-    const panelState = (() => {
-        try {
-            return JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
-        } catch (e) {
-            return {};
+    // Dockable panels (issues #26 + #27): panels live in dock zones
+    // (left / right / bottom of the map), can be reordered and dragged
+    // between zones by their card headers, and collapse from those
+    // same headers. The arrangement persists as layout.json in
+    // userData through the main process; a localStorage mirror under
+    // 'ffxi-atlas-layout' lets the inline script in renderer.html
+    // restore it before first paint. If the AtlasLayout module failed
+    // to load, panels stay where the HTML puts them and only
+    // collapsing works (against the mirror alone).
+    const Layout = window.AtlasLayout || null;
+    const panelCards = new Map();
+    document.querySelectorAll('[data-panel-card]').forEach((card) => {
+        panelCards.set(card.getAttribute('data-panel-card'), card);
+    });
+    const dockZones = new Map();
+    document.querySelectorAll('.dock-zone').forEach((zoneEl) => {
+        dockZones.set(zoneEl.getAttribute('data-zone'), zoneEl);
+    });
+
+    let panelLayout = Layout ? Layout.defaultLayout() : { zones: {}, collapsed: {} };
+    // Seed from the mirror (it is what the pre-paint script applied);
+    // without one, migrate the pre-#27 collapse states.
+    try {
+        const mirror = JSON.parse(localStorage.getItem('ffxi-atlas-layout') || 'null');
+        if (mirror && Layout) {
+            panelLayout = Layout.sanitizeLayout(mirror);
+        } else {
+            const legacy = JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
+            for (const [panel, expanded] of Object.entries(legacy)) {
+                if (panelCards.has(panel)) {
+                    panelLayout.collapsed[panel] = !expanded;
+                }
+            }
         }
-    })();
+    } catch (e) { /* no seed available: defaults */ }
+
+    function persistLayout() {
+        try {
+            localStorage.setItem('ffxi-atlas-layout', JSON.stringify(panelLayout));
+        } catch (e) { /* persistence is best-effort */ }
+        if (window.ffxiAtlas && window.ffxiAtlas.saveLayout) {
+            window.ffxiAtlas.saveLayout(panelLayout);
+        }
+    }
+
+    function applyCollapsedStates() {
+        for (const [panel, card] of panelCards) {
+            const body = document.getElementById('panel-body-' + panel);
+            const toggle = card.querySelector('.panel-toggle');
+            if (!body || !toggle) {
+                continue;
+            }
+            const collapsed = panelLayout.collapsed[panel] === true;
+            body.classList.toggle('d-none', collapsed);
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+        }
+    }
+
+    function applyLayout() {
+        if (Layout) {
+            for (const zone of Layout.ZONES) {
+                const dock = dockZones.get(zone);
+                if (!dock) {
+                    continue;
+                }
+                for (const panel of panelLayout.zones[zone]) {
+                    const card = panelCards.get(panel);
+                    if (card) {
+                        dock.appendChild(card);
+                    }
+                }
+            }
+        }
+        for (const dock of dockZones.values()) {
+            const hasCards = dock.querySelectorAll('[data-panel-card]').length > 0;
+            dock.classList.toggle('dock-zone-empty', !hasCards);
+        }
+        applyCollapsedStates();
+    }
+
+    // The layout.json in userData is authoritative once it arrives;
+    // the mirror only covers the first paint.
+    if (Layout && window.ffxiAtlas && window.ffxiAtlas.loadLayout) {
+        window.ffxiAtlas.loadLayout().then((saved) => {
+            if (saved) {
+                panelLayout = Layout.sanitizeLayout(saved);
+                applyLayout();
+                try {
+                    localStorage.setItem('ffxi-atlas-layout', JSON.stringify(panelLayout));
+                } catch (e) { /* persistence is best-effort */ }
+            }
+        }).catch(() => { /* keep the mirrored layout */ });
+    }
+
     document.querySelectorAll('.panel-toggle').forEach((toggle) => {
         toggle.addEventListener('click', () => {
             const panel = toggle.getAttribute('data-panel');
@@ -1672,12 +1755,108 @@ function setupViewControls() {
             }
             const expanded = !body.classList.toggle('d-none');
             toggle.setAttribute('aria-expanded', String(expanded));
-            panelState[panel] = expanded;
-            try {
-                localStorage.setItem('ffxi-atlas-panels', JSON.stringify(panelState));
-            } catch (e) { /* persistence is best-effort */ }
+            panelLayout.collapsed[panel] = !expanded;
+            persistLayout();
         });
     });
+
+    // Drag & drop between dock zones, header as the handle. While
+    // dragging, the card is re-inserted live so the user sees where
+    // it will land; the model is rebuilt from the DOM on drop, and
+    // restored from the model if the drag ends without a drop.
+    let draggedPanel = null;
+    function zoneInsertionPoint(zoneEl, event) {
+        const horizontal = zoneEl.getAttribute('data-zone') === 'bottom';
+        const cards = [...zoneEl.querySelectorAll('[data-panel-card]')]
+            .filter((card) => !card.classList.contains('panel-card-dragging') && !card.classList.contains('d-none'));
+        for (const card of cards) {
+            const rect = card.getBoundingClientRect();
+            const past = horizontal
+                ? event.clientX < rect.left + rect.width / 2
+                : event.clientY < rect.top + rect.height / 2;
+            if (past) {
+                return card;
+            }
+        }
+        return null;
+    }
+    if (Layout) {
+        for (const [panel, card] of panelCards) {
+            const header = card.querySelector('.card-header');
+            if (!header) {
+                continue;
+            }
+            header.setAttribute('draggable', 'true');
+            header.addEventListener('dragstart', (event) => {
+                draggedPanel = panel;
+                card.classList.add('panel-card-dragging');
+                document.body.classList.add('atlas-dragging');
+                if (event.dataTransfer) {
+                    event.dataTransfer.effectAllowed = 'move';
+                    try {
+                        event.dataTransfer.setData('text/plain', panel);
+                    } catch (e) { /* older engines */ }
+                }
+            });
+            header.addEventListener('dragend', () => {
+                card.classList.remove('panel-card-dragging');
+                document.body.classList.remove('atlas-dragging');
+                dockZones.forEach((dock) => dock.classList.remove('drop-hover'));
+                if (draggedPanel) {
+                    // No drop rebuilt the model: revert the DOM to
+                    // the saved arrangement.
+                    applyLayout();
+                }
+                draggedPanel = null;
+            });
+        }
+        for (const [zone, dock] of dockZones) {
+            dock.addEventListener('dragover', (event) => {
+                if (!draggedPanel) {
+                    return;
+                }
+                event.preventDefault();
+                if (event.dataTransfer) {
+                    event.dataTransfer.dropEffect = 'move';
+                }
+                dockZones.forEach((d) => d.classList.toggle('drop-hover', d === dock));
+                const draggedCard = panelCards.get(draggedPanel);
+                const before = zoneInsertionPoint(dock, event);
+                if (before) {
+                    if (before !== draggedCard) {
+                        dock.insertBefore(draggedCard, before);
+                    }
+                } else {
+                    dock.appendChild(draggedCard);
+                }
+            });
+            dock.addEventListener('drop', (event) => {
+                if (!draggedPanel) {
+                    return;
+                }
+                event.preventDefault();
+                const zones = {};
+                for (const [z, d] of dockZones) {
+                    zones[z] = [...d.querySelectorAll('[data-panel-card]')]
+                        .map((card) => card.getAttribute('data-panel-card'));
+                }
+                panelLayout = Layout.sanitizeLayout({ zones, collapsed: panelLayout.collapsed });
+                draggedPanel = null;
+                document.body.classList.remove('atlas-dragging');
+                dockZones.forEach((d) => d.classList.remove('drop-hover'));
+                applyLayout();
+                persistLayout();
+            });
+        }
+        const layoutResetBtn = document.getElementById('layout-reset-btn');
+        if (layoutResetBtn) {
+            layoutResetBtn.addEventListener('click', () => {
+                panelLayout = Layout.defaultLayout();
+                applyLayout();
+                persistLayout();
+            });
+        }
+    }
     if (gridToggle) {
         gridToggle.addEventListener('change', (event) => {
             gridEnabled = event.target.checked;

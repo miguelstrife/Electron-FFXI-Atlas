@@ -10,6 +10,7 @@ const {
   resolveMapFile,
 } = require('./settings');
 const { sanitizeTodMap } = require('./tod');
+const { sanitizeLayout } = require('./layout');
 
 // Start UDP listener
 require('./udp-listener');
@@ -180,6 +181,35 @@ ipcMain.handle('atlas:save-tods', async (_event, tods) => {
   try {
     const filePath = path.join(app.getPath('userData'), TODS_FILE_NAME);
     await fs.promises.writeFile(filePath, `${JSON.stringify(sanitizeTodMap(tods), null, 2)}\n`, 'utf-8');
+    return true;
+  } catch {
+    return false;
+  }
+});
+
+// Panel layout (issue #27): dock zone + order per panel and the
+// collapsed states, persisted as a human-readable layout.json in
+// userData so it can be backed up, shared or hand-edited. Contract
+// mirrors the TOD store: load resolves to null on any problem (the
+// renderer falls back to its localStorage mirror / the defaults);
+// save sanitizes through the shared layout module and never throws
+// to the renderer.
+const LAYOUT_FILE_NAME = 'layout.json';
+
+ipcMain.handle('atlas:load-layout', async () => {
+  try {
+    const filePath = path.join(app.getPath('userData'), LAYOUT_FILE_NAME);
+    const content = await fs.promises.readFile(filePath, 'utf-8');
+    return sanitizeLayout(JSON.parse(content));
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle('atlas:save-layout', async (_event, layout) => {
+  try {
+    const filePath = path.join(app.getPath('userData'), LAYOUT_FILE_NAME);
+    await fs.promises.writeFile(filePath, `${JSON.stringify(sanitizeLayout(layout), null, 2)}\n`, 'utf-8');
     return true;
   } catch {
     return false;
