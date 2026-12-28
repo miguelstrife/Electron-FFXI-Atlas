@@ -200,7 +200,11 @@ function validateNms(data, zonesData) {
         errors.push(`${where}: ${nm.name} spawns must be an array`);
         return;
       }
-      if (nm.window !== undefined && nm.window !== null) {
+      if (nm.event !== undefined && nm.event !== null &&
+        (typeof nm.event !== 'string' || nm.event.length === 0 || nm.event.length > 60)) {
+      err(`nm zone ${zoneId}: ${nm.name} has a malformed event`);
+    }
+    if (nm.window !== undefined && nm.window !== null) {
         const w = nm.window;
         if (typeof w !== 'object' || !isFiniteNumber(w.min) || w.min <= 0) {
           errors.push(`${where}: ${nm.name} window must have a positive min (minutes)`);

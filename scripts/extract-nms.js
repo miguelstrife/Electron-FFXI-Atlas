@@ -110,7 +110,7 @@ function parseMobsYaml(text) {
     } else if (section === 'spawns') {
       const block = /^  (\d+):\s*$/.exec(line);
       if (block) {
-        currentSpawn = { template: null, at: null, region: null, level: null };
+        currentSpawn = { template: null, script: null, at: null, region: null, level: null };
         spawns.push(currentSpawn);
         continue;
       }
@@ -119,6 +119,7 @@ function parseMobsYaml(text) {
       if (!field) continue;
       const [, key, value] = field;
       if (key === 'template') currentSpawn.template = value.trim();
+      else if (key === 'script') currentSpawn.script = value.trim();
       else if (key === 'at') {
         const nums = parseFlowNumbers(value);
         if (nums.length >= 3) currentSpawn.at = [nums[0], nums[1], nums[2]];
@@ -290,7 +291,22 @@ function parseZoneSettings(sql) {
  * Builds one zone's NM list from its LSB files plus the wiki rows
  * for that zone (may be empty). Pure function — unit tested.
  */
-function buildZoneNms(mobsText, regionsText, wikiNms) {
+/**
+ * An NM whose mob script delegates to a server event system
+ * (xi.events.<name>) is event-spawned — it is neither popped nor
+ * roaming, and confusing it with a same-named regular NM is easy
+ * (Kirin: Sky's in the Shrine vs the Strange Happenings one in
+ * Ru'Aun). Returns the humanized event name, or null.
+ */
+function eventFromScript(luaText) {
+  const m = /xi\.events\.([A-Za-z][A-Za-z0-9]*)/.exec(luaText || '');
+  if (!m) return null;
+  return m[1]
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
+function buildZoneNms(mobsText, regionsText, wikiNms, scriptEvents) {
   const { templates, spawns } = parseMobsYaml(mobsText);
   const regions = parseRegionsYaml(regionsText || '');
 
@@ -304,7 +320,7 @@ function buildZoneNms(mobsText, regionsText, wikiNms) {
     const key = normalizeName(name);
     if (!records.has(key)) {
       records.set(key, {
-        name, species: null, level: null, kind: null,
+        name, species: null, level: null, kind: null, event: null,
         placeholders: [], drops: [], spawns: [], grid: null,
         confidence: 'lsb',
       });
@@ -321,6 +337,9 @@ function buildZoneNms(mobsText, regionsText, wikiNms) {
     rec.drops = [...new Set(tpl.drops.map(humanize))].slice(0, 6);
     for (const spawn of spawns) {
       if (spawn.template !== key) continue;
+      if (!rec.event && spawn.script && scriptEvents && scriptEvents.has(spawn.script)) {
+        rec.event = scriptEvents.get(spawn.script);
+      }
       if (spawn.level) {
         rec.level = rec.level
           ? [Math.min(rec.level[0], spawn.level[0]), Math.max(rec.level[1], spawn.level[1])]
@@ -419,6 +438,13 @@ function main(argv) {
   let zonesWithData = 0;
   let nmTotal = 0;
   let withSpawns = 0;
+  // Mob scripts live under scripts/zones/<Title_Case>/mobs while
+  // the data uses snake_case dirs; index them case-insensitively.
+  const scriptsZonesDir = path.join(args.lsb, 'scripts', 'zones');
+  const scriptDirByLower = new Map();
+  if (fs.existsSync(scriptsZonesDir)) {
+    for (const d of fs.readdirSync(scriptsZonesDir)) scriptDirByLower.set(d.toLowerCase(), d);
+  }
   const zonesDir = path.join(args.lsb, 'data', 'zones');
   for (const dir of fs.readdirSync(zonesDir).sort()) {
     const zoneId = zoneIds.get(dir.toLowerCase());
@@ -427,10 +453,24 @@ function main(argv) {
     if (!fs.existsSync(mobsPath)) continue;
     const regionsPath = path.join(zonesDir, dir, 'regions.yaml');
     const wikiZone = wiki.zones[String(zoneId)];
+    let scriptEvents = null;
+    const scriptDir = scriptDirByLower.get(dir.toLowerCase());
+    if (scriptDir) {
+      const mobsScriptDir = path.join(scriptsZonesDir, scriptDir, 'mobs');
+      if (fs.existsSync(mobsScriptDir)) {
+        scriptEvents = new Map();
+        for (const f of fs.readdirSync(mobsScriptDir)) {
+          if (!f.endsWith('.lua')) continue;
+          const event = eventFromScript(fs.readFileSync(path.join(mobsScriptDir, f), 'utf8'));
+          if (event) scriptEvents.set(f.slice(0, -4), event);
+        }
+      }
+    }
     const nms = buildZoneNms(
       fs.readFileSync(mobsPath, 'utf8'),
       fs.existsSync(regionsPath) ? fs.readFileSync(regionsPath, 'utf8') : '',
-      wikiZone ? wikiZone.nms : []
+      wikiZone ? wikiZone.nms : [],
+      scriptEvents
     );
     if (nms.length === 0) continue;
     out[String(zoneId)] = { nms };
@@ -450,4 +490,5 @@ if (require.main === module) {
 module.exports = {
   humanize, normalizeName, parseMobsYaml, parseRegionsYaml,
   parseKind, parseWindow, cleanGrid, parseWikiLevel, buildZoneNms,
+  eventFromScript,
 };

@@ -661,6 +661,12 @@ function buildNmRow(nm, state, opts = {}) {
     nameEl.textContent = nm.name;
     head.appendChild(icon);
     head.appendChild(nameEl);
+    if (nm.event) {
+        const glyph = document.createElement('span');
+        glyph.textContent = ' ✦';
+        glyph.title = `Event NM — spawned by the ${nm.event} event, not popped`;
+        head.appendChild(glyph);
+    }
     if (state === 'dimmed') {
         const tag = document.createElement('span');
         tag.className = 'small text-muted float-end';
@@ -677,6 +683,7 @@ function buildNmRow(nm, state, opts = {}) {
     const meta = [];
     if (nm.level) meta.push(nm.level[0] === nm.level[1] ? `Lv ${nm.level[0]}` : `Lv ${nm.level[0]}–${nm.level[1]}`);
     if (nm.species) meta.push(nm.species);
+    if (nm.event) meta.push(`Event: ${nm.event}`);
     if (meta.length) {
         const metaEl = document.createElement('div');
         metaEl.className = 'small text-muted';
@@ -1177,8 +1184,11 @@ function renderNmResults() {
         // in Ru'Aun) — flag the ones with a pop chain so the right
         // record is recognizable at a glance.
         const hasChain = chainStore && chainStore.forNm(zoneId, nm.name);
-        nameEl.textContent = hasChain ? `${nm.name} ⛓` : nm.name;
-        if (hasChain) nameEl.title = 'Has a pop chain';
+        nameEl.textContent = nm.name + (hasChain ? ' ⛓' : '') + (nm.event ? ' ✦' : '');
+        const titles = [];
+        if (hasChain) titles.push('Has a pop chain');
+        if (nm.event) titles.push(`Event NM — ${nm.event}`);
+        if (titles.length) nameEl.title = titles.join(' · ');
         const whereEl = document.createElement('span');
         whereEl.className = 'small text-muted float-end';
         let where = zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${zoneId}`;

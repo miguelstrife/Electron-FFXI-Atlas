@@ -40,6 +40,22 @@ test('store sanitizes records and skips malformed input', () => {
   assert.equal(createStore('junk').available, false);
 });
 
+test('store keeps a sane event name and drops malformed ones', () => {
+  const store = createStore({
+    '130': {
+      nms: [
+        { name: 'Kirin', species: 'legendary_manticore', level: [119, 119], event: 'Strange Happenings', spawns: [{ point: [-1, -40, -364] }] },
+        { name: 'Bad Event', event: 42, spawns: [] },
+        { name: 'Empty Event', event: '   ', spawns: [] },
+      ],
+    },
+  });
+  const kirin = store.forZone(130).find((n) => n.name === 'Kirin');
+  assert.equal(kirin.event, 'Strange Happenings');
+  assert.equal(store.forZone(130).find((n) => n.name === 'Bad Event').event, null);
+  assert.equal(store.forZone(130).find((n) => n.name === 'Empty Event').event, null);
+});
+
 test('search matches across zones, prefix first', () => {
   const store = createStore(RAW);
   const hits = store.search('valkurm');

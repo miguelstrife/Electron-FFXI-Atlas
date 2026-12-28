@@ -38,6 +38,19 @@ node scripts/extract-nms.js --lsb <landSandBoat dir> --wiki <nms.json>
 
 Run `npm run validate` after regenerating either file.
 
+### Event NMs (`event` on an NM record)
+
+Some records carry an `event` name (currently only "Strange
+Happenings"). The extractor sets it when the NM's mob script
+delegates to a server event system (`xi.events.*`): these NMs
+are neither popped nor roaming, and several share a name with
+a regular NM elsewhere (Kirin in Ru'Aun Gardens vs Sky's Kirin
+in the Shrine). The panel and the NM search mark them with a
+✦ so they are not confused with the regular encounter. Exactly
+three records carry it: Kirin (Ru'Aun Gardens), Alexander
+(Alzadaal Undersea Ruins) and Fafnir (The Boyahda Tree) — the
+Dragon's Aery Fafnir is the regular HNM and is not flagged.
+
 ### Respawn windows (`window` on an NM record)
 
 Some records carry a `window` object, in **minutes**, which drives

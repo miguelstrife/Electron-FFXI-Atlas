@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   humanize, parseMobsYaml, parseRegionsYaml, parseKind, parseWindow, cleanGrid, buildZoneNms,
+  eventFromScript,
 } = require('../scripts/extract-nms');
 
 const MOBS = `
@@ -76,6 +77,37 @@ test('parseKind classifies wiki spawn conditions', () => {
   assert.equal(parseKind('Timed:'), 'timed');
   assert.equal(parseKind('Quest: Yomi Okuri'), 'quest');
   assert.equal(parseKind(''), null);
+});
+
+test('eventFromScript detects xi.events delegation in mob scripts', () => {
+  assert.equal(
+    eventFromScript('entity.onMobInitialize = function(mob) xi.events.strangeHappenings.onMobInitialize(mob) end'),
+    'Strange Happenings'
+  );
+  assert.equal(eventFromScript('entity.onMobDeath = function(mob) end'), null);
+  assert.equal(eventFromScript(''), null);
+  assert.equal(eventFromScript(null), null);
+});
+
+test('buildZoneNms flags event NMs from their spawn scripts', () => {
+  const mobs = [
+    'templates:',
+    '  Kirin_Strange_Happenings:',
+    '    displayName: Kirin',
+    '    species: legendary_manticore',
+    '    type: [notorious]',
+    'spawns:',
+    '  17000001:',
+    '    template: Kirin_Strange_Happenings',
+    '    script:   Kirin',
+    '    at:       [-1.689, -40.000, -364.978]',
+    '    level:    [119, 119]',
+  ].join('\n');
+  const withEvents = buildZoneNms(mobs, '', [], new Map([['Kirin', 'Strange Happenings']]));
+  assert.equal(withEvents.length, 1);
+  assert.equal(withEvents[0].event, 'Strange Happenings');
+  const without = buildZoneNms(mobs, '', [], null);
+  assert.equal(without[0].event, null);
 });
 
 test('parseWindow extracts respawn windows in minutes (issue #46)', () => {
