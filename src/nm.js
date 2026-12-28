@@ -89,7 +89,11 @@
   function sanitizeWindow(raw) {
     if (raw === null || typeof raw !== 'object') return null;
     const { min, max, interval } = raw;
-    if (!isFiniteNumber(min) || !isFiniteNumber(max) || min <= 0 || max <= min) return null;
+    if (!isFiniteNumber(min) || min <= 0) return null;
+    // Open-ended window (lottery eligibility, issue #46): a
+    // minimum wait and no closing time — max is null.
+    if (max === null) return { min, max: null };
+    if (!isFiniteNumber(max) || max <= min) return null;
     const out = { min, max };
     if (isFiniteNumber(interval) && interval > 0 && interval <= max - min) out.interval = interval;
     return out;

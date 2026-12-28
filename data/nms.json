@@ -37452,7 +37452,7 @@
     "confidence": "lsb",
     "window": {
      "min": 1260,
-     "max": 1440
+     "max": null
     }
    },
    {
@@ -43932,7 +43932,7 @@
     "confidence": "lsb",
     "window": {
      "min": 1260,
-     "max": 1440
+     "max": null
     }
    },
    {
@@ -45878,7 +45878,11 @@
     "drops": [],
     "spawns": [],
     "grid": "(I-5)",
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Macro Test",
@@ -47982,7 +47986,11 @@
      }
     ],
     "grid": "(H/I-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": null
+    }
    },
    {
     "name": "Boreal Coeurl",
@@ -49667,7 +49675,11 @@
      }
     ],
     "grid": "(H-8/9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 120,
+     "max": 130
+    }
    },
    {
     "name": "Vedrfolnir",
@@ -53887,7 +53899,11 @@
      }
     ],
     "grid": "(E/F-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Coo Keja The Unseen",
@@ -55444,7 +55460,11 @@
     "drops": [],
     "spawns": [],
     "grid": "(H-10)",
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Lacus",
@@ -59541,7 +59561,11 @@
      }
     ],
     "grid": "(J-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Carthi",
@@ -59886,7 +59910,11 @@
      }
     ],
     "grid": "(F/G-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 90
+    }
    },
    {
     "name": "Meww The Turtlerider",
@@ -60357,7 +60385,11 @@
      }
     ],
     "grid": "(I-5)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Rose Garden",
@@ -67256,7 +67288,7 @@
     "confidence": "lsb",
     "window": {
      "min": 1260,
-     "max": 1440
+     "max": null
     }
    },
    {
@@ -88230,7 +88262,11 @@
      }
     ],
     "grid": "(H-11)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 480,
+     "max": null
+    }
    },
    {
     "name": "Coral Sahagin",
@@ -109570,7 +109606,11 @@
      }
     ],
     "grid": "(F-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Nocuous Weapon",
@@ -113211,7 +113251,11 @@
      }
     ],
     "grid": "(E-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Guardian Crawler",
@@ -115871,7 +115915,7 @@
     "confidence": "lsb",
     "window": {
      "min": 960,
-     "max": 1920
+     "max": null
     }
    },
    {
@@ -116416,7 +116460,7 @@
     "confidence": "lsb",
     "window": {
      "min": 960,
-     "max": 1800
+     "max": null
     }
    },
    {
@@ -116729,7 +116773,7 @@
     "confidence": "lsb",
     "window": {
      "min": 960,
-     "max": 1800
+     "max": null
     }
    },
    {
@@ -116860,7 +116904,7 @@
     "confidence": "lsb",
     "window": {
      "min": 960,
-     "max": 1800
+     "max": null
     }
    }
   ]

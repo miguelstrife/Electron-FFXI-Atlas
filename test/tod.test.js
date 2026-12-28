@@ -77,6 +77,21 @@ test('interval windows report the sub-window index (kings pattern)', () => {
   assert.equal(last.windowIndex, 7);
 });
 
+test('open-ended lottery windows open at the minimum and never pass', () => {
+  const nm = { kind: 'lottery', window: { min: 480, max: null } }; // Charybdis
+  const tod = 1700000000000;
+  const waiting = windowStatus(nm, tod, tod + 7 * HOUR);
+  assert.equal(waiting.state, 'waiting');
+  assert.equal(waiting.openEnded, true);
+  assert.equal(waiting.opensInMs, 1 * HOUR);
+  const open = windowStatus(nm, tod, tod + 8 * HOUR);
+  assert.equal(open.state, 'open');
+  assert.equal(open.openEnded, true);
+  assert.equal(open.closesAt, null);
+  const stillOpen = windowStatus(nm, tod, tod + 72 * HOUR);
+  assert.equal(stillOpen.state, 'open'); // no 'passed' for an open-ended window
+});
+
 test('a malformed window falls back to elapsed-only', () => {
   const status = windowStatus({ window: { min: 50, max: 10 } }, 1000, 2000);
   assert.equal(status.state, 'elapsed');

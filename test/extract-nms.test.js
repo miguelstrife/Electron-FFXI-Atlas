@@ -94,6 +94,21 @@ test('parseWindow extracts respawn windows in minutes (issue #46)', () => {
   assert.equal(parseWindow(''), null);
 });
 
+test('parseWindow models lottery minimum waits as open-ended windows', () => {
+  // Charybdis: minimum 8 h after the TOD, then the Devil Manta
+  // lottery stays open until it pops — no closing time.
+  assert.deepEqual(parseWindow('Lottery: Devil Manta every 8 Hr.', 'lottery'), { min: 480, max: null });
+  // The Shadows: only the range's minimum is an eligibility bound.
+  assert.deepEqual(parseWindow('Lottery: Specter every 16-32 Hr.', 'lottery'), { min: 960, max: null });
+  assert.deepEqual(parseWindow('Lottery: Rampaging Ram every 21-24 Hr.', 'lottery'), { min: 1260, max: null });
+  // Short "every X" figures are the placeholder's own cycle, not
+  // a lockout: not modelled.
+  assert.equal(parseWindow('Lottery: Tundra Tiger every 20 Min.', 'lottery'), null);
+  assert.equal(parseWindow('Lottery: Huge Spider every 1-8 Hr.', 'lottery'), null);
+  assert.equal(parseWindow('Lottery: Ghast and 1 Hr. minimum', 'lottery'), null);
+  assert.equal(parseWindow('Lottery: Damselfly', 'lottery'), null);
+});
+
 test('cleanGrid extracts a grid ref and rejects junk', () => {
   assert.equal(cleanGrid('(E/F-8/9) Map 1'), '(E/F-8/9)');
   assert.equal(cleanGrid('() Map'), null);

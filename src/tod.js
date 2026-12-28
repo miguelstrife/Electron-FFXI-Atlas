@@ -78,8 +78,18 @@
     if (typeof tod !== 'number' || !Number.isFinite(tod) || tod <= 0) return null;
     const base = { tod, elapsedMs: Math.max(0, now - tod) };
     const w = nm && typeof nm === 'object' ? nm.window : null;
-    if (!w || !(w.min > 0) || !(w.max > w.min)) return { ...base, state: 'elapsed' };
+    if (!w || !(w.min > 0) || !(w.max === null || w.max > w.min)) return { ...base, state: 'elapsed' };
     const opensAt = tod + w.min * 60000;
+    // Open-ended window (lottery eligibility — Charybdis and
+    // friends): once it opens it stays open until the NM pops,
+    // so there is no closesAt and the state never reaches
+    // 'passed'.
+    if (w.max === null) {
+      if (now < opensAt) {
+        return { ...base, state: 'waiting', opensAt, closesAt: null, opensInMs: opensAt - now, openEnded: true };
+      }
+      return { ...base, state: 'open', opensAt, closesAt: null, openEnded: true };
+    }
     const closesAt = tod + w.max * 60000;
     if (now < opensAt) {
       return { ...base, state: 'waiting', opensAt, closesAt, opensInMs: opensAt - now };

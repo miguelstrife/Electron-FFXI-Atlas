@@ -790,12 +790,16 @@ function updateTodLine(key) {
     chip.classList.remove('d-none', 'bg-warning', 'text-dark', 'bg-success', 'bg-secondary');
     if (status.state === 'waiting') {
         chip.classList.add('bg-warning', 'text-dark');
-        chip.textContent = `Window in ${window.AtlasTod.formatDuration(status.opensInMs)}`;
+        chip.textContent = status.openEnded && refs.nm.kind === 'lottery'
+            ? `Lottery in ${window.AtlasTod.formatDuration(status.opensInMs)}`
+            : `Window in ${window.AtlasTod.formatDuration(status.opensInMs)}`;
     } else if (status.state === 'open') {
         chip.classList.add('bg-success');
-        chip.textContent = status.windowIndex
-            ? `WINDOW OPEN ${status.windowIndex}/${status.windowCount}`
-            : 'WINDOW OPEN';
+        chip.textContent = status.openEnded
+            ? (refs.nm.kind === 'lottery' ? 'LOTTERY OPEN' : 'WINDOW OPEN')
+            : status.windowIndex
+                ? `WINDOW OPEN ${status.windowIndex}/${status.windowCount}`
+                : 'WINDOW OPEN';
     } else if (status.state === 'passed') {
         chip.classList.add('bg-secondary');
         chip.textContent = 'Window passed';
