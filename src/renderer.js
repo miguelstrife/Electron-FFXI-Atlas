@@ -317,6 +317,26 @@ function redrawGrid() {
 }
 
 /**
+ * Hover tooltip for map markers (PIXI objects have no native
+ * tooltips): a fixed-position div that follows the cursor and
+ * explains the glyph under it — chest vs coffer, NM kind, event
+ * and pop-chain marks.
+ */
+const mapTooltipEl = document.getElementById('map-tooltip');
+function showMapTooltip(event, text) {
+    if (!mapTooltipEl) return;
+    mapTooltipEl.textContent = text;
+    mapTooltipEl.classList.remove('d-none');
+    if (event && typeof event.clientX === 'number' && typeof event.clientY === 'number') {
+        mapTooltipEl.style.left = `${event.clientX + 14}px`;
+        mapTooltipEl.style.top = `${event.clientY + 18}px`;
+    }
+}
+function hideMapTooltip() {
+    if (mapTooltipEl) mapTooltipEl.classList.add('d-none');
+}
+
+/**
  * Draws one treasure marker glyph (issue #44): an amber chest or a
  * purple-and-gold coffer, in texture pixels so it scales with the
  * map. A checked marker is dimmed and stamped with a green check.
@@ -368,6 +388,13 @@ function drawTreasureMarker(record, checked) {
     g.eventMode = 'static';
     g.cursor = 'pointer';
     g.hitArea = new PIXI.Rectangle(-s, -s, s * 2, s * 2);
+    g.on('pointerover', (event) => {
+        const what = record.type === 'chest' ? 'Treasure Chest' : 'Treasure Coffer';
+        showMapTooltip(event, checked
+            ? `${what} point — already checked (click to unmark)`
+            : `${what} point — click to mark it checked`);
+    });
+    g.on('pointerout', hideMapTooltip);
     let downAt = null;
     g.on('pointerdown', (event) => {
         downAt = { x: event.global.x, y: event.global.y };
@@ -390,6 +417,7 @@ function drawTreasureMarker(record, checked) {
  * [x, height, z] is converted by AtlasTreasure.toPosition).
  */
 function redrawTreasureMarkers() {
+    hideMapTooltip();
     if (!treasureLayer) {
         return;
     }
@@ -467,6 +495,9 @@ function updateTreasurePanel() {
                 const icon = document.createElement('span');
                 icon.innerHTML = type === 'chest' ? TREASURE_ICON_CHEST : TREASURE_ICON_COFFER;
                 icon.style.marginRight = '5px';
+                icon.title = type === 'chest'
+                    ? 'Treasure Chest — the wooden chest: gil and items, opened with the chest key'
+                    : 'Treasure Coffer — the purple diamond: artifact armor and maps, opened with the coffer key';
                 const label = document.createElement('span');
                 const level = zoneTreasure.levels[type];
                 label.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · lock level ${level} (THF tools)` : ''}`;
@@ -557,6 +588,14 @@ function drawNmMarker(nm) {
         }
         setNmFocus(currentZoneId, focusedNm && focusedNm.name === nm.name ? null : nm.name);
     });
+    container.on('pointerover', (event) => {
+        let text = nm.name;
+        if (nm.kind && NM_KIND_STYLES[nm.kind]) text += ` · ${NM_KIND_STYLES[nm.kind][0].toLowerCase()} spawn`;
+        if (nm.event) text += ` · ✦ Event NM (${nm.event})`;
+        if (chainStore && chainStore.forNm(currentZoneId, nm.name)) text += ' · ⛓ has a pop chain';
+        showMapTooltip(event, text);
+    });
+    container.on('pointerout', hideMapTooltip);
     return container;
 }
 
@@ -590,6 +629,7 @@ function drawDashedPolygon(g, points) {
  * multi-floor zones resolve by height exactly like treasure.
  */
 function redrawNmMarkers() {
+    hideMapTooltip();
     if (!nmLayer) {
         return;
     }
@@ -656,6 +696,7 @@ function buildNmRow(nm, state, opts = {}) {
     const icon = document.createElement('span');
     icon.innerHTML = NM_ICON;
     icon.style.marginRight = '5px';
+    icon.title = 'Notorious Monster';
     const nameEl = document.createElement('strong');
     nameEl.className = 'small';
     nameEl.textContent = nm.name;
@@ -760,6 +801,7 @@ function buildNmRow(nm, state, opts = {}) {
         chainToggle.type = 'button';
         chainToggle.className = 'btn btn-link btn-sm p-0 text-decoration-none';
         chainToggle.textContent = `⛓ Pop chain · ${chain.steps.length} step${chain.steps.length === 1 ? '' : 's'}`;
+        chainToggle.title = 'Pop chain — the items traded to a ??? to spawn this NM, step by step';
         const chainSteps = document.createElement('div');
         chainSteps.className = 'd-none mt-1';
         chainToggle.addEventListener('click', (event) => {
