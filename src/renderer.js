@@ -496,6 +496,10 @@ function updateTreasurePanel() {
  * with a white outline and dark centre — a third silhouette next to
  * the chest square and the coffer diamond. Tapping it focuses the
  * NM (drag-safe, same pattern as the treasure markers).
+ *
+ * The NM's name is printed next to the star, always visible
+ * (Miguel's feedback — with several NMs on one map you could not
+ * tell which star was which; the panel alone was not enough).
  */
 function drawNmMarker(nm) {
     const container = new PIXI.Container();
@@ -513,6 +517,21 @@ function drawNmMarker(nm) {
     g.circle(0, 0, 2.4);
     g.fill({ color: 0x212529, alpha: 1 });
     container.addChild(g);
+
+    const label = new PIXI.Text({
+        text: nm.name,
+        style: {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: 15,
+            fontWeight: 'bold',
+            fill: 0xffffff,
+            stroke: { color: 0x000000, width: 4 },
+        },
+    });
+    label.position.set(14, -9);
+    label.eventMode = 'none';
+    container.addChild(label);
+
     container.eventMode = 'static';
     container.hitArea = new PIXI.Circle(0, 0, 16);
     let downPos = null;
