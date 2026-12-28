@@ -6,7 +6,7 @@
           "item": "Woozyshroom",
           "itemId": 4373,
           "from": {
-            "text": "Dropped by Mycohopper (regular mob)"
+            "text": "Dropped by Mycohopper (regular mob, aydeewa subterrane)"
           }
         },
         {
@@ -21,7 +21,7 @@
           "item": "Danceshroom",
           "itemId": 4375,
           "from": {
-            "text": "Dropped by Mycohopper (regular mob)"
+            "text": "Dropped by Mycohopper (regular mob, aydeewa subterrane)"
           }
         }
       ]
@@ -93,7 +93,7 @@
           "item": "Air Tank",
           "itemId": 1878,
           "from": {
-            "text": "Dropped by Hobgoblin Venerer (regular mob)"
+            "text": "Dropped by Hobgoblin Venerer (regular mob, bibiki bay)"
           }
         }
       ]
@@ -288,7 +288,7 @@
           "itemId": 1872,
           "qty": 12,
           "from": {
-            "text": "Dropped by Eoghrah (regular mob)"
+            "text": "Dropped by Eoghrah (regular mob, grand palace of huxzoi)"
           }
         }
       ]
@@ -956,7 +956,7 @@
           "item": "Bag of Bee Larvae",
           "itemId": 1267,
           "from": {
-            "text": "Dropped by Wespe TU (regular mob)"
+            "text": "Dropped by Wespe TU (regular mob, temple of uggalepih)"
           }
         }
       ]
@@ -978,7 +978,7 @@
           "item": "Flickering Lantern",
           "itemId": 2387,
           "from": {
-            "text": "Dropped by Tonberry Trailer (regular mob)"
+            "text": "Dropped by Tonberry Trailer (regular mob, den of rancor)"
           }
         }
       ]
@@ -1156,7 +1156,7 @@
           "item": "Tavnazia Bell",
           "itemId": 1098,
           "from": {
-            "text": "Dropped by Dark Stalker Blm (regular mob)"
+            "text": "Dropped by Dark Stalker Blm (regular mob, the eldieme necropolis)"
           }
         }
       ]
@@ -1169,7 +1169,7 @@
           "item": "Rattling Egg",
           "itemId": 1189,
           "from": {
-            "text": "Dropped by Ash Lizard (regular mob)"
+            "text": "Dropped by Ash Lizard (regular mob, ifrit s cauldron)"
           }
         }
       ]
@@ -1195,7 +1195,7 @@
           "item": "Celadon Yggrete Shard Iv",
           "itemId": 6014,
           "from": {
-            "text": "Dropped by Colossal Spider (regular mob)"
+            "text": "Dropped by Colossal Spider (regular mob, ceizak battlegrounds)"
           }
         }
       ]
@@ -1206,7 +1206,7 @@
           "item": "Celadon Yggrete Shard Ii",
           "itemId": 6012,
           "from": {
-            "text": "Dropped by Blanched Mandragora (regular mob)"
+            "text": "Dropped by Blanched Mandragora (regular mob, ceizak battlegrounds)"
           }
         }
       ]
@@ -1217,7 +1217,7 @@
           "item": "Celadon Yggrete Shard V",
           "itemId": 6015,
           "from": {
-            "text": "Dropped by Fernfelling Chapuli (regular mob)"
+            "text": "Dropped by Fernfelling Chapuli (regular mob, ceizak battlegrounds)"
           }
         }
       ]
@@ -1228,10 +1228,97 @@
           "item": "Celadon Yggrete Shard Iii",
           "itemId": 6013,
           "from": {
-            "text": "Dropped by Careening Twitherym (regular mob)"
+            "text": "Dropped by Careening Twitherym (regular mob, ceizak battlegrounds)"
           }
         }
       ]
     }
+  },
+  "_meta": {
+    "source": "Hand-curated entries plus scripts/extract-chains.js output (LandSandBoat). Entries listed in \"generated\" are regenerated on each run; everything else is curated and always wins.",
+    "generated": [
+      "107:Bubbly Bernie",
+      "112:Chaos Elemental",
+      "117:Yara Ma Yha Who",
+      "11:Goblin Wolfman",
+      "124:Edacious Opo Opo",
+      "127:Behemoth",
+      "127:King Behemoth",
+      "128:Adamantoise",
+      "128:Aspidochelone",
+      "12:Bugbear Matman",
+      "12:Goblin Collector",
+      "149:One Eyed Gwajboj",
+      "154:Fafnir",
+      "154:Nidhogg",
+      "158:Alkyoneus",
+      "158:Pallas",
+      "159:Beryl Footed Molberry",
+      "159:Crimson Toothed Pawberry",
+      "159:Death From Above",
+      "159:Sacrificial Goblet",
+      "159:Sozu Rogberry",
+      "160:Hakutaku",
+      "160:Rancor Torch",
+      "173:Morion Worm",
+      "174:Phantom Worm",
+      "177:Brigandish Blade",
+      "191:Chocoboleech",
+      "197:Awd Goggie",
+      "200:Guardian Statue",
+      "204:Altedour I Tavnazia",
+      "205:Tarasque",
+      "208:Tribunus VII I",
+      "24:Amaltheia",
+      "24:Kurrea",
+      "25:Gration",
+      "261:Mastop",
+      "261:Supernal Chapuli",
+      "261:Taxet",
+      "261:Transcendent Scorpion",
+      "2:Mycophile",
+      "33:Jailer Of Hope",
+      "33:Jailer Of Justice",
+      "33:Jailer Of Love",
+      "33:Jailer Of Prudence",
+      "34:Ixaern Mnk",
+      "35:Jailer Of Faith",
+      "35:Jailer Of Fortitude",
+      "51:Gotoh Zha The Redolent",
+      "51:Iriz Ima",
+      "51:Tinnin",
+      "51:Vulpangue",
+      "52:Dea",
+      "52:Lividroot Amooshah",
+      "54:Lil Apkallu",
+      "54:Nuhn",
+      "54:Velionis",
+      "54:Zareehkl The Jubilant",
+      "5:Geush Urvan",
+      "61:Anantaboga",
+      "61:Brass Borer",
+      "61:Claret",
+      "61:Khromasoul Bhurborlor",
+      "61:Sarameya",
+      "62:Achamoth",
+      "62:Big Bomb",
+      "62:Dextrose",
+      "62:Reacton",
+      "65:Chamrosh",
+      "65:Iriri Samariri",
+      "68:Chigre",
+      "68:Nosferatu",
+      "68:Pandemonium Warden",
+      "72:Armed Gears",
+      "72:Cheese Hoarder Gigiroon",
+      "72:Ob",
+      "72:Wulgaru",
+      "79:Experimental Lamia",
+      "79:Mahjlaef The Paintorn",
+      "79:Tyger",
+      "79:Verdelet",
+      "7:Feeler Antlion",
+      "9:Golden Tongued Culberry"
+    ]
   }
 }

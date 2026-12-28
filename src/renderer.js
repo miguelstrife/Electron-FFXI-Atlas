@@ -761,7 +761,7 @@ function buildNmRow(nm, state) {
         viewAllBtn.type = 'button';
         viewAllBtn.className = 'btn btn-sm btn-outline-secondary py-0';
         viewAllBtn.textContent = 'View all';
-        viewAllBtn.title = 'Show the whole route as one tree';
+        viewAllBtn.title = 'Show the full route, stage by stage';
         viewAllBtn.addEventListener('click', (event) => {
             event.stopPropagation();
             openChainModal(currentZoneId, nm.name);
@@ -813,22 +813,46 @@ function buildNmRow(nm, state) {
 }
 
 let chainModalInstance = null;
+/** Session-only farm checklist for the route modal (issue #58). */
+const chainChecklist = new Set();
 
 /**
- * Opens the full-chain modal (issue #58): the NM's whole pop
- * route as one recursively expanded tree, instead of expanding
- * a single level and clicking through link by link.
+ * Opens the full-route modal (issue #58): every mob in the
+ * NM's pop chain assembled into one plan, grouped in stages
+ * by dependency — farm the base drops first, the target last —
+ * instead of expanding a single level and clicking through.
  */
 function openChainModal(zoneId, name) {
-    if (!chainStore || !window.AtlasChains.expandTree) return;
-    const tree = window.AtlasChains.expandTree(chainStore, zoneId, name);
+    if (!chainStore || !window.AtlasChains.routePlan) return;
+    const plan = window.AtlasChains.routePlan(chainStore, zoneId, name);
     const title = document.getElementById('chain-modal-title');
     const body = document.getElementById('chain-modal-body');
     const modalEl = document.getElementById('chain-modal');
-    if (!tree || !title || !body || !modalEl || !window.bootstrap) return;
+    if (!plan || !title || !body || !modalEl || !window.bootstrap) return;
     title.textContent = `Pop chain — ${name}`;
     body.innerHTML = '';
-    body.appendChild(renderChainNode(tree, true));
+    const summary = document.createElement('div');
+    summary.className = 'small text-muted mb-2';
+    summary.textContent = `Full route · ${plan.totalMobs} mob${plan.totalMobs === 1 ? '' : 's'} · ${plan.zoneCount} zone${plan.zoneCount === 1 ? '' : 's'} · in the order you do them. Click any NM to jump to its map.`;
+    body.appendChild(summary);
+    plan.stages.forEach((stageNodes, index) => {
+        const header = document.createElement('div');
+        header.className = `fw-bold text-uppercase mt-3`;
+        if (index === 0) header.classList.remove('mt-3');
+        let suffix = '';
+        if (plan.stages.length === 1 || index === plan.stages.length - 1) suffix = ' — target';
+        else if (index === 0) suffix = ' — no prerequisites';
+        header.textContent = `Stage ${index + 1}${suffix}`;
+        body.appendChild(header);
+        const grid = document.createElement('div');
+        grid.className = 'row row-cols-1 row-cols-md-2 g-2 mt-1';
+        for (const node of stageNodes) grid.appendChild(renderRouteCard(node));
+        body.appendChild(grid);
+    });
+    const note = document.createElement('div');
+    note.className = 'small text-muted mt-3';
+    note.textContent = "Trade each NM's items to its ??? to spawn it. The checklist is a session scratchpad — it clears when the app closes.";
+    body.appendChild(note);
     if (!chainModalInstance) chainModalInstance = new window.bootstrap.Modal(modalEl);
     chainModalInstance.show();
 }
@@ -837,76 +861,80 @@ function closeChainModal() {
     if (chainModalInstance) chainModalInstance.hide();
 }
 
-/** Renders one NM node of the full-chain tree, recursively. */
-function renderChainNode(node, isRoot) {
-    const box = document.createElement('div');
+/** One mob's card in the staged route plan. */
+function renderRouteCard(node) {
+    const col = document.createElement('div');
+    col.className = 'col';
+    const card = document.createElement('div');
+    card.className = 'card h-100';
+    const cardBody = document.createElement('div');
+    cardBody.className = 'card-body py-2 px-3';
+    const applyChecked = () => {
+        const done = chainChecklist.has(node.key);
+        card.classList.toggle('opacity-50', done);
+        nameEl.classList.toggle('text-decoration-line-through', done);
+    };
     const header = document.createElement('div');
-    header.className = 'd-flex align-items-baseline gap-2 flex-wrap';
+    header.className = 'd-flex align-items-baseline gap-2';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'form-check-input mt-0 flex-shrink-0';
+    check.checked = chainChecklist.has(node.key);
+    check.title = 'Mark as farmed';
+    check.addEventListener('change', () => {
+        if (check.checked) chainChecklist.add(node.key);
+        else chainChecklist.delete(node.key);
+        applyChecked();
+    });
+    header.appendChild(check);
     const nameEl = document.createElement('strong');
     nameEl.textContent = node.name;
     header.appendChild(nameEl);
     const zone = zones[node.zoneId];
     const whereEl = document.createElement('span');
     whereEl.className = 'small text-muted';
-    whereEl.textContent = zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${node.zoneId}`;
+    whereEl.textContent = (node.zoneLabel || (zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${node.zoneId}`))
+        + (node.isMob ? ' · regular mob' : '');
     header.appendChild(whereEl);
-    const goBtn = document.createElement('button');
-    goBtn.type = 'button';
-    goBtn.className = 'btn btn-link btn-sm p-0 text-decoration-none';
-    goBtn.textContent = 'go to map';
-    goBtn.addEventListener('click', () => {
-        closeChainModal();
-        goToChainSource({ zoneId: node.zoneId, name: node.name });
-    });
-    header.appendChild(goBtn);
-    box.appendChild(header);
-    const stepsEl = document.createElement('div');
-    stepsEl.className = 'mt-1';
-    for (const step of node.steps) {
-        const stepEl = document.createElement('div');
-        stepEl.className = 'small';
-        const itemEl = document.createElement('strong');
-        itemEl.textContent = step.qty > 1 ? `${step.item} ×${step.qty}` : step.item;
-        stepEl.appendChild(itemEl);
-        if (step.text) {
-            const src = document.createElement('span');
-            src.className = 'text-muted';
-            src.textContent = ` — ${step.text}`;
-            stepEl.appendChild(src);
-        } else if (step.source) {
-            stepEl.appendChild(document.createTextNode(' — drops: '));
-            const link = document.createElement('button');
-            link.type = 'button';
-            link.className = 'btn btn-link btn-sm p-0 text-decoration-none align-baseline';
-            link.textContent = step.source.name;
-            const srcRef = { zoneId: step.source.zoneId, name: step.source.name };
-            link.addEventListener('click', () => {
-                closeChainModal();
-                goToChainSource(srcRef);
-            });
-            stepEl.appendChild(link);
-            if (step.source.cycle) {
-                const cyc = document.createElement('span');
-                cyc.className = 'text-muted';
-                cyc.textContent = ' (already in this route)';
-                stepEl.appendChild(cyc);
-            }
-        }
-        stepsEl.appendChild(stepEl);
-        if (step.source && step.source.tree) {
-            const nested = renderChainNode(step.source.tree, false);
-            nested.className = 'ms-3 ps-2 border-start mb-1';
-            stepsEl.appendChild(nested);
-        }
+    cardBody.appendChild(header);
+    if (node.needs.length > 0) {
+        const needsEl = document.createElement('div');
+        needsEl.className = 'small';
+        const label = document.createElement('span');
+        label.className = 'text-muted';
+        label.textContent = 'needs ';
+        needsEl.appendChild(label);
+        const items = document.createElement('strong');
+        items.textContent = node.needs.join(' + ');
+        needsEl.appendChild(items);
+        cardBody.appendChild(needsEl);
     }
-    if (isRoot) {
-        const note = document.createElement('div');
-        note.className = 'small text-muted mt-1';
-        note.textContent = "Trade each NM's items to its ??? to spawn it.";
-        stepsEl.appendChild(note);
+    if (node.drops.length > 0 && !node.isTarget) {
+        const dropsEl = document.createElement('div');
+        dropsEl.className = 'small';
+        const label = document.createElement('span');
+        label.className = 'text-muted';
+        label.textContent = 'drops ';
+        dropsEl.appendChild(label);
+        const items = document.createElement('span');
+        items.className = 'text-warning';
+        items.textContent = node.drops.join(', ');
+        dropsEl.appendChild(items);
+        cardBody.appendChild(dropsEl);
     }
-    box.appendChild(stepsEl);
-    return box;
+    card.appendChild(cardBody);
+    col.appendChild(card);
+    applyChecked();
+    if (!node.isMob) {
+        card.style.cursor = 'pointer';
+        card.title = `Jump to ${node.name}`;
+        card.addEventListener('click', (event) => {
+            if (event.target === check) return;
+            closeChainModal();
+            goToChainSource({ zoneId: node.zoneId, name: node.name });
+        });
+    }
+    return col;
 }
 
 /**

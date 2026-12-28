@@ -432,9 +432,9 @@ function main() {
         }
         process.exit(1);
       }
-      const chainCount = Object.values(chains)
-        .filter((entry) => entry && typeof entry === 'object')
-        .reduce((sum, entry) => sum + Object.keys(entry).length, 0);
+      const chainCount = Object.entries(chains)
+        .filter(([zoneId, entry]) => zoneId !== '_meta' && entry && typeof entry === 'object')
+        .reduce((sum, [, entry]) => sum + Object.keys(entry).length, 0);
       console.log(`validate-data: ${chainsFile} OK (${chainCount} chains)`);
       for (const warning of chainRefWarnings(chains, nms)) {
         console.warn(`validate-data: warning: ${warning}`);

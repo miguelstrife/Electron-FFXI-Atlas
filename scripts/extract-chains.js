@@ -196,7 +196,7 @@ function tradeBlocks(fileText) {
  * lootIndex: Map itemConst -> [{ zoneId, name, notorious, hasRecord }]
  * (name = the NM/mob display name; hasRecord = exists in nms.json).
  */
-function buildSteps(items, target, lootIndex, itemIds, report) {
+function buildSteps(items, target, lootIndex, itemIds, report, zoneNameOf) {
   const steps = [];
   for (const { const: itemConst, qty } of items) {
     const step = { item: itemDisplayName(itemConst) };
@@ -216,7 +216,8 @@ function buildSteps(items, target, lootIndex, itemIds, report) {
       step.from = { zoneId: chosen.zoneId, name: chosen.name };
     } else if (droppers.length > 0) {
       const mob = droppers[0];
-      step.from = { text: `Dropped by ${mob.name} (regular mob)` };
+      const zoneName = zoneNameOf ? zoneNameOf(mob.zoneId) : null;
+      step.from = { text: zoneName ? `Dropped by ${mob.name} (regular mob, ${zoneName})` : `Dropped by ${mob.name} (regular mob)` };
     } else {
       step.from = { text: 'No mob drop in the server data (quest, craft or vendor)' };
     }
@@ -251,6 +252,12 @@ function main(argv) {
   };
 
   const zoneIds = parseZoneSettings(fs.readFileSync(path.join(args.lsb, 'sql', 'zone_settings.sql'), 'utf8'));
+  const zonesWithMapsPath = path.join(dataDir, 'zonesWithMaps.json');
+  const zonesWithMaps = fs.existsSync(zonesWithMapsPath) ? JSON.parse(fs.readFileSync(zonesWithMapsPath, 'utf8')) : {};
+  const zoneNameOf = (zoneId) => {
+    const zone = zonesWithMaps[String(zoneId)];
+    return zone && zone.mapName ? zone.mapName.replace(/_/g, ' ') : null;
+  };
   const itemIds = parseItemEnum(fs.readFileSync(path.join(args.lsb, 'scripts', 'enum', 'item.lua'), 'utf8'));
   const idToConst = new Map([...itemIds.entries()].map(([itemConst, id]) => [id, itemConst]));
   const nmsData = JSON.parse(fs.readFileSync(args.nms, 'utf8'));
@@ -320,7 +327,7 @@ function main(argv) {
             if (!itemIds.has(item.const)) report.unresolvedItems.push(`${item.const} (${targetRecord.name})`);
           }
           const target = { zoneId, name: targetRecord.name };
-          const steps = buildSteps(pop.items, target, lootIndex, itemIds, report);
+          const steps = buildSteps(pop.items, target, lootIndex, itemIds, report, zoneNameOf);
           if (!generated.has(String(zoneId))) generated.set(String(zoneId), new Map());
           // First script wins for a target; later duplicates are
           // the same pop seen through another ??? in the same zone.
@@ -332,30 +339,48 @@ function main(argv) {
     }
   }
 
-  // Merge: curated entries win per target.
+  // Merge: curated entries win per target. Entries a previous
+  // run generated are listed in _meta.generated and are NOT
+  // treated as curated — they regenerate (or drop out when
+  // their pop no longer resolves).
   let curated = {};
   if (fs.existsSync(args.curated)) {
     try { curated = JSON.parse(fs.readFileSync(args.curated, 'utf8')); } catch { curated = {}; }
   }
-  const out = {};
-  const zoneKeys = new Set([...Object.keys(curated), ...generated.keys()]);
+  const regenerable = new Set(
+    curated._meta && Array.isArray(curated._meta.generated) ? curated._meta.generated : []
+  );
+  const zoneEntries = {};
+  const generatedKeys = [];
+  const zoneKeys = new Set([...Object.keys(curated).filter((k) => k !== '_meta'), ...generated.keys()]);
   for (const zoneKey of [...zoneKeys].sort((a, b) => Number(a) - Number(b))) {
-    out[zoneKey] = {};
+    zoneEntries[zoneKey] = {};
     const names = new Set([
       ...Object.keys(curated[zoneKey] || {}),
       ...(generated.get(zoneKey) ? [...generated.get(zoneKey).keys()] : []),
     ]);
     for (const name of [...names].sort()) {
-      if (curated[zoneKey] && curated[zoneKey][name]) {
-        out[zoneKey][name] = curated[zoneKey][name];
+      const key = `${zoneKey}:${name}`;
+      if (curated[zoneKey] && curated[zoneKey][name] && !regenerable.has(key)) {
+        zoneEntries[zoneKey][name] = curated[zoneKey][name];
         report.curatedKept++;
-      } else {
-        out[zoneKey][name] = generated.get(zoneKey).get(name);
+      } else if (generated.get(zoneKey) && generated.get(zoneKey).has(name)) {
+        zoneEntries[zoneKey][name] = generated.get(zoneKey).get(name);
+        generatedKeys.push(key);
         report.generated++;
       }
+      // A previously generated entry whose pop no longer
+      // resolves simply drops out.
     }
-    if (Object.keys(out[zoneKey]).length === 0) delete out[zoneKey];
+    if (Object.keys(zoneEntries[zoneKey]).length === 0) delete zoneEntries[zoneKey];
   }
+  const out = {
+    _meta: {
+      source: 'Hand-curated entries plus scripts/extract-chains.js output (LandSandBoat). Entries listed in "generated" are regenerated on each run; everything else is curated and always wins.',
+      generated: generatedKeys.sort(),
+    },
+    ...zoneEntries,
+  };
 
   fs.writeFileSync(args.out, `${JSON.stringify(out, null, 2)}\n`, 'utf8');
   const total = report.generated + report.curatedKept;

@@ -103,11 +103,12 @@ test('buildSteps prefers an NM dropper, then a regular mob, then an honest unkno
     { zoneId: 130, name: 'Genbu' },
     loot,
     itemIds,
-    report
+    report,
+    () => 'the shrine of ruavitau'
   );
   assert.deepEqual(steps[0].from, { zoneId: 177, name: 'Zipacna' });
   assert.equal(steps[0].itemId, 1424);
-  assert.deepEqual(steps[1].from, { text: 'Dropped by Aura Statue (regular mob)' });
+  assert.deepEqual(steps[1].from, { text: 'Dropped by Aura Statue (regular mob, the shrine of ruavitau)' });
   assert.match(steps[2].from.text, /No mob drop/);
   assert.equal(steps[2].qty, 2);
 });

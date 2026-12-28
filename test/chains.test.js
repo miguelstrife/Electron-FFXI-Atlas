@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createStore, expandTree } = require('../src/chains');
+const { createStore, routePlan, parseTextSource } = require('../src/chains');
 
 const SKY = {
   130: {
@@ -76,45 +76,64 @@ test('itemId is kept only when a positive number', () => {
   assert.equal(store.forNm(1, 'B').steps[0].itemId, null);
 });
 
-test('expandTree expands the whole route recursively', () => {
+test('routePlan assembles the whole route into stages, farm-first', () => {
   const store = createStore({
-    1: {
-      Top: {
+    178: {
+      Kirin: {
         steps: [
-          { item: 'Seal B', from: { zoneId: 2, name: 'Mid' } },
-          { item: 'Loose Item', from: { text: 'Crafted' } },
+          { item: 'Seal of Genbu', from: { zoneId: 130, name: 'Genbu' } },
+        ],
+      },
+      'Olla Grande': {
+        steps: [
+          { item: "Flask of Ro'Maeve Spring Water", from: { text: 'Aura Pot (same zone)' } },
         ],
       },
     },
-    2: {
-      Mid: { steps: [{ item: 'Deep Item', from: { zoneId: 3, name: 'Leaf' } }] },
-    },
-    3: {
-      Leaf: { steps: [{ item: 'Root Item', from: { text: 'Aura Pot (same zone)' } }] },
+    130: {
+      Genbu: {
+        steps: [
+          { item: 'Gem of the North', itemId: 1424, from: { zoneId: 177, name: 'Zipacna' } },
+          { item: 'Winterstone', itemId: 1425, from: { zoneId: 178, name: 'Olla Grande' } },
+        ],
+      },
     },
   });
-  const tree = expandTree(store, 1, 'Top');
-  assert.equal(tree.name, 'Top');
-  assert.equal(tree.steps[0].source.name, 'Mid');
-  assert.equal(tree.steps[0].source.tree.name, 'Mid');
-  const deep = tree.steps[0].source.tree.steps[0];
-  assert.equal(deep.source.name, 'Leaf');
-  assert.equal(deep.source.tree.steps[0].text, 'Aura Pot (same zone)');
-  assert.equal(tree.steps[1].text, 'Crafted');
-  assert.equal(tree.steps[1].source, null);
+  const plan = routePlan(store, 178, 'Kirin');
+  assert.equal(plan.totalMobs, 5); // Kirin, Genbu, Zipacna, Olla Grande, Aura Pot
+  assert.equal(plan.zoneCount, 3);
+  const names = plan.stages.map((stage) => stage.map((n) => n.name));
+  assert.deepEqual(names, [['Aura Pot', 'Zipacna'], ['Olla Grande'], ['Genbu'], ['Kirin']]);
+  const genbu = plan.stages[2][0];
+  assert.deepEqual(genbu.needs, ['Gem of the North', 'Winterstone']);
+  assert.deepEqual(genbu.drops, ['Seal of Genbu']);
+  const auraPot = plan.stages[0][0];
+  assert.equal(auraPot.isMob, true);
+  assert.deepEqual(auraPot.drops, ["Flask of Ro'Maeve Spring Water"]);
+  assert.equal(plan.stages[3][0].isTarget, true);
 });
 
-test('expandTree returns null without a chain and stops at cycles', () => {
+test('routePlan returns null without a chain and survives cycles', () => {
   const store = createStore({
     1: {
       A: { steps: [{ item: 'X', from: { zoneId: 1, name: 'B' } }] },
       B: { steps: [{ item: 'Y', from: { zoneId: 1, name: 'A' } }] },
+      Solo: { steps: [{ item: 'Z', from: { text: 'No mob drop in the server data (quest, craft or vendor)' } }] },
     },
   });
-  assert.equal(expandTree(store, 1, 'Nobody'), null);
-  const tree = expandTree(store, 1, 'A');
-  const back = tree.steps[0].source.tree.steps[0].source;
-  assert.equal(back.name, 'A');
-  assert.equal(back.cycle, true);
-  assert.equal(back.tree, null);
+  assert.equal(routePlan(store, 1, 'Nobody'), null);
+  const cyclic = routePlan(store, 1, 'A');
+  assert.equal(cyclic.totalMobs, 2);
+  const solo = routePlan(store, 1, 'Solo');
+  assert.equal(solo.totalMobs, 1); // the no-drop text makes no pseudo-node
+  assert.deepEqual(solo.stages.map((s) => s.map((n) => n.name)), [['Solo']]);
+});
+
+test('parseTextSource reads generated and curated source texts', () => {
+  assert.deepEqual(
+    parseTextSource('Dropped by Antican Antesignanus (regular mob, quicksand caves)'),
+    { name: 'Antican Antesignanus', zoneLabel: 'quicksand caves' }
+  );
+  assert.deepEqual(parseTextSource('Aura Pot (same zone)'), { name: 'Aura Pot', zoneLabel: null });
+  assert.equal(parseTextSource('No mob drop in the server data (quest, craft or vendor)'), null);
 });
