@@ -38,6 +38,7 @@
     return {
       item: raw.item.trim(),
       itemId: isFiniteNumber(raw.itemId) && raw.itemId > 0 ? raw.itemId : null,
+      qty: isFiniteNumber(raw.qty) && raw.qty > 1 ? Math.floor(raw.qty) : 1,
       from,
     };
   }

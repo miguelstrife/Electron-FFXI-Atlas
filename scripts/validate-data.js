@@ -265,6 +265,9 @@ function validateChains(data) {
         if (!nmRef && !textRef) {
           errors.push(`${where}: ${name} steps[${i}] (${step.item}) needs a source: { zoneId, name } or { text }`);
         }
+        if (step.qty !== undefined && (!isFiniteNumber(step.qty) || step.qty < 1)) {
+          errors.push(`${where}: ${name} steps[${i}] (${step.item}) qty must be a positive number`);
+        }
       });
     }
   }

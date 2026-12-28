@@ -759,7 +759,7 @@ function buildNmRow(nm, state) {
             const stepEl = document.createElement('div');
             stepEl.className = 'small';
             const itemEl = document.createElement('strong');
-            itemEl.textContent = step.item;
+            itemEl.textContent = step.qty > 1 ? `${step.item} ×${step.qty}` : step.item;
             stepEl.appendChild(itemEl);
             if (step.from.name) {
                 stepEl.appendChild(document.createTextNode(' — drops: '));

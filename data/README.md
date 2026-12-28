@@ -65,31 +65,51 @@ it. Either way, finish with `npm run validate`.
 
 ## `chains.json` — NM pop chains (issue #58)
 
-**Hand-curated, not generated.** The prerequisite route for
-force-popped NMs: which items to trade to the `???`, and where
-each item comes from. Keyed like `nms.json`:
-`{ "<zoneId>": { "<NM name>": { "steps": [...] } } }`. Each step
-is `{ "item", "itemId"?, "from" }`, where `from` is either
-`{ "zoneId", "name" }` — an NM that drops the item; the panel
-renders it as a link that jumps to that NM — or `{ "text" }` for
-a source that is not an NM (a regular mob, a craft, a quest).
+The prerequisite route for force-popped NMs: which items to
+trade to the `???`, and where each item comes from. Keyed like
+`nms.json`: `{ "<zoneId>": { "<NM name>": { "steps": [...] } } }`.
+Each step is `{ "item", "itemId"?, "qty"?, "from" }`, where
+`from` is either `{ "zoneId", "name" }` — an NM that drops the
+item; the panel renders it as a link that jumps to that NM — or
+`{ "text" }` for a source that is not an NM (a regular mob, or
+no mob drop at all).
 
-The reference dataset is the **Sky route**, verified against
-LandSandBoat (the `???` trade scripts in
-`scripts/zones/RuAun_Gardens/npcs/` and
-`scripts/zones/The_Shrine_of_RuAvitau/npcs/`, plus the mob loot
-tables): each god takes a gem and a season stone (Genbu: Gem of
-the North from Zipacna + Winterstone from Olla Grande, who is
+**Generated, with a curated core.** Regenerate with:
+
+```
+node scripts/extract-chains.js --lsb <landSandBoat dir> --report <report file>
+```
+
+The extractor reads the `???` trade handlers in LandSandBoat's
+`scripts/zones/*/npcs/` (the items a pop takes and the mob it
+spawns, including dual pops like Behemoth / King Behemoth on one
+`???` and raw numeric item ids like the Jailer of Fortitude's
+12 Ghrah M Chips), resolves each item's source from the
+`mobs.yaml` loot tables, and writes a review report counting
+everything it skipped and why. **Hand-curated chains in the
+existing file always win** — the generator only fills targets
+that have none. The curated reference set is the **Sky route**,
+verified by hand against the LSB trade scripts and loot tables:
+each god takes a gem and a season stone (Genbu: Gem of the
+North from Zipacna + Winterstone from Olla Grande, who is
 himself force-popped with a flask from an Aura Pot…), and Kirin
 takes the four gods' seals. Note the modern layout: the gem
 droppers live in Ve'Lugannon Palace and the stones in the Shrine
 of Ru'Avitau — not all in Ru'Aun Gardens as in the classic era.
 
-To add a chain: write the steps, verify each item and source
-against a primary source (an LSB trade script + loot table, or
-the wikis), and run `npm run validate` — it checks the structure
-and warns when a chain or a step points at an NM that has no
-record in `nms.json`.
+Known gaps, by construction: pops scripted outside `npcs/`
+(Abyssea's shared pop system, Dynamis), pops gated on key items
+or abyssites, mobs LandSandBoat does not script at all, and
+Voidwatch progression (a route of clears and key items, not
+item trades — it needs the `kill` / `keyitem` step types from
+the original design). The report from each run lists the skips.
+
+To correct a generated chain: fix the extractor (or the LSB
+data it reads) and regenerate, or promote the entry to curated
+by editing `chains.json` — curated entries survive
+regeneration. Finish with `npm run validate`: it checks the
+structure and warns when a chain or a step points at an NM that
+has no record in `nms.json`.
 
 ### TODs are user state, not repo data
 
