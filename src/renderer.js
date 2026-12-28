@@ -2118,6 +2118,30 @@ async function initialize() {
     app.renderer.on('resize', resizeAndCenterMap);
     resizeAndCenterMap(); // Call once for initial sizing
 
+    // The vendored PixiJS 8.1.5 resizeTo only reacts to *window*
+    // resizes: a container-only resize — a panel docked left or below
+    // the map shrinking it (issue #27) — leaves the renderer at the
+    // old size while the canvas CSS (#map-container canvas is 100% x
+    // 100%) stretches the stale buffer into the new box, distorting
+    // the map's aspect ratio. Observe the container ourselves and
+    // resize the renderer to match; its 'resize' event then refits
+    // the map uniformly.
+    const mapContainerEl = document.getElementById('map-container');
+    if (mapContainerEl && typeof ResizeObserver !== 'undefined') {
+        let lastContainerW = 0;
+        let lastContainerH = 0;
+        const containerObserver = new ResizeObserver(() => {
+            const w = mapContainerEl.clientWidth;
+            const h = mapContainerEl.clientHeight;
+            if (w > 0 && h > 0 && (w !== lastContainerW || h !== lastContainerH)) {
+                lastContainerW = w;
+                lastContainerH = h;
+                app.renderer.resize(w, h);
+            }
+        });
+        containerObserver.observe(mapContainerEl);
+    }
+
     setupViewControls();
     refreshFollowAvailability(); // Tracking starts on: follow is available
 
