@@ -1172,7 +1172,13 @@ function renderNmResults() {
         item.className = 'list-group-item list-group-item-action py-1 px-2';
         const nameEl = document.createElement('span');
         nameEl.className = 'small fw-semibold';
-        nameEl.textContent = nm.name;
+        // Same-name NMs in different zones are different encounters
+        // (Kirin: Sky's in the Shrine vs the Strange Happenings one
+        // in Ru'Aun) — flag the ones with a pop chain so the right
+        // record is recognizable at a glance.
+        const hasChain = chainStore && chainStore.forNm(zoneId, nm.name);
+        nameEl.textContent = hasChain ? `${nm.name} ⛓` : nm.name;
+        if (hasChain) nameEl.title = 'Has a pop chain';
         const whereEl = document.createElement('span');
         whereEl.className = 'small text-muted float-end';
         let where = zone ? zone.mapName.replace(/_/g, ' ') : `Zone ${zoneId}`;
