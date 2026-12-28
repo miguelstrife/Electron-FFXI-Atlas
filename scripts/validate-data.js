@@ -233,6 +233,77 @@ function validateNms(data, zonesData) {
 }
 
 /**
+ * Structural check of the pop-chain data (issue #58): an object
+ * keyed by zone id -> NM name -> { steps: [...] }, where each step
+ * names an item and a source (an NM reference or a text note).
+ */
+function validateChains(data) {
+  const errors = [];
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    return ['chain data must be an object keyed by zone id'];
+  }
+  for (const [zoneId, entry] of Object.entries(data)) {
+    if (zoneId === '_meta') continue;
+    const where = `chain zone ${zoneId}`;
+    if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+      errors.push(`${where}: entry must be an object keyed by NM name`);
+      continue;
+    }
+    for (const [name, chain] of Object.entries(entry)) {
+      if (chain === null || typeof chain !== 'object' || !Array.isArray(chain.steps) || chain.steps.length === 0) {
+        errors.push(`${where}: ${name} must have a non-empty steps array`);
+        continue;
+      }
+      chain.steps.forEach((step, i) => {
+        if (step === null || typeof step !== 'object' || typeof step.item !== 'string' || step.item.length === 0) {
+          errors.push(`${where}: ${name} steps[${i}] must name an item`);
+          return;
+        }
+        const from = step.from;
+        const nmRef = from && isFiniteNumber(from.zoneId) && typeof from.name === 'string' && from.name.length > 0;
+        const textRef = from && typeof from.text === 'string' && from.text.length > 0;
+        if (!nmRef && !textRef) {
+          errors.push(`${where}: ${name} steps[${i}] (${step.item}) needs a source: { zoneId, name } or { text }`);
+        }
+      });
+    }
+  }
+  return errors;
+}
+
+/**
+ * Cross-checks chain targets and step sources against the NM
+ * data: a chain for an NM that does not exist, or a step pointing
+ * at an NM that does not exist, is a WARNING (the panel hides the
+ * chain / the jump simply no-ops) rather than a hard error.
+ */
+function chainRefWarnings(data, nmsData) {
+  const warnings = [];
+  if (data === null || typeof data !== 'object' || !nmsData) return warnings;
+  const hasNm = (zoneId, name) => {
+    const entry = nmsData[String(zoneId)];
+    return Boolean(entry && Array.isArray(entry.nms) && entry.nms.some((n) => n.name === name));
+  };
+  for (const [zoneId, entry] of Object.entries(data)) {
+    if (zoneId === '_meta' || entry === null || typeof entry !== 'object') continue;
+    for (const [name, chain] of Object.entries(entry)) {
+      if (!hasNm(zoneId, name)) {
+        warnings.push(`chain zone ${zoneId}: ${name} has a chain but no NM record`);
+      }
+      if (chain && Array.isArray(chain.steps)) {
+        for (const step of chain.steps) {
+          if (step && step.from && isFiniteNumber(step.from.zoneId) && typeof step.from.name === 'string'
+              && !hasNm(step.from.zoneId, step.from.name)) {
+            warnings.push(`chain zone ${zoneId}: ${name} step "${step.item}" points at unknown NM ${step.from.name} (zone ${step.from.zoneId})`);
+          }
+        }
+      }
+    }
+  }
+  return warnings;
+}
+
+/**
  * Cross-checks NM spawn anchors against the zone's map ranges, with
  * the same semantics as treasureRangeWarnings: an anchor outside
  * every range is a WARNING (the renderer's map lookup falls back to
@@ -339,6 +410,33 @@ function main() {
     for (const warning of nmRangeWarnings(nms, data)) {
       console.warn(`validate-data: warning: ${warning}`);
     }
+
+    // Pop chains (issue #58) are validated against the NM data.
+    const chainsFile = path.join(path.dirname(file), 'chains.json');
+    if (fs.existsSync(chainsFile)) {
+      let chains;
+      try {
+        chains = JSON.parse(fs.readFileSync(chainsFile, 'utf-8'));
+      } catch (err) {
+        console.error(`validate-data: cannot read/parse ${chainsFile}: ${err.message}`);
+        process.exit(1);
+      }
+      const chainErrors = validateChains(chains);
+      if (chainErrors.length > 0) {
+        console.error(`validate-data: ${chainsFile} is INVALID (${chainErrors.length} problem(s)):`);
+        for (const error of chainErrors) {
+          console.error(`  - ${error}`);
+        }
+        process.exit(1);
+      }
+      const chainCount = Object.values(chains)
+        .filter((entry) => entry && typeof entry === 'object')
+        .reduce((sum, entry) => sum + Object.keys(entry).length, 0);
+      console.log(`validate-data: ${chainsFile} OK (${chainCount} chains)`);
+      for (const warning of chainRefWarnings(chains, nms)) {
+        console.warn(`validate-data: warning: ${warning}`);
+      }
+    }
   }
 }
 
@@ -346,4 +444,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings };
+module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings, validateChains, chainRefWarnings };

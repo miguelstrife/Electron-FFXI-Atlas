@@ -147,6 +147,19 @@ ipcMain.handle('atlas:load-nms', async () => {
   }
 });
 
+// Pop-chain data (issue #58). Same fail-safe contract: a missing
+// or corrupt file resolves to null and the panel simply shows no
+// chains.
+ipcMain.handle('atlas:load-chains', async () => {
+  try {
+    const filePath = path.join(getResourcesBase(), 'data', 'chains.json');
+    const content = await fs.promises.readFile(filePath, 'utf-8');
+    return JSON.parse(content);
+  } catch {
+    return null;
+  }
+});
+
 // TOD state (issue #46): the renderer's time-of-death map,
 // persisted as atlas-tods.json in userData. Same fail-safe
 // contract: load resolves to {} on any problem; save sanitizes

@@ -84,6 +84,7 @@ let currentMapNms = []; // NM records with a spawn on the current map
 // todPrevStates remembers each tracked NM's last window state so
 // the tick can fire a notification when a window opens.
 let todStore = null;
+let chainStore = null; // pop chains (issue #58), fail-safe like the rest
 const todLineRefs = new Map(); // key -> { text, chip, clearBtn, nm }
 const todPrevStates = new Map(); // key -> window state string
 
@@ -735,11 +736,82 @@ function buildNmRow(nm, state) {
     todLineRefs.set(todKey, { text: todText, chip: todChip, clearBtn: todClear, nm });
     updateTodLine(todKey);
 
+    // Pop chain (issue #58): a collapsible stepper of the items
+    // this NM takes and where each comes from. Steps sourced from
+    // another NM are links that jump to it (same machinery as the
+    // NM search), so the route is navigable, not just readable.
+    const chain = chainStore ? chainStore.forNm(currentZoneId, nm.name) : null;
+    if (chain) {
+        const chainBox = document.createElement('div');
+        chainBox.className = 'mt-1';
+        const chainToggle = document.createElement('button');
+        chainToggle.type = 'button';
+        chainToggle.className = 'btn btn-link btn-sm p-0 text-decoration-none';
+        chainToggle.textContent = `⛓ Pop chain · ${chain.steps.length} step${chain.steps.length === 1 ? '' : 's'}`;
+        const chainSteps = document.createElement('div');
+        chainSteps.className = 'd-none mt-1';
+        chainToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            chainSteps.classList.toggle('d-none');
+        });
+        chainBox.appendChild(chainToggle);
+        for (const step of chain.steps) {
+            const stepEl = document.createElement('div');
+            stepEl.className = 'small';
+            const itemEl = document.createElement('strong');
+            itemEl.textContent = step.item;
+            stepEl.appendChild(itemEl);
+            if (step.from.name) {
+                stepEl.appendChild(document.createTextNode(' — drops: '));
+                const link = document.createElement('button');
+                link.type = 'button';
+                link.className = 'btn btn-link btn-sm p-0 text-decoration-none align-baseline';
+                const hasOwnChain = chainStore.forNm(step.from.zoneId, step.from.name);
+                link.textContent = step.from.name + (hasOwnChain ? ' ⛓' : '');
+                link.title = hasOwnChain
+                    ? `${step.from.name} is itself force-popped — jump to it`
+                    : `Jump to ${step.from.name}`;
+                link.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    goToChainSource(step.from);
+                });
+                stepEl.appendChild(link);
+            } else {
+                const src = document.createElement('span');
+                src.className = 'text-muted';
+                src.textContent = ` — ${step.from.text}`;
+                stepEl.appendChild(src);
+            }
+            chainSteps.appendChild(stepEl);
+        }
+        const tradeNote = document.createElement('div');
+        tradeNote.className = 'small text-muted';
+        tradeNote.textContent = 'Trade to the ??? to spawn it.';
+        chainSteps.appendChild(tradeNote);
+        chainBox.appendChild(chainSteps);
+        row.appendChild(chainBox);
+    }
+
     row.addEventListener('click', () => {
         const isFocused = focusedNm && focusedNm.zoneId === currentZoneId && focusedNm.name === nm.name;
         setNmFocus(currentZoneId, isFocused ? null : nm.name);
     });
     return row;
+}
+
+/**
+ * Navigates to a pop-chain step's source NM (issue #58): reuses
+ * the search jump, which loads the NM's zone and map and focuses
+ * it (with the usual cross-zone tracking semantics).
+ */
+function goToChainSource(from) {
+    if (!nmStore || !nmStore.available) return;
+    const target = nmStore.forZone(from.zoneId).find((n) => n.name === from.name);
+    if (target) {
+        jumpToNm(from.zoneId, target);
+    } else if (from.zoneId === currentZoneId) {
+        setNmFocus(from.zoneId, from.name);
+    }
 }
 
 /** Persists the TOD map through the main process (fire-and-forget). */
@@ -1491,6 +1563,14 @@ async function initialize() {
         todStore = window.AtlasTod.createTodStore(null);
     }
     setInterval(todTick, 1000);
+
+    // Pop chains (issue #58), same fail-safe pattern.
+    try {
+        chainStore = window.AtlasChains.createStore(await window.ffxiAtlas.loadChains());
+    } catch (error) {
+        console.warn('Chain data failed to load; pop chains hidden.', error);
+        chainStore = window.AtlasChains.createStore(null);
+    }
     if (!nmStore.available) {
         nmEnabled = false;
         if (nmsToggle) {

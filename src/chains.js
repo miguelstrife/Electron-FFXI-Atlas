@@ -1,0 +1,83 @@
+'use strict';
+
+/**
+ * NM pop chains (issue #58): the prerequisite route for
+ * force-popped NMs — which items to bring and which NMs drop
+ * them — keyed exactly like data/nms.json ({ zoneId: { name:
+ * chain } }). The dataset is hand-curated (data/chains.json);
+ * this store is its fail-safe reader, with the same contract as
+ * the treasure and NM stores: unusable input yields a store with
+ * `available === false`, malformed chains/steps are skipped
+ * individually, and nothing here ever throws.
+ *
+ * Chain shape (sanitized):
+ *   { steps: [ { item, itemId: number | null,
+ *                from: { zoneId, name }   — an NM that drops it
+ *                    | { text }           — a free-text source
+ *              } ] }
+ */
+
+(function (global) {
+  function isFiniteNumber(value) {
+    return typeof value === 'number' && Number.isFinite(value);
+  }
+
+  function sanitizeStep(raw) {
+    if (raw === null || typeof raw !== 'object') return null;
+    if (typeof raw.item !== 'string' || raw.item.trim().length === 0) return null;
+    let from = null;
+    if (raw.from && typeof raw.from === 'object') {
+      if (isFiniteNumber(raw.from.zoneId) && raw.from.zoneId > 0
+          && typeof raw.from.name === 'string' && raw.from.name.trim().length > 0) {
+        from = { zoneId: raw.from.zoneId, name: raw.from.name.trim() };
+      } else if (typeof raw.from.text === 'string' && raw.from.text.trim().length > 0) {
+        from = { text: raw.from.text.trim().slice(0, 80) };
+      }
+    }
+    if (!from) return null;
+    return {
+      item: raw.item.trim(),
+      itemId: isFiniteNumber(raw.itemId) && raw.itemId > 0 ? raw.itemId : null,
+      from,
+    };
+  }
+
+  function sanitizeChain(raw) {
+    if (raw === null || typeof raw !== 'object' || !Array.isArray(raw.steps)) return null;
+    const steps = raw.steps.map(sanitizeStep).filter(Boolean);
+    return steps.length > 0 ? { steps } : null;
+  }
+
+  function createStore(raw) {
+    const zones = new Map();
+    if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [zoneId, entry] of Object.entries(raw)) {
+        if (zoneId === '_meta') continue;
+        if (!/^\d+$/.test(zoneId)) continue;
+        if (entry === null || typeof entry !== 'object') continue;
+        const byName = new Map();
+        for (const [name, chain] of Object.entries(entry)) {
+          const clean = sanitizeChain(chain);
+          if (clean) byName.set(name, clean);
+        }
+        if (byName.size > 0) zones.set(Number(zoneId), byName);
+      }
+    }
+    return {
+      available: zones.size > 0,
+      /** The chain for one NM, or null when it has none. */
+      forNm(zoneId, name) {
+        const byName = zones.get(Number(zoneId));
+        return byName ? byName.get(name) || null : null;
+      },
+    };
+  }
+
+  const api = { createStore, sanitizeChain, sanitizeStep };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    global.AtlasChains = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
