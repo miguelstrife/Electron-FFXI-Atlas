@@ -5,7 +5,14 @@ const assert = require('node:assert/strict');
 
 const { gameToPixels, pixelsToGame, gridLinePositions, panToCenter } = require('../src/coords');
 
-// The formula the renderer used before this change (issue #11).
+// The formula the renderer used before issue #11: a flat x4 with no
+// regard for the texture size. Issue #11 made the factor relative to
+// the texture width but assumed a 512-unit reference space, which
+// halved every position on the 1024px maps the app is actually used
+// with. The calibration check in issue #44 (LandSandBoat NPCs vs BG
+// Wiki grid cells and drawn map features) proved the flat x4 was the
+// correct one for 1024px textures — i.e. the data's reference space
+// is 256 units, and the factor is textureWidth / 256.
 function oldGameToPixels(x, y, map) {
   const posX = 2 * (map.offsetX + map.scale * x);
   const posY = 2 * (map.offsetY - map.scale * y);
@@ -26,10 +33,10 @@ const points = [
   { x: 7.75, y: 999.1 },
 ];
 
-test('with a 2048px texture the result is identical to the old x4 formula', () => {
+test('with a 1024px texture the result is identical to the old x4 formula', () => {
   for (const map of maps) {
     for (const p of points) {
-      assert.deepEqual(gameToPixels(p.x, p.y, map, 2048), oldGameToPixels(p.x, p.y, map));
+      assert.deepEqual(gameToPixels(p.x, p.y, map, 1024), oldGameToPixels(p.x, p.y, map));
     }
   }
 });
@@ -95,13 +102,13 @@ test('panToCenter rejects invalid input', () => {
 });
 
 test('grid lines are spaced by the game-coordinate step', () => {
-  const map = maps[0]; // scale 0.1 -> 10 game units = 1 reference unit = 4px @2048
+  const map = maps[0]; // scale 0.1 -> 10 game units = 1 reference unit = 8px @2048
   const grid = gridLinePositions(map, 2048, 2048, 10);
   assert.ok(grid.vertical.length > 1);
   assert.ok(grid.horizontal.length > 1);
   for (let i = 1; i < grid.vertical.length; i++) {
     assert.equal(grid.vertical[i].game - grid.vertical[i - 1].game, 10);
-    assert.ok(Math.abs(grid.vertical[i].px - grid.vertical[i - 1].px - 4) < 1e-9);
+    assert.ok(Math.abs(grid.vertical[i].px - grid.vertical[i - 1].px - 8) < 1e-9);
   }
   // Every line must agree with gameToPixels.
   for (const line of grid.vertical) {
