@@ -27,6 +27,30 @@ let panY = 0;
 let gridEnabled = false;
 let gridGraphics = null;
 
+// Panel legend icons for the treasure markers (issue #44): inline
+// SVG twins of the PIXI glyphs drawn by drawTreasureMarker — a square
+// wooden chest and a purple-gold diamond coffer.
+const TREASURE_ICON_CHEST = '<svg width="15" height="15" viewBox="-10 -10 20 20" style="vertical-align:-2px" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#a05a2c" stroke="#ffffff" stroke-width="1.6"/><line x1="-9" y1="-3" x2="9" y2="-3" stroke="#5b3a1a" stroke-width="1.4"/><rect x="-2" y="-9" width="4" height="18" fill="#f1c40f"/><circle cx="0" cy="0" r="2.6" fill="#f1c40f" stroke="#5b3a1a"/></svg>';
+const TREASURE_ICON_COFFER = '<svg width="15" height="15" viewBox="-11 -11 22 22" style="vertical-align:-2px" aria-hidden="true"><polygon points="0,-10 10,0 0,10 -10,0" fill="#8e44ad" stroke="#f1c40f" stroke-width="2.2"/><circle cx="0" cy="0" r="3.2" fill="#f5e9ff" stroke="#5e3370"/></svg>';
+
+// --- Treasure markers state (issue #44) ---
+// The store wraps data/treasure.json (see src/treasure.js); when the
+// data is unavailable the feature disables itself instead of failing.
+// The hunt tracker holds the session-only "checked" marks.
+let treasureStore = null;
+let treasureHunt = null;
+let treasureLayer = null;
+// Chest and coffer hunts are independent: each type has its own
+// toolbar switch, counter and resets (issue #44 feedback — you
+// rarely hunt both at the same time).
+const treasureTypeEnabled = { chest: true, coffer: true };
+let currentMapTreasure = []; // Visible point records on the current map
+
+/** The treasure types whose switch is currently on. */
+function enabledTreasureTypes() {
+    return ['chest', 'coffer'].filter((type) => treasureTypeEnabled[type]);
+}
+
 // --- Follow-cam state (issue #7, requested by @TeldinStarstorm) ---
 // While follow is on, every position update re-centers the view on the
 // player, keeping the user's zoom. Any manual drag turns it off.
@@ -59,6 +83,14 @@ const fullscreenBtn = document.getElementById('fullscreen-btn');
 const relatedMapsContainer = document.getElementById('related-maps-container');
 const relatedMapsLoader = document.getElementById('related-maps-loader');
 const relatedMapsCard = document.getElementById('related-maps-card');
+// UI references for the treasure feature (issue #44)
+const chestsToggle = document.getElementById('chests-toggle');
+const coffersToggle = document.getElementById('coffers-toggle');
+const treasureStatus = document.getElementById('treasure-status');
+const treasureKeysList = document.getElementById('treasure-keys');
+const treasureCount = document.getElementById('treasure-count');
+const treasureResetBtn = document.getElementById('treasure-reset-btn');
+const treasureFoundBtn = document.getElementById('treasure-found-btn');
 
 // --- Functions ---
 
@@ -240,6 +272,192 @@ function redrawGrid() {
 }
 
 /**
+ * Draws one treasure marker glyph (issue #44): an amber chest or a
+ * purple-and-gold coffer, in texture pixels so it scales with the
+ * map. A checked marker is dimmed and stamped with a green check.
+ * Clicking (a tap that does not turn into a pan drag) toggles the
+ * point's checked state for the current hunt.
+ */
+function drawTreasureMarker(record, checked) {
+    const g = new PIXI.Graphics();
+    const s = 18;
+    if (record.type === 'chest') {
+        // A wooden chest seen from the front: domed lid, body, a gold
+        // centre strap and a lock. Square silhouette.
+        g.roundRect(-s / 2, -s / 2, s, s, 3);
+        g.fill({ color: 0xa05a2c, alpha: 0.97 });
+        g.setStrokeStyle({ width: 2, color: 0xffffff, alpha: 0.9 });
+        g.stroke();
+        g.moveTo(-s / 2, -s / 6);
+        g.lineTo(s / 2, -s / 6);
+        g.setStrokeStyle({ width: 1.5, color: 0x5b3a1a, alpha: 0.9 });
+        g.stroke();
+        g.rect(-2, -s / 2, 4, s);
+        g.fill({ color: 0xf1c40f, alpha: 0.95 });
+        g.circle(0, 0, 2.6);
+        g.fill({ color: 0xf1c40f, alpha: 1 });
+        g.setStrokeStyle({ width: 1.2, color: 0x5b3a1a, alpha: 1 });
+        g.stroke();
+    } else {
+        // A coffer is a diamond (rotated square) in purple and gold
+        // with a bright gem — a silhouette that cannot be confused
+        // with the square chest at map scale.
+        const r = s / 2 + 2;
+        g.poly([0, -r, r, 0, 0, r, -r, 0]);
+        g.fill({ color: 0x8e44ad, alpha: 0.97 });
+        g.setStrokeStyle({ width: 2.5, color: 0xf1c40f, alpha: 0.98 });
+        g.stroke();
+        g.circle(0, 0, 3.4);
+        g.fill({ color: 0xf5e9ff, alpha: 1 });
+        g.setStrokeStyle({ width: 1.2, color: 0x5e3370, alpha: 1 });
+        g.stroke();
+    }
+    if (checked) {
+        g.setStrokeStyle({ width: 3.5, color: 0x2ecc71, alpha: 1 });
+        g.moveTo(-s / 2, 0);
+        g.lineTo(-s / 6, s / 3);
+        g.lineTo(s / 2, -s / 3);
+        g.stroke();
+        g.alpha = 0.45;
+    }
+    g.eventMode = 'static';
+    g.cursor = 'pointer';
+    g.hitArea = new PIXI.Rectangle(-s, -s, s * 2, s * 2);
+    let downAt = null;
+    g.on('pointerdown', (event) => {
+        downAt = { x: event.global.x, y: event.global.y };
+    });
+    g.on('pointertap', (event) => {
+        // A press that became a pan drag must not toggle the point.
+        if (downAt && Math.hypot(event.global.x - downAt.x, event.global.y - downAt.y) > 8) {
+            return;
+        }
+        treasureHunt.toggle(currentZoneId, currentMapId, record.type, record.index);
+        redrawTreasureMarkers();
+    });
+    return g;
+}
+
+/**
+ * Rebuilds the treasure marker layer for the current zone/map and
+ * refreshes the Treasure panel. Points are assigned to maps with the
+ * same range logic as the player position (a point's stored
+ * [x, height, z] is converted by AtlasTreasure.toPosition).
+ */
+function redrawTreasureMarkers() {
+    if (!treasureLayer) {
+        return;
+    }
+    for (const child of treasureLayer.removeChildren()) {
+        child.destroy();
+    }
+    currentMapTreasure = [];
+    if (enabledTreasureTypes().length > 0 && treasureStore && treasureStore.available && treasureHunt && currentMap && currentZoneId >= 0) {
+        const zone = zones[currentZoneId];
+        if (zone) {
+            for (const record of treasureStore.pointsForZone(currentZoneId)) {
+                if (!treasureTypeEnabled[record.type]) {
+                    continue;
+                }
+                const map = getMapIdFromPlayerPosition(window.AtlasTreasure.toPosition(record.point), zone);
+                if (!map || map.mapId !== currentMapId) {
+                    continue;
+                }
+                currentMapTreasure.push(record);
+                const px = gameToPixels(record.point[0], record.point[2], currentMap);
+                const marker = drawTreasureMarker(
+                    record,
+                    treasureHunt.isChecked(currentZoneId, currentMapId, record.type, record.index)
+                );
+                marker.position.set(px.x, px.y);
+                treasureLayer.addChild(marker);
+            }
+        }
+    }
+    updateTreasurePanel();
+}
+
+/**
+ * Fills the Treasure panel: availability/zone status, the zone's key
+ * items (with lockpick levels), the per-map checked counter and the
+ * hunt buttons' enabled state. Never throws — a problem here must
+ * not take the app down (issue #44 fail-safe requirement).
+ */
+function updateTreasurePanel() {
+    if (!treasureStatus) {
+        return;
+    }
+    const buttons = [treasureResetBtn, treasureFoundBtn];
+    const setButtons = (enabled) => buttons.forEach((b) => { if (b) b.disabled = !enabled; });
+    try {
+        if (!treasureStore || !treasureStore.available) {
+            treasureStatus.textContent = 'Treasure data is unavailable (data/treasure.json could not be loaded), so coffer and chest markers are disabled. Everything else works as usual.';
+            if (treasureKeysList) treasureKeysList.innerHTML = '';
+            if (treasureCount) treasureCount.textContent = '';
+            setButtons(false);
+            return;
+        }
+        const zoneTreasure = treasureStore.forZone(currentZoneId);
+        if (!zoneTreasure) {
+            treasureStatus.textContent = currentZoneId < 0
+                ? 'Pick a zone or start tracking to see its treasure data.'
+                : 'No treasure chests or coffers in this zone.';
+            if (treasureKeysList) treasureKeysList.innerHTML = '';
+            if (treasureCount) treasureCount.textContent = '';
+            setButtons(false);
+            return;
+        }
+        const parts = [];
+        if (zoneTreasure.chest.length) parts.push(`${zoneTreasure.chest.length} chest points`);
+        if (zoneTreasure.coffer.length) parts.push(`${zoneTreasure.coffer.length} coffer points`);
+        treasureStatus.textContent = `This zone has ${parts.join(' and ')}. Exactly one box is up at a time — click a marker to mark it checked while you hunt.`;
+        if (treasureKeysList) {
+            treasureKeysList.innerHTML = '';
+            for (const type of ['chest', 'coffer']) {
+                const key = zoneTreasure.keys[type];
+                if (!key) continue;
+                const li = document.createElement('li');
+                // The same glyph as the map marker, so the key list
+                // doubles as the legend (issue #44 feedback).
+                const icon = document.createElement('span');
+                icon.innerHTML = type === 'chest' ? TREASURE_ICON_CHEST : TREASURE_ICON_COFFER;
+                icon.style.marginRight = '5px';
+                const label = document.createElement('span');
+                const level = zoneTreasure.levels[type];
+                label.textContent = `${type === 'chest' ? 'Chest' : 'Coffer'} key: ${key.name}${level ? ` · lock level ${level} (THF tools)` : ''}`;
+                li.appendChild(icon);
+                li.appendChild(label);
+                treasureKeysList.appendChild(li);
+            }
+        }
+        if (treasureCount) {
+            const enabled = enabledTreasureTypes();
+            if (enabled.length === 0) {
+                treasureCount.textContent = 'Chest and coffer markers are both hidden — turn one on in the toolbar.';
+            } else {
+                // One counter per visible type: the two hunts are
+                // tracked separately.
+                const segments = [];
+                for (const type of enabled) {
+                    const records = currentMapTreasure.filter((r) => r.type === type);
+                    if (records.length === 0) continue;
+                    const checked = treasureHunt.countForMap(currentZoneId, currentMapId, records);
+                    segments.push(`${type === 'chest' ? 'Chests' : 'Coffers'} ${checked}/${records.length}`);
+                }
+                treasureCount.textContent = segments.length
+                    ? `${segments.join(' · ')} checked on this map`
+                    : 'No spawn points on this map.';
+            }
+        }
+        setButtons(enabledTreasureTypes().length > 0);
+    } catch (error) {
+        console.warn('Treasure panel update failed; feature disabled in the panel only.', error);
+        treasureStatus.textContent = 'Treasure data could not be displayed. The rest of the app is unaffected.';
+        setButtons(false);
+    }
+}
+
+/**
  * Converts FFXI game coordinates to pixel coordinates for the map.
  * @param {number} x - The player's X coordinate.
  * @param {number} y - The player's Y coordinate.
@@ -296,6 +514,7 @@ async function loadMap(zoneId, mapId) {
     panY = 0;
     resizeAndCenterMap();
     redrawGrid();
+    redrawTreasureMarkers();
     updateRelatedMapsUI(zoneId); // Refresh related maps to show active one
 }
 
@@ -609,6 +828,41 @@ function setupViewControls() {
             redrawGrid();
         });
     }
+    if (chestsToggle) {
+        chestsToggle.addEventListener('change', (event) => {
+            treasureTypeEnabled.chest = event.target.checked;
+            redrawTreasureMarkers();
+        });
+    }
+    if (coffersToggle) {
+        coffersToggle.addEventListener('change', (event) => {
+            treasureTypeEnabled.coffer = event.target.checked;
+            redrawTreasureMarkers();
+        });
+    }
+    if (treasureResetBtn) {
+        // Start a fresh round on this map for the visible type(s):
+        // each hunt resets independently.
+        treasureResetBtn.addEventListener('click', () => {
+            if (treasureHunt) {
+                for (const type of enabledTreasureTypes()) {
+                    treasureHunt.resetMap(currentZoneId, currentMapId, type);
+                }
+                redrawTreasureMarkers();
+            }
+        });
+    }
+    if (treasureFoundBtn) {
+        // The box was found: end the hunt for the visible type(s).
+        treasureFoundBtn.addEventListener('click', () => {
+            if (treasureHunt) {
+                for (const type of enabledTreasureTypes()) {
+                    treasureHunt.resetZone(currentZoneId, type);
+                }
+                redrawTreasureMarkers();
+            }
+        });
+    }
     if (fullscreenBtn) {
         // Fullscreen toggle (issue #7, requested by @Xahtrog). Uses the
         // standard Fullscreen API on the renderer document only; the main
@@ -670,6 +924,29 @@ async function initialize() {
         }
     });
     zones = await window.ffxiAtlas.loadZones();
+
+    // Treasure data (issue #44), fail-safe: any problem leaves the
+    // store unavailable, the switch disabled and a friendly notice in
+    // the panel — the app itself runs on untouched.
+    try {
+        treasureStore = window.AtlasTreasure.createStore(await window.ffxiAtlas.loadTreasure());
+    } catch (error) {
+        console.warn('Treasure data failed to load; markers disabled.', error);
+        treasureStore = window.AtlasTreasure.createStore(null);
+    }
+    treasureHunt = window.AtlasTreasure.createHunt();
+    if (!treasureStore.available) {
+        treasureTypeEnabled.chest = false;
+        treasureTypeEnabled.coffer = false;
+        for (const toggle of [chestsToggle, coffersToggle]) {
+            if (toggle) {
+                toggle.checked = false;
+                toggle.disabled = true;
+            }
+        }
+    }
+    updateTreasurePanel();
+
     Object.entries(zones).forEach(([zoneId, zone]) => {
         const option = document.createElement('option');
         // Use a more readable format for the display value
@@ -689,6 +966,13 @@ async function initialize() {
     gridGraphics = new PIXI.Graphics();
     gridGraphics.zIndex = 1;
     mapContainer.addChild(gridGraphics);
+
+    // Treasure marker layer (issue #44): same band as the grid, under
+    // the player (zIndex 2). The generic marker-layer slot — NM spawn
+    // markers (issue #45) will get their own layer alongside this one.
+    treasureLayer = new PIXI.Container();
+    treasureLayer.zIndex = 1;
+    mapContainer.addChild(treasureLayer);
 
     const navigatorTexture = await PIXI.Assets.load(await window.ffxiAtlas.getPath('assets/compass/playerNavigator_3.png'));
     playerNavigator = new PIXI.Sprite(navigatorTexture);

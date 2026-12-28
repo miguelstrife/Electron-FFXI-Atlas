@@ -1,0 +1,5858 @@
+{
+ "9": {
+  "chest": [
+   [
+    -393,
+    16,
+    -208
+   ],
+   [
+    -392.95,
+    16,
+    -236.012
+   ],
+   [
+    -349.409,
+    16,
+    -232.783
+   ],
+   [
+    -379.409,
+    16,
+    -207.245
+   ],
+   [
+    -329.944,
+    0.247,
+    -271.769
+   ],
+   [
+    -322.799,
+    32,
+    -276.97
+   ],
+   [
+    -349.915,
+    32.247,
+    -169.891
+   ],
+   [
+    -362.928,
+    32,
+    -236.722
+   ],
+   [
+    -389.971,
+    32.247,
+    -229.97
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Pso'Xja Chest Key",
+    "itemId": 1064,
+    "droppedBy": [],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'Oria / Port Windurst / Port Bastok",
+      "notes": "Price: 2500 gil; requires Rhapsody in White"
+     }
+    ],
+    "possibleTreasure": [
+     "Map of Pso'Xja"
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 0
+  }
+ },
+ "11": {
+  "chest": [
+   [
+    -140.636,
+    7.999,
+    200.498
+   ],
+   [
+    -138.897,
+    8,
+    157.084
+   ],
+   [
+    -236.521,
+    12.001,
+    32.003
+   ],
+   [
+    -32.31,
+    12.001,
+    105.692
+   ],
+   [
+    -19.717,
+    7.973,
+    66.538
+   ],
+   [
+    67.304,
+    15.973,
+    -95.506
+   ],
+   [
+    156.833,
+    14,
+    -86.775
+   ],
+   [
+    197.942,
+    7.995,
+    -76.187
+   ],
+   [
+    186.486,
+    8,
+    -42.94
+   ],
+   [
+    -87.437,
+    22.927,
+    -37.08
+   ],
+   [
+    -141.654,
+    8,
+    -251
+   ],
+   [
+    -142.762,
+    8,
+    -310.777
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Oldton Chest Key",
+    "itemId": 1062,
+    "droppedBy": [
+     {
+      "mob": "Ancient Bomb",
+      "level": "40-45",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Rodman",
+      "level": "41-43",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Shovelman",
+      "level": "42-43",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Tollman",
+      "level": "42-43",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Oilman",
+      "level": "42-43",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Repairman",
+      "level": "42-43",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Bugbear Bondman",
+      "level": "42-45",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Doorman",
+      "level": "43-44",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Coalman",
+      "level": "43-44",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Gasman",
+      "level": "43-44",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Pikeman",
+      "level": "43-44",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Ashman",
+      "level": "45",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Earth Elemental",
+      "level": "45-50",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Thunder Elemental",
+      "level": "45-50",
+      "zone": "Oldton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 40,
+   "coffer": 0
+  }
+ },
+ "12": {
+  "coffer": [
+   [
+    -46.014,
+    17.98,
+    -26.274
+   ],
+   [
+    348.964,
+    26.066,
+    8.791
+   ],
+   [
+    212.428,
+    19.825,
+    -21.05
+   ],
+   [
+    2.971,
+    16,
+    -22.634
+   ],
+   [
+    -68.858,
+    15.992,
+    30.021
+   ],
+   [
+    -24.07,
+    16.841,
+    18.666
+   ],
+   [
+    140.09,
+    20,
+    -44.821
+   ],
+   [
+    94.145,
+    15.995,
+    71.251
+   ],
+   [
+    140.432,
+    19.989,
+    84.637
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Newton Coffer Key",
+    "itemId": 1063,
+    "droppedBy": [
+     {
+      "mob": "Goblin's Bat",
+      "level": "71-74",
+      "zone": "Newton Movalpolos",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Bugbear Watchman",
+      "level": "71-76",
+      "zone": "Newton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Nightmare Bats",
+      "level": "72-74",
+      "zone": "Newton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Purgatory Bat",
+      "level": "72-74",
+      "zone": "Newton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Bugbear Deathsman",
+      "level": "74-76",
+      "zone": "Newton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Junkman",
+      "level": "75-79",
+      "zone": "Newton Movalpolos",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moblin Aidman",
+      "level": "75-79",
+      "zone": "Newton Movalpolos",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 70
+  }
+ },
+ "28": {
+  "chest": [
+   [
+    179.709,
+    -7.693,
+    -97.007
+   ],
+   [
+    111.451,
+    -2,
+    -100.159
+   ],
+   [
+    8.974,
+    -2.179,
+    -133.075
+   ],
+   [
+    260.391,
+    0,
+    21.487
+   ],
+   [
+    177.6,
+    8.31,
+    100
+   ],
+   [
+    89.034,
+    -2,
+    99.248
+   ],
+   [
+    88.223,
+    -2,
+    -36.017
+   ],
+   [
+    31.021,
+    -2,
+    99.013
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Sacrarium Chest Key",
+    "itemId": 1061,
+    "droppedBy": [
+     {
+      "mob": "Gazer",
+      "level": "48-50",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor's Bats",
+      "level": "49-51",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor's Elemental",
+      "level": "49-51",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor's Wyvern",
+      "level": "49-51",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Lich",
+      "level": "54-56",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mummy",
+      "level": "54-56",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Bard",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Beastmaster",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Black Mage",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Dark Knight",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Dragoon",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Monk",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Ninja",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Paladin",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Ranger",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Red Mage",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Samurai",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Summoner",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Thief",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fomor Warrior",
+      "level": "54-58",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Utukku",
+      "level": "55",
+      "zone": "Sacrarium",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 0
+  }
+ },
+ "130": {
+  "coffer": [
+   [
+    98.498,
+    -40.2,
+    -151.253
+   ],
+   [
+    -87.694,
+    -24,
+    369.607
+   ],
+   [
+    -429.393,
+    -36,
+    77.028
+   ],
+   [
+    -306.824,
+    -24,
+    230.783
+   ],
+   [
+    277.521,
+    -8.2,
+    357.018
+   ],
+   [
+    146.443,
+    -40.2,
+    448.797
+   ],
+   [
+    359.831,
+    -8.2,
+    -142.641
+   ],
+   [
+    458.861,
+    -40.2,
+    52.435
+   ],
+   [
+    -93.38,
+    -40.2,
+    -131.64
+   ],
+   [
+    -342.47,
+    -24,
+    -242.33
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Ru'Aun Coffer Key",
+    "itemId": 1058,
+    "droppedBy": [],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'Oria / Port Windurst / Port Bastok",
+      "notes": "Price: 5000 gil; requires Rhapsody in Umber"
+     }
+    ],
+    "possibleTreasure": [
+     "Map of the Ru'Aun Gardens*",
+     "Moonstone",
+     "Aquamarine",
+     "Zircon"
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 70
+  }
+ },
+ "141": {
+  "chest": [
+   [
+    62.583,
+    -61.584,
+    21.578
+   ],
+   [
+    177.589,
+    -84.118,
+    47.83
+   ],
+   [
+    114.363,
+    -45.114,
+    104.614
+   ],
+   [
+    165.383,
+    -32,
+    139.055
+   ],
+   [
+    143.69,
+    -45.584,
+    -102.603
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Ghelsba Chest Key",
+    "itemId": 1024,
+    "droppedBy": [
+     {
+      "mob": "Orcish Cursemaker",
+      "level": "21-23",
+      "zone": "Fort Ghelsba,Yughott Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Fighter",
+      "level": "21-23",
+      "zone": "Fort Ghelsba,Yughott Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Serjeant",
+      "level": "21-23",
+      "zone": "Fort Ghelsba,Yughott Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 20,
+   "coffer": 0
+  }
+ },
+ "142": {
+  "chest": [
+   [
+    143.385,
+    -12.362,
+    132.887
+   ],
+   [
+    363.764,
+    -24.25,
+    167.509
+   ],
+   [
+    216.953,
+    -12.468,
+    49.284
+   ],
+   [
+    63.413,
+    -0.081,
+    11.611
+   ],
+   [
+    12.77,
+    -0.383,
+    36.825
+   ],
+   [
+    -12.144,
+    -0.206,
+    -63.396
+   ],
+   [
+    -151.23,
+    -0.359,
+    -21.489
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Ghelsba Chest Key",
+    "itemId": 1024,
+    "droppedBy": [
+     {
+      "mob": "Orcish Cursemaker",
+      "level": "21-23",
+      "zone": "Fort Ghelsba,Yughott Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Fighter",
+      "level": "21-23",
+      "zone": "Fort Ghelsba,Yughott Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Serjeant",
+      "level": "21-23",
+      "zone": "Fort Ghelsba,Yughott Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 20,
+   "coffer": 0
+  }
+ },
+ "143": {
+  "chest": [
+   [
+    250.037,
+    -32.069,
+    174.156
+   ],
+   [
+    241.95,
+    -31.769,
+    59.927
+   ],
+   [
+    259.068,
+    -31.625,
+    -71.901
+   ],
+   [
+    219.331,
+    -31.595,
+    4.665
+   ],
+   [
+    216.795,
+    -31.527,
+    -71.373
+   ],
+   [
+    262.397,
+    -32.202,
+    87.518
+   ],
+   [
+    179.993,
+    -31.956,
+    93.28
+   ],
+   [
+    139.909,
+    -31.957,
+    146.845
+   ],
+   [
+    99.115,
+    -32,
+    83.067
+   ],
+   [
+    21.141,
+    -31.944,
+    81.473
+   ],
+   [
+    59.776,
+    -31.592,
+    5.373
+   ],
+   [
+    99.917,
+    -32,
+    -41.557
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Palborough Chest Key",
+    "itemId": 1025,
+    "droppedBy": [
+     {
+      "mob": "Scimitar Scorpion",
+      "level": "19-21",
+      "zone": "Palborough Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Brass Quadav",
+      "level": "21-23",
+      "zone": "Palborough Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Copper Quadav",
+      "level": "21-23",
+      "zone": "Palborough Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Old Quadav",
+      "level": "21-23",
+      "zone": "Palborough Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 20,
+   "coffer": 0
+  }
+ },
+ "145": {
+  "chest": [
+   [
+    -158.563,
+    0.999,
+    -226.058
+   ],
+   [
+    -103.777,
+    -0.9,
+    -254.271
+   ],
+   [
+    -242.625,
+    0.935,
+    -185.404
+   ],
+   [
+    -267.03,
+    -2.156,
+    -263.207
+   ],
+   [
+    -23.626,
+    0.982,
+    -105.747
+   ],
+   [
+    63.712,
+    -0.9,
+    -254.442
+   ],
+   [
+    125.386,
+    -3.168,
+    -259.326
+   ],
+   [
+    100.137,
+    1.387,
+    -230.499
+   ],
+   [
+    113.058,
+    1,
+    -224.402
+   ],
+   [
+    182.259,
+    0.915,
+    -230.619
+   ],
+   [
+    213.192,
+    -2.309,
+    -299.255
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Giddeus Chest Key",
+    "itemId": 1026,
+    "droppedBy": [
+     {
+      "mob": "Yagudo Priest",
+      "level": "21-23",
+      "zone": "Giddeus",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Theologist",
+      "level": "21-23",
+      "zone": "Giddeus",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Votary",
+      "level": "21-23",
+      "zone": "Giddeus",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 20,
+   "coffer": 0
+  }
+ },
+ "147": {
+  "chest": [
+   [
+    81.814,
+    -3.25,
+    1.523
+   ],
+   [
+    122.451,
+    -2.468,
+    132.482
+   ],
+   [
+    159.081,
+    -3.275,
+    78.207
+   ],
+   [
+    150.931,
+    -2.969,
+    30.893
+   ],
+   [
+    252.52,
+    -3,
+    -56.725
+   ],
+   [
+    161.465,
+    -3,
+    -58.075
+   ],
+   [
+    274.491,
+    -3.249,
+    45.577
+   ],
+   [
+    272.33,
+    -3.338,
+    125.156
+   ],
+   [
+    170.554,
+    -3,
+    174.293
+   ],
+   [
+    107.592,
+    -3,
+    215.188
+   ],
+   [
+    82.216,
+    -3.196,
+    117.415
+   ],
+   [
+    22.898,
+    -2.981,
+    84.606
+   ]
+  ],
+  "coffer": [
+   [
+    216.974,
+    39.702,
+    68.79
+   ],
+   [
+    369.956,
+    24.075,
+    59.954
+   ],
+   [
+    414.43,
+    23.859,
+    91.361
+   ],
+   [
+    380.187,
+    24.019,
+    150.749
+   ],
+   [
+    330.943,
+    24.244,
+    99.591
+   ],
+   [
+    256.112,
+    39.805,
+    149.514
+   ],
+   [
+    187.398,
+    39.999,
+    95.752
+   ],
+   [
+    170.601,
+    39.831,
+    25.066
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Beadeaux Chest Key",
+    "itemId": 1034,
+    "droppedBy": [],
+    "soldBy": [],
+    "possibleTreasure": [
+     "Adept's Rope",
+     "Garnet",
+     "Light Opal",
+     "Sphene",
+     "Turquoise"
+    ]
+   },
+   "coffer": {
+    "name": "Beadeaux Coffer Key",
+    "itemId": 1043,
+    "droppedBy": [
+     {
+      "mob": "Ancient Quadav",
+      "level": "62-66,69-72",
+      "zone": "Beadeaux,Qulun Dome",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Darksteel Quadav",
+      "level": "63-67,69-72",
+      "zone": "Beadeaux,Qulun Dome",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Platinum Quadav",
+      "level": "64-68,69-72",
+      "zone": "Beadeaux,Qulun Dome",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Sapphire Quadav",
+      "level": "65-69,69-72",
+      "zone": "Beadeaux,Qulun Dome",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 40,
+   "coffer": 60
+  }
+ },
+ "149": {
+  "chest": [
+   [
+    235.907,
+    3.629,
+    -251.378
+   ],
+   [
+    290.556,
+    2.731,
+    -291.04
+   ],
+   [
+    297.37,
+    3.25,
+    -219.35
+   ],
+   [
+    327.747,
+    3.5,
+    -190.758
+   ],
+   [
+    165.449,
+    -0.632,
+    -267.748
+   ],
+   [
+    115.242,
+    -0.546,
+    -252.004
+   ],
+   [
+    65.686,
+    0.628,
+    -347.556
+   ],
+   [
+    63.105,
+    -2.659,
+    -191.565
+   ],
+   [
+    -109.608,
+    2.693,
+    50.392
+   ],
+   [
+    -59.329,
+    -0.672,
+    10.691
+   ],
+   [
+    -59.163,
+    -0.459,
+    69.2
+   ],
+   [
+    -14.535,
+    0.583,
+    -67.93
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Davoi Chest Key",
+    "itemId": 1033,
+    "droppedBy": [
+     {
+      "mob": "Orcish Firebelcher",
+      "level": "39-42",
+      "zone": "Davoi",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Bowshooter",
+      "level": "42-46",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Footsoldier",
+      "level": "43-47",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Gladiator",
+      "level": "44-48",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Trooper",
+      "level": "45-49",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 40,
+   "coffer": 0
+  }
+ },
+ "150": {
+  "coffer": [
+   [
+    9.376,
+    -1.345,
+    -223.188
+   ],
+   [
+    106.335,
+    -0.829,
+    -106.411
+   ],
+   [
+    60.765,
+    -0.333,
+    -93.267
+   ],
+   [
+    12.823,
+    -0.39,
+    -144.714
+   ],
+   [
+    37.379,
+    -0.687,
+    -146.255
+   ],
+   [
+    22.771,
+    -1.363,
+    -130.966
+   ],
+   [
+    17.613,
+    -1.386,
+    -91.632
+   ],
+   [
+    -65.136,
+    -0.739,
+    -142.362
+   ],
+   [
+    -68.553,
+    -1.002,
+    -186.57
+   ],
+   [
+    -21.343,
+    -0.797,
+    -177.934
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Davoi Coffer Key",
+    "itemId": 1042,
+    "droppedBy": [
+     {
+      "mob": "Orcish Champion",
+      "level": "66-68,69-72",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Dragoon",
+      "level": "64-68,69-72",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Dreadnought",
+      "level": "63-67,69-72",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Farkiller",
+      "level": "62-66,69-71",
+      "zone": "Davoi,Monastic Cavern",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 60
+  }
+ },
+ "151": {
+  "chest": [
+   [
+    7.378,
+    -16.293,
+    -193.59
+   ],
+   [
+    -52.531,
+    24.218,
+    -12.087
+   ],
+   [
+    -79.345,
+    23.731,
+    -39.93
+   ],
+   [
+    -107.048,
+    24.218,
+    -67.696
+   ],
+   [
+    113.076,
+    -16.326,
+    -85.606
+   ],
+   [
+    50.23,
+    -16,
+    -186.078
+   ],
+   [
+    66.46,
+    -4.285,
+    -140.403
+   ],
+   [
+    -167.569,
+    -16.293,
+    193.41
+   ],
+   [
+    -274.293,
+    -16.285,
+    193.509
+   ],
+   [
+    -206.721,
+    -16,
+    85.103
+   ],
+   [
+    -213.101,
+    -4.285,
+    139.82
+   ],
+   [
+    -102.026,
+    -52,
+    180.448
+   ],
+   [
+    -19.589,
+    -15.75,
+    -15.309
+   ]
+  ],
+  "coffer": [
+   [
+    -102.723,
+    -60,
+    -222.555
+   ],
+   [
+    -266.089,
+    -15.75,
+    -20.133
+   ],
+   [
+    -262.641,
+    -20,
+    -60.291
+   ],
+   [
+    -144.194,
+    -39.729,
+    -15.149
+   ],
+   [
+    -80.274,
+    -40.203,
+    -80.277
+   ],
+   [
+    -15.114,
+    -39.745,
+    -134.88
+   ],
+   [
+    -13.623,
+    -39.834,
+    -184.54
+   ],
+   [
+    -60.369,
+    -71.75,
+    -146.231
+   ],
+   [
+    -139.729,
+    -71.75,
+    -53.252
+   ],
+   [
+    -100.197,
+    -72.511,
+    -13.141
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Oztroja Chest Key",
+    "itemId": 1035,
+    "droppedBy": [
+     {
+      "mob": "Ooze",
+      "level": "38-40",
+      "zone": "Castle Oztroja",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Zealot",
+      "level": "42-46",
+      "zone": "Castle Oztroja",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Lutenist",
+      "level": "42-48",
+      "zone": "Castle Oztroja",
+      "rate": "{{Vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Conquistador",
+      "level": "43-47",
+      "zone": "Castle Oztroja",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Parasite",
+      "level": "45-48",
+      "zone": "Castle Oztroja",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Prior",
+      "level": "45-49",
+      "zone": "Castle Oztroja",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": {
+    "name": "Oztroja Coffer Key",
+    "itemId": 1044,
+    "droppedBy": [
+     {
+      "mob": "Yagudo Conductor",
+      "level": "60-67",
+      "zone": "Castle Oztroja",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Flagellant",
+      "level": "61-64",
+      "zone": "Castle Oztroja",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Prelate",
+      "level": "63-69",
+      "zone": "Castle Oztroja",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Assassin",
+      "level": "64-72",
+      "zone": "Castle Oztroja",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 40,
+   "coffer": 60
+  }
+ },
+ "153": {
+  "coffer": [
+   [
+    -105.721,
+    6.744,
+    100.482
+   ],
+   [
+    136.706,
+    10.572,
+    26.312
+   ],
+   [
+    260.714,
+    8.024,
+    -71.444
+   ],
+   [
+    251.268,
+    5.083,
+    24.97
+   ],
+   [
+    170.432,
+    8.381,
+    64.677
+   ],
+   [
+    -54.426,
+    6.755,
+    100.306
+   ],
+   [
+    28.477,
+    6.369,
+    145.925
+   ],
+   [
+    60.403,
+    6.748,
+    54.406
+   ],
+   [
+    200.186,
+    8.916,
+    -161.83
+   ],
+   [
+    183.775,
+    5.902,
+    -52.989
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Boyahda Coffer Key",
+    "itemId": 1052,
+    "droppedBy": [
+     {
+      "mob": "Bark Spider",
+      "level": "60-63",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Death Cap",
+      "level": "60-63",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Moss Eater",
+      "level": "62-66",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Robber Crab",
+      "level": "62-66",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Knight Crawler",
+      "level": "62-67",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mourioche",
+      "level": "62-68",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Old Goobbue",
+      "level": "65-68",
+      "zone": "The Boyahda Tree",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stygian Pugil",
+      "level": "64-66",
+      "zone": "The Boyahda Tree",
+      "rate": "{{rdrop}}",
+      "notes": "Fished up."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 60
+  }
+ },
+ "157": {
+  "chest": [
+   [
+    -339.909,
+    -127.601,
+    20.816
+   ],
+   [
+    -420.058,
+    -127.601,
+    99.913
+   ],
+   [
+    -398.356,
+    -127.424,
+    20.397
+   ],
+   [
+    -499.848,
+    -127.601,
+    20.397
+   ],
+   [
+    -359.633,
+    -111.424,
+    -39.286
+   ],
+   [
+    -416.369,
+    -112,
+    62.454
+   ],
+   [
+    -425.616,
+    -111.424,
+    -0.879
+   ],
+   [
+    -504.196,
+    -112,
+    55.353
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Delkfutt Chest Key",
+    "itemId": 1036,
+    "droppedBy": [
+     {
+      "mob": "Gigas Punisher",
+      "level": "33-34",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Hallwatcher",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Butcher",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Sculptor",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Wallwatcher",
+      "level": "32-34",
+      "zone": "Middle Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Kettlemaster",
+      "level": "32-34",
+      "zone": "Middle Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Evil Spirit",
+      "level": "34-35",
+      "zone": "Middle Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Spirekeeper",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Torturer",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Bonecutter",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Stonemason",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Magic Urn",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower,Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Light Elemental",
+      "level": "35-36",
+      "zone": "Lower Delkfutt's Tower,Middle Delkfutt's Tower,Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Thunder Elemental",
+      "level": "35-36",
+      "zone": "Lower Delkfutt's Tower,Middle Delkfutt's Tower,Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 35,
+   "coffer": 0
+  }
+ },
+ "158": {
+  "chest": [
+   [
+    -380.06,
+    -143.601,
+    20.603
+   ],
+   [
+    -333.356,
+    -144.016,
+    -0.481
+   ],
+   [
+    -250.738,
+    -144.019,
+    72.633
+   ],
+   [
+    -220.087,
+    -143.601,
+    19.37
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Delkfutt Chest Key",
+    "itemId": 1036,
+    "droppedBy": [
+     {
+      "mob": "Gigas Punisher",
+      "level": "33-34",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Hallwatcher",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Butcher",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Sculptor",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Wallwatcher",
+      "level": "32-34",
+      "zone": "Middle Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Kettlemaster",
+      "level": "32-34",
+      "zone": "Middle Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Evil Spirit",
+      "level": "34-35",
+      "zone": "Middle Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Spirekeeper",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Torturer",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Bonecutter",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gigas Stonemason",
+      "level": "34-35",
+      "zone": "Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Magic Urn",
+      "level": "34-35",
+      "zone": "Lower Delkfutt's Tower,Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Light Elemental",
+      "level": "35-36",
+      "zone": "Lower Delkfutt's Tower,Middle Delkfutt's Tower,Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Thunder Elemental",
+      "level": "35-36",
+      "zone": "Lower Delkfutt's Tower,Middle Delkfutt's Tower,Upper Delkfutt's Tower",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 35,
+   "coffer": 0
+  }
+ },
+ "159": {
+  "coffer": [
+   [
+    -219.944,
+    -0.8,
+    30.638
+   ],
+   [
+    -130.001,
+    0,
+    32.935
+   ],
+   [
+    -220.044,
+    0,
+    -19.961
+   ],
+   [
+    -99.999,
+    0,
+    -15.989
+   ],
+   [
+    -122.91,
+    -0.079,
+    -30.315
+   ],
+   [
+    -149.978,
+    0,
+    -46.935
+   ],
+   [
+    -126.637,
+    -0.951,
+    -86.835
+   ],
+   [
+    -49.102,
+    0.453,
+    -100.02
+   ],
+   [
+    20.002,
+    -2.011,
+    -143.061
+   ],
+   [
+    -65.184,
+    0.022,
+    27.081
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Uggalepih Coffer Key",
+    "itemId": 1049,
+    "droppedBy": [
+     {
+      "mob": "Temple Bee",
+      "level": "60-63",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Dismayer",
+      "level": "61-67",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Maledictor",
+      "level": "61-67",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Pursuer",
+      "level": "61-67",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Stabber",
+      "level": "61-67",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Hover Tank",
+      "level": "64-67",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Iron Maiden",
+      "level": "64-68",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Temple Guardian",
+      "level": "65",
+      "zone": "Temple of Uggalepih",
+      "rate": "{{rdrop}}",
+      "notes": "(I-10) Map 2"
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 60
+  }
+ },
+ "160": {
+  "coffer": [
+   [
+    371.199,
+    -5.059,
+    260.752
+   ],
+   [
+    -17.924,
+    36.239,
+    -130.382
+   ],
+   [
+    10.426,
+    36.024,
+    -83.844
+   ],
+   [
+    -27.783,
+    44.986,
+    19.83
+   ],
+   [
+    20.967,
+    16.957,
+    -37.771
+   ],
+   [
+    -17.675,
+    15.35,
+    -69.098
+   ],
+   [
+    59.457,
+    15.435,
+    -68.965
+   ],
+   [
+    139.838,
+    15.08,
+    -131.904
+   ],
+   [
+    122.006,
+    15.312,
+    -56.013
+   ],
+   [
+    142.462,
+    15.834,
+    -21.777
+   ],
+   [
+    372.407,
+    -5.088,
+    340.338
+   ],
+   [
+    460.201,
+    5.092,
+    331.775
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Den Coffer Key",
+    "itemId": 1050,
+    "droppedBy": [
+     {
+      "mob": "Bifrons",
+      "level": "68-70",
+      "zone": "Den of Rancor",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Cutlass Scorpion",
+      "level": "68-70",
+      "zone": "Den of Rancor",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mousse",
+      "level": "64-67",
+      "zone": "Den of Rancor",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Succubus Bats",
+      "level": "65-69",
+      "zone": "Den of Rancor",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Beleaguerer",
+      "level": "66-69",
+      "zone": "Den of Rancor",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Slasher",
+      "level": "67-69",
+      "zone": "Den of Rancor",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tonberry Trailer",
+      "level": "62-65",
+      "zone": "Den of Rancor",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 65
+  }
+ },
+ "161": {
+  "chest": [
+   [
+    110.041,
+    -20.002,
+    106.811
+   ],
+   [
+    -69.716,
+    -19.468,
+    35.659
+   ],
+   [
+    -120.003,
+    -24,
+    136.748
+   ],
+   [
+    -120.064,
+    -24,
+    103.328
+   ],
+   [
+    -119.996,
+    -24,
+    -63.515
+   ],
+   [
+    -119.933,
+    -24,
+    -95.999
+   ],
+   [
+    -19.92,
+    -20.01,
+    -29.472
+   ],
+   [
+    9.9,
+    -20,
+    12.662
+   ],
+   [
+    9.9,
+    -20,
+    27.921
+   ],
+   [
+    -20.354,
+    -20.2,
+    68.93
+   ],
+   [
+    110.25,
+    -20.011,
+    -67.377
+   ],
+   [
+    99.899,
+    -24.065,
+    64.915
+   ],
+   [
+    99.899,
+    -24.077,
+    -25.562
+   ],
+   [
+    57.319,
+    -24,
+    20.112
+   ],
+   [
+    52.638,
+    -24,
+    20.112
+   ]
+  ],
+  "coffer": [
+   [
+    -72.899,
+    0.137,
+    19.549
+   ],
+   [
+    -49.542,
+    0.137,
+    19.549
+   ],
+   [
+    -59.511,
+    0.137,
+    30.749
+   ],
+   [
+    -59.511,
+    0.137,
+    10.051
+   ],
+   [
+    -223.298,
+    -8,
+    -143.759
+   ],
+   [
+    -223.298,
+    -8,
+    183.912
+   ],
+   [
+    103.469,
+    -8,
+    -143.759
+   ],
+   [
+    103.469,
+    -8,
+    183.912
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Zvahl Chest Key",
+    "itemId": 1038,
+    "droppedBy": [
+     {
+      "mob": "Demon Pawn",
+      "level": "48-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon Knight",
+      "level": "50-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon Warlock",
+      "level": "50-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon Wizard",
+      "level": "50-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon's Elemental",
+      "level": "52-54",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Morbid Eye",
+      "level": "52-55,52-53",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Bouncer",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Enchanter",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Hunter",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gold Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mythril Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Steel Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Topaz Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Predator",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Veteran",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Warchief",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Zerker",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Abbot",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Chanter",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Inquisitor",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Sentinel",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Deadly Iris",
+      "level": "55-56",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": {
+    "name": "Zvahl Coffer Key",
+    "itemId": 1048,
+    "droppedBy": [
+     {
+      "mob": "Ahriman",
+      "level": "63-65",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Abyssal Demon",
+      "level": "64-66",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Arch Demon",
+      "level": "64-66",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Blood Demon",
+      "level": "64-66",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Doom Demon",
+      "level": "65-66",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stygian DemonDemon's Elemental",
+      "level": "64-66",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 60
+  }
+ },
+ "162": {
+  "chest": [
+   [
+    -299.787,
+    -48,
+    24.873
+   ],
+   [
+    -344.809,
+    -48,
+    -18.901
+   ],
+   [
+    -99.403,
+    -15.4,
+    114.877
+   ],
+   [
+    -50.066,
+    -15.4,
+    73.725
+   ],
+   [
+    -113.843,
+    0.6,
+    -150.062
+   ],
+   [
+    -115.039,
+    -15.4,
+    -152.78
+   ],
+   [
+    -114.755,
+    -15.4,
+    -125.222
+   ],
+   [
+    -53.12,
+    -16.08,
+    -58.61
+   ],
+   [
+    -89.959,
+    0.6,
+    86.516
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Zvahl Chest Key",
+    "itemId": 1038,
+    "droppedBy": [
+     {
+      "mob": "Demon Pawn",
+      "level": "48-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon Knight",
+      "level": "50-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon Warlock",
+      "level": "50-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon Wizard",
+      "level": "50-52,52-56",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Demon's Elemental",
+      "level": "52-54",
+      "zone": "Castle Zvahl Baileys",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Morbid Eye",
+      "level": "52-55,52-53",
+      "zone": "Castle Zvahl Baileys,Castle Zvahl Keep",
+      "rate": "{{rdrop}},{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Bouncer",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Enchanter",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Hunter",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gold Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mythril Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Steel Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Topaz Quadav",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Predator",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Veteran",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Warchief",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Orcish Zerker",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Abbot",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Chanter",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Inquisitor",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Yagudo Sentinel",
+      "level": "50-52",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Deadly Iris",
+      "level": "55-56",
+      "zone": "Castle Zvahl Keep",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 0
+  }
+ },
+ "169": {
+  "coffer": [
+   [
+    219.993,
+    16.003,
+    -49.049
+   ],
+   [
+    -88.634,
+    16,
+    -31.234
+   ],
+   [
+    -191.18,
+    21.502,
+    -100.104
+   ],
+   [
+    -191.211,
+    21.502,
+    -140.088
+   ],
+   [
+    -59.985,
+    21.502,
+    -191.163
+   ],
+   [
+    111.091,
+    21.502,
+    -180.065
+   ],
+   [
+    114.148,
+    16,
+    -226.101
+   ],
+   [
+    72.746,
+    16,
+    -180.041
+   ],
+   [
+    26.746,
+    16.5,
+    -212.454
+   ],
+   [
+    6.567,
+    16,
+    -180.089
+   ],
+   [
+    179.943,
+    21.502,
+    -271.297
+   ],
+   [
+    310.808,
+    21.502,
+    -179.957
+   ],
+   [
+    285.821,
+    18,
+    -59.62
+   ],
+   [
+    143.977,
+    9.5,
+    -103.95
+   ],
+   [
+    95.977,
+    21.5,
+    -56.045
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Toraimarai Coffer Key",
+    "itemId": 1057,
+    "droppedBy": [],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'Oria / Port Windurst / Port Bastok",
+      "notes": "Price: 5000 gil; requires Rhapsody in Umber"
+     }
+    ],
+    "possibleTreasure": [
+     "Chrysoberyl",
+     "Evoker's Pigaches*",
+     "Joker Card*",
+     "Painite",
+     "Jadeite",
+     "Fluorite"
+    ],
+    "dropNote": "No mob drops documented (BG Wiki / FFXIclopedia): sold by the Curio Vendor Moogle only."
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 60
+  }
+ },
+ "174": {
+  "coffer": [
+   [
+    103.708,
+    -11.326,
+    208.367
+   ],
+   [
+    127.993,
+    -11.318,
+    96.5
+   ],
+   [
+    126.99,
+    -1.319,
+    49.802
+   ],
+   [
+    154.813,
+    -10.473,
+    -68.138
+   ],
+   [
+    41.657,
+    -11.623,
+    29.949
+   ],
+   [
+    15.489,
+    -11.354,
+    8.337
+   ],
+   [
+    -10.184,
+    -1.373,
+    127.082
+   ],
+   [
+    26.277,
+    -1.554,
+    134.207
+   ],
+   [
+    -15.217,
+    -1.907,
+    51.53
+   ],
+   [
+    -92.888,
+    -0.282,
+    2.676
+   ],
+   [
+    -14.067,
+    -11.94,
+    -132.941
+   ],
+   [
+    -25.934,
+    -11,
+    -142.247
+   ],
+   [
+    -27.946,
+    -21.825,
+    -183.709
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Kuftal Coffer Key",
+    "itemId": 1051,
+    "droppedBy": [
+     {
+      "mob": "Scavenger Crab",
+      "level": "60-62",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": "Fished up"
+     },
+     {
+      "mob": "Cave Worm",
+      "level": "60-63",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Haunt",
+      "level": "60-63",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Robber Crab",
+      "level": "60-63",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Sand Lizard",
+      "level": "61-64",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Recluse Spider",
+      "level": "63-66",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stygian Pugil",
+      "level": "64-66",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": "Fished up"
+     },
+     {
+      "mob": "Sabotender Sediendo",
+      "level": "64-67",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Deinonychus",
+      "level": "65-68",
+      "zone": "Kuftal Tunnel",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 60
+  }
+ },
+ "176": {
+  "chest": [
+   [
+    189.673,
+    18.999,
+    30.161
+   ],
+   [
+    173.566,
+    20.431,
+    42.832
+   ],
+   [
+    413.783,
+    8.448,
+    -60.001
+   ],
+   [
+    290.249,
+    8.469,
+    1.592
+   ],
+   [
+    333.903,
+    18.404,
+    19.769
+   ],
+   [
+    294.336,
+    18.301,
+    103.706
+   ],
+   [
+    295.728,
+    25.854,
+    187.175
+   ],
+   [
+    292.495,
+    28.2,
+    209.096
+   ],
+   [
+    259.991,
+    28.488,
+    173.653
+   ],
+   [
+    253.479,
+    8.156,
+    48.403
+   ],
+   [
+    186.575,
+    8.57,
+    99.976
+   ]
+  ],
+  "coffer": [
+   [
+    -184.862,
+    17.989,
+    -108.86
+   ],
+   [
+    -130.961,
+    29.207,
+    19.947
+   ],
+   [
+    -106.972,
+    19.055,
+    -65.469
+   ],
+   [
+    -168.173,
+    18.653,
+    -92.826
+   ],
+   [
+    -130.746,
+    20.058,
+    -24.084
+   ],
+   [
+    -188.832,
+    19.446,
+    56.939
+   ],
+   [
+    -220.245,
+    18.466,
+    53.843
+   ],
+   [
+    -288.582,
+    17.787,
+    -73.885
+   ],
+   [
+    -227.255,
+    10,
+    -65.473
+   ],
+   [
+    -259.927,
+    8.705,
+    -133.028
+   ],
+   [
+    -356.233,
+    15.475,
+    -104.03
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Grotto Chest Key",
+    "itemId": 1055,
+    "droppedBy": [
+     {
+      "mob": "Ironshell",
+      "level": "37-40",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Ghast",
+      "level": "38-41",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Ooze",
+      "level": "39-42",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Rivulet Sahagin",
+      "level": "41-48",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Brook Sahagin",
+      "level": "41-48",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Vampire Bat",
+      "level": "42-45",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Bigclaw",
+      "level": "43-48",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Grotto Pugil",
+      "level": "44-47",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Riparian Sahagin",
+      "level": "44-48",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": {
+    "name": "Grotto Coffer Key",
+    "itemId": 1059,
+    "droppedBy": [
+     {
+      "mob": "Bog Sahagin",
+      "level": "52-59",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Marsh Sahagin",
+      "level": "52-59",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Swamp Sahagin",
+      "level": "52-59",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Rock Crab",
+      "level": "53-58",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Blubber Eyes",
+      "level": "55-58",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Razorjaw Pugil",
+      "level": "57-60",
+      "zone": "Sea Serpent Grotto",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 40,
+   "coffer": 55
+  }
+ },
+ "177": {
+  "coffer": [
+   [
+    101.588,
+    15.837,
+    380.587
+   ],
+   [
+    -380.368,
+    15.7,
+    -220.126
+   ],
+   [
+    -459.988,
+    16,
+    -73.829
+   ],
+   [
+    -434.639,
+    15.783,
+    300.084
+   ],
+   [
+    -180.435,
+    15.571,
+    420.049
+   ],
+   [
+    379.99,
+    16,
+    394.593
+   ],
+   [
+    434.65,
+    16,
+    300.083
+   ],
+   [
+    459.977,
+    16,
+    74.027
+   ],
+   [
+    379.929,
+    15.574,
+    -219.582
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Ve'Lugannon Coffer Key",
+    "itemId": 1060,
+    "droppedBy": [],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'Oria / Port Windurst / Port Bastok",
+      "notes": "Price: 5000 gil; requires Rhapsody in Umber"
+     }
+    ],
+    "possibleTreasure": [
+     "Aquamarine",
+     "Chrysoberyl",
+     "Map of the Ve'Lugannon Palace",
+     "Levitation device*"
+    ],
+    "dropNote": "No mob drops documented (BG Wiki / FFXIclopedia): sold by the Curio Vendor Moogle only."
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 70
+  }
+ },
+ "190": {
+  "chest": [
+   [
+    150.304,
+    0,
+    245.834
+   ],
+   [
+    150.304,
+    0,
+    193.493
+   ],
+   [
+    236.549,
+    -0.21,
+    149.944
+   ],
+   [
+    203.316,
+    0,
+    140.128
+   ],
+   [
+    203.316,
+    0,
+    129.619
+   ],
+   [
+    203.316,
+    0,
+    119.546
+   ],
+   [
+    213.959,
+    0,
+    129.619
+   ],
+   [
+    236.549,
+    -0.169,
+    109.991
+   ],
+   [
+    150.702,
+    0,
+    85.374
+   ],
+   [
+    150.702,
+    0,
+    33.969
+   ],
+   [
+    -19.585,
+    6.63,
+    14.74
+   ],
+   [
+    -118.68,
+    9,
+    60.01
+   ],
+   [
+    -56.994,
+    7.359,
+    155.155
+   ],
+   [
+    -40.195,
+    -0.008,
+    -130.093
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Ranperre Chest Key",
+    "itemId": 1027,
+    "droppedBy": [
+     {
+      "mob": "Goblin Ambusher",
+      "level": "12-16",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Butcher",
+      "level": "12-16",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Tinkerer",
+      "level": "12-16",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Rock Eater",
+      "level": "14-16",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Plague Bats",
+      "level": "15-17",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Nachzehrer",
+      "level": "15-18",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tomb Bat",
+      "level": "17-19",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Gruel",
+      "level": "18-20",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Crypt Ghost",
+      "level": "20-21",
+      "zone": "King Ranperre's Tomb",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 15,
+   "coffer": 0
+  }
+ },
+ "191": {
+  "chest": [
+   [
+    -499.709,
+    3.262,
+    215.97
+   ],
+   [
+    -117.128,
+    3.97,
+    134.104
+   ],
+   [
+    -60.745,
+    3.063,
+    295.362
+   ],
+   [
+    -62.183,
+    3.215,
+    416.434
+   ],
+   [
+    -287.324,
+    3.538,
+    328.969
+   ],
+   [
+    -273.053,
+    4.406,
+    332.914
+   ],
+   [
+    -100.291,
+    3.277,
+    495.744
+   ],
+   [
+    -62.243,
+    0.228,
+    564.12
+   ],
+   [
+    -206.223,
+    3.874,
+    571.662
+   ],
+   [
+    -247.736,
+    3.743,
+    576.783
+   ],
+   [
+    -239.459,
+    4,
+    505.813
+   ],
+   [
+    -198.482,
+    4,
+    506.684
+   ],
+   [
+    -264.091,
+    3.255,
+    460.409
+   ],
+   [
+    -337.859,
+    3.228,
+    384.203
+   ],
+   [
+    -419.957,
+    3.876,
+    335.875
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Dangruf Chest Key",
+    "itemId": 1028,
+    "droppedBy": [
+     {
+      "mob": "Goblin Ambusher",
+      "level": "12-16",
+      "zone": "Dangruf Wadi",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Butcher",
+      "level": "12-16",
+      "zone": "Dangruf Wadi",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Tinkerer",
+      "level": "12-16",
+      "zone": "Dangruf Wadi",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Steam Lizard",
+      "level": "12-16",
+      "zone": "Dangruf Wadi",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 15,
+   "coffer": 0
+  }
+ },
+ "192": {
+  "chest": [
+   [
+    -177.956,
+    0,
+    -220.058
+   ],
+   [
+    -268.194,
+    0,
+    -219.581
+   ],
+   [
+    -58.006,
+    7.963,
+    -47.88
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Horutoto Chest Key",
+    "itemId": 1029,
+    "droppedBy": [
+     {
+      "mob": "Rotten Jam",
+      "level": "12-15",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Blob",
+      "level": "15-18",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stink Bats",
+      "level": "15-18",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Batons (Monster)Five of Batons",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Coins (Monster)Five of Coins",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Cups (Monster)Five of Cups",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Swords (Monster)Five of Swords",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Battle Bat",
+      "level": "17-20",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Combat",
+      "level": "20-23",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Gambler",
+      "level": "20-23",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Leecher",
+      "level": "20-23",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Mugger",
+      "level": "20-23",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Batons (Monster)Six of Batons",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Coins (Monster)Six of Coins",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Cups (Monster)Six of Cups",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Swords (Monster)Six of Swords",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 15,
+   "coffer": 0
+  }
+ },
+ "193": {
+  "chest": [
+   [
+    -111.515,
+    27.986,
+    -90.305
+   ],
+   [
+    -109.446,
+    -0.021,
+    -90.724
+   ],
+   [
+    -108.188,
+    28.338,
+    -29.797
+   ],
+   [
+    -168.397,
+    28.112,
+    -28.818
+   ],
+   [
+    -32.101,
+    -0.04,
+    -90.118
+   ],
+   [
+    -50.539,
+    27.989,
+    -88.427
+   ],
+   [
+    -51.511,
+    28.085,
+    -28.593
+   ],
+   [
+    -15.96,
+    28.372,
+    -31.662
+   ],
+   [
+    10.39,
+    28.396,
+    -30.526
+   ],
+   [
+    8.064,
+    27.984,
+    -90.003
+   ],
+   [
+    -98.103,
+    -27.613,
+    -285.174
+   ],
+   [
+    -140.193,
+    0.546,
+    176.329
+   ],
+   [
+    -112.788,
+    -0.035,
+    230.281
+   ],
+   [
+    -169.325,
+    0.008,
+    231.696
+   ],
+   [
+    -167.16,
+    0.068,
+    289.223
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Ordelle Chest Key",
+    "itemId": 1030,
+    "droppedBy": [
+     {
+      "mob": "Goliath Beetle",
+      "level": "29-31",
+      "zone": "Ordelle's Caves",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Napalm",
+      "level": "31-33",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stroper",
+      "level": "31-34",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Furrier",
+      "level": "31-34",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Pathfinder",
+      "level": "31-34",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Shaman",
+      "level": "31-34",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Smithy",
+      "level": "31-34",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stroper Chyme",
+      "level": "33-35",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Air Elemental",
+      "level": "33-36",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Water Elemental",
+      "level": "33-36",
+      "zone": "Ordelle's Caves",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 30,
+   "coffer": 0
+  }
+ },
+ "194": {
+  "chest": [
+   [
+    -423.066,
+    0,
+    672.483
+   ],
+   [
+    -207.965,
+    -0.021,
+    657.945
+   ],
+   [
+    -423.066,
+    0,
+    567.124
+   ],
+   [
+    -377.028,
+    0,
+    713.264
+   ],
+   [
+    -487.654,
+    0,
+    768.931
+   ],
+   [
+    -420.015,
+    0,
+    -611.508
+   ],
+   [
+    -460.085,
+    0,
+    -611.508
+   ],
+   [
+    -500.044,
+    0,
+    -610.707
+   ],
+   [
+    -451.273,
+    0,
+    -659.895
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Horutoto Chest Key",
+    "itemId": 1029,
+    "droppedBy": [
+     {
+      "mob": "Rotten Jam",
+      "level": "12-15",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Blob",
+      "level": "15-18",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Stink Bats",
+      "level": "15-18",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Batons (Monster)Five of Batons",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Coins (Monster)Five of Coins",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Cups (Monster)Five of Cups",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Five of Swords (Monster)Five of Swords",
+      "level": "15-19",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Battle Bat",
+      "level": "17-20",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Combat",
+      "level": "20-23",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Gambler",
+      "level": "20-23",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Leecher",
+      "level": "20-23",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Mugger",
+      "level": "20-23",
+      "zone": "Inner Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Batons (Monster)Six of Batons",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Coins (Monster)Six of Coins",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Cups (Monster)Six of Cups",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Six of Swords (Monster)Six of Swords",
+      "level": "20-24",
+      "zone": "Outer Horutoto Ruins",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 15,
+   "coffer": 0
+  }
+ },
+ "195": {
+  "chest": [
+   [
+    171.927,
+    -7.999,
+    20.008
+   ],
+   [
+    261.094,
+    -33.25,
+    100.014
+   ],
+   [
+    98.908,
+    -33.25,
+    100.046
+   ],
+   [
+    98.894,
+    -33.25,
+    -60
+   ],
+   [
+    260.965,
+    -33.25,
+    -59.905
+   ],
+   [
+    179.926,
+    -32,
+    -51.239
+   ],
+   [
+    251.208,
+    -32,
+    20.054
+   ],
+   [
+    -518.83,
+    -8,
+    500.082
+   ],
+   [
+    -411.948,
+    8,
+    499.879
+   ],
+   [
+    -438.279,
+    0.35,
+    304.854
+   ]
+  ],
+  "coffer": [
+   [
+    159.011,
+    -27.999,
+    161.005
+   ],
+   [
+    179.864,
+    -32,
+    91.1
+   ],
+   [
+    108.749,
+    -32,
+    19.951
+   ],
+   [
+    39.264,
+    -28,
+    -0.712
+   ],
+   [
+    174.753,
+    -0.418,
+    -100.369
+   ],
+   [
+    299.967,
+    0,
+    69.413
+   ],
+   [
+    300.082,
+    0,
+    -29.448
+   ],
+   [
+    188.319,
+    -0.59,
+    128.702
+   ],
+   [
+    -386.548,
+    -3,
+    335.046
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Eldieme Chest Key",
+    "itemId": 1039,
+    "droppedBy": [
+     {
+      "mob": "Blood Soul",
+      "level": "50-52",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mummy",
+      "level": "50-52",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Azer",
+      "level": "51-53",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Lich",
+      "level": "51-55",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Ka",
+      "level": "52-54",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Earth Elemental",
+      "level": "52-55",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Tomb Wolf",
+      "level": "53-55",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fallen Knight",
+      "level": "54-56",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Utukku",
+      "level": "55-57",
+      "zone": "The Eldieme Necropolis",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": {
+    "name": "Eldieme Coffer Key",
+    "itemId": 1046,
+    "droppedBy": [
+     {
+      "mob": "Haunt",
+      "level": "63-65",
+      "zone": "Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": "Found at J-10, Map 3. Can be accessed through walking over the burial pads in \"C\" on Map 2."
+     },
+     {
+      "mob": "Spriggan",
+      "level": "64-66",
+      "zone": "Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": "Found at J-10, Map 3. Can be accessed through walking over the burial pads in \"C\" on Map 2."
+     },
+     {
+      "mob": "Tomb Mage",
+      "level": "60-63",
+      "zone": "Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": "Found at J-10, Map 3. Can be accessed through walking over the burial pads in \"C\" on Map 2."
+     },
+     {
+      "mob": "Tomb Warrior",
+      "level": "60-62",
+      "zone": "Eldieme Necropolis",
+      "rate": "{{rdrop}}",
+      "notes": "Found at J-10, Map 3. Can be accessed through walking over the burial pads in \"C\" on Map 2."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 60
+  }
+ },
+ "196": {
+  "chest": [
+   [
+    -14.13,
+    -39.999,
+    -85.554
+   ],
+   [
+    157.424,
+    -38.958,
+    205.825
+   ],
+   [
+    153.971,
+    -39,
+    41.872
+   ],
+   [
+    -74.113,
+    -39,
+    240.876
+   ],
+   [
+    18.671,
+    -40.1,
+    192.986
+   ],
+   [
+    53.991,
+    -40.1,
+    175.991
+   ],
+   [
+    -126.126,
+    -38.851,
+    30.98
+   ],
+   [
+    -5.86,
+    -34.1,
+    113.134
+   ],
+   [
+    -7.467,
+    -20,
+    119.998
+   ],
+   [
+    56.812,
+    -39.823,
+    -52.376
+   ],
+   [
+    53.387,
+    -19.751,
+    147.23
+   ],
+   [
+    47.547,
+    -34.1,
+    112.365
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Gusgen Chest Key",
+    "itemId": 1031,
+    "droppedBy": [
+     {
+      "mob": "Wendigo",
+      "level": "26-30",
+      "zone": "Gusgen Mines",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Sadfly",
+      "level": "27-30",
+      "zone": "Gusgen Mines",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Amphisbaena",
+      "level": "28-30",
+      "zone": "Gusgen Mines",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Spunkie",
+      "level": "28-30",
+      "zone": "Gusgen Mines",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mauthe Doog",
+      "level": "28-31",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Greater Pugil",
+      "level": "29-31",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Wight",
+      "level": "29-33",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Myconid",
+      "level": "30-32",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Banshee",
+      "level": "31-34",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Rancid Ooze",
+      "level": "31-34",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Gallinipper",
+      "level": "32-36",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Ghast",
+      "level": "33-36",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Earth Elemental",
+      "level": "33-36",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Thunder Elemental",
+      "level": "33-36",
+      "zone": "Gusgen Mines",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Feu Follet",
+      "level": "35-38",
+      "zone": "Gusgen Mines",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 30,
+   "coffer": 0
+  }
+ },
+ "197": {
+  "chest": [
+   [
+    39.767,
+    -0.178,
+    -313.865
+   ],
+   [
+    98.913,
+    -1.981,
+    -344.437
+   ],
+   [
+    -7.115,
+    -0.562,
+    -382.455
+   ],
+   [
+    9.41,
+    -0.93,
+    -418.559
+   ],
+   [
+    -93.078,
+    -0.276,
+    -393.625
+   ],
+   [
+    -57.575,
+    -0.238,
+    -279.965
+   ],
+   [
+    24.264,
+    -0.439,
+    165.45
+   ],
+   [
+    11.445,
+    -0.168,
+    211.587
+   ],
+   [
+    54.721,
+    -0.346,
+    233.897
+   ],
+   [
+    35.373,
+    -0.586,
+    264.295
+   ],
+   [
+    -15.799,
+    -0.464,
+    245.82
+   ],
+   [
+    -32.961,
+    -0.351,
+    294.132
+   ],
+   [
+    -89.586,
+    -9.624,
+    95.296
+   ]
+  ],
+  "coffer": [
+   [
+    -95.676,
+    -0.436,
+    205.557
+   ],
+   [
+    -103.267,
+    -1.766,
+    -392.964
+   ],
+   [
+    -185.774,
+    -0.282,
+    -379.022
+   ],
+   [
+    -45.265,
+    -0.477,
+    224.265
+   ],
+   [
+    -113.889,
+    -0.449,
+    255.583
+   ],
+   [
+    -129.48,
+    -0.945,
+    378.933
+   ],
+   [
+    -150.126,
+    -0.904,
+    341.438
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Nest Chest Key",
+    "itemId": 1040,
+    "droppedBy": [
+     {
+      "mob": "Soul Stinger",
+      "level": "48-50",
+      "zone": "Crawlers' Nest",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Labyrinth Lizard",
+      "level": "49-51",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Witch Hazel",
+      "level": "50-52",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Hornfly",
+      "level": "50-53",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Exoray",
+      "level": "51-54",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Blazer Beetle",
+      "level": "52-54",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fire Elemental",
+      "level": "52-54",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Water Elemental",
+      "level": "52-54",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Mushussu",
+      "level": "53-55",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Rumble Crawler",
+      "level": "53-55",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Wespe",
+      "level": "55-57",
+      "zone": "Crawlers' Nest",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Dragonfly",
+      "level": "55-58",
+      "zone": "Crawlers' Nest",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": {
+    "name": "Nest Coffer Key",
+    "itemId": 1045,
+    "droppedBy": [
+     {
+      "mob": "Helm Beetle",
+      "level": "59-62",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": "(E-7) Map 3"
+     },
+     {
+      "mob": "Crawler Hunter",
+      "level": "60-62",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": "(I-6) and (E-8) Map 2"
+     },
+     {
+      "mob": "Knight Crawler",
+      "level": "60-63",
+      "zone": "Crawlers' Nest",
+      "rate": "{{rdrop}}",
+      "notes": "(F-6) and (G-7) Map 2 (D-7) Map 3"
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 55
+  }
+ },
+ "198": {
+  "chest": [
+   [
+    290.287,
+    20.238,
+    -138.06
+   ],
+   [
+    -36.474,
+    0.063,
+    -70.48
+   ],
+   [
+    260.698,
+    -1.274,
+    54.472
+   ],
+   [
+    125.956,
+    19.805,
+    10.593
+   ],
+   [
+    -54.923,
+    18.781,
+    -19.13
+   ],
+   [
+    -90.151,
+    15.67,
+    -103.097
+   ],
+   [
+    -130.046,
+    19.263,
+    -43.97
+   ],
+   [
+    -58.153,
+    20,
+    -62.085
+   ],
+   [
+    -25.615,
+    19.763,
+    -52.841
+   ],
+   [
+    0.785,
+    20,
+    -165.362
+   ],
+   [
+    397.238,
+    -0.351,
+    -29.854
+   ],
+   [
+    219.757,
+    18.799,
+    -63.968
+   ],
+   [
+    239.982,
+    20.322,
+    -69.393
+   ],
+   [
+    216.466,
+    20.2,
+    -144.039
+   ],
+   [
+    231.585,
+    20,
+    -193.004
+   ],
+   [
+    270.951,
+    20,
+    -247.144
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Shakhrami Chest Key",
+    "itemId": 1032,
+    "droppedBy": [
+     {
+      "mob": "Abyss Worm",
+      "level": "27-30",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Caterchipillar",
+      "level": "29-31",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Protozoan",
+      "level": "29-31",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Labyrinth Scorpion",
+      "level": "30-33",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Shaman",
+      "level": "30-34",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Pathfinder",
+      "level": "30-34",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Furrier",
+      "level": "30-34",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Smithy",
+      "level": "30-34",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Wight",
+      "level": "32-35",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Air Elemental",
+      "level": "33-36",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Earth Elemental",
+      "level": "33-36",
+      "zone": "Maze of Shakhrami",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 30,
+   "coffer": 0
+  }
+ },
+ "200": {
+  "chest": [
+   [
+    -163.053,
+    0,
+    351.988
+   ],
+   [
+    -352.798,
+    15.602,
+    266.998
+   ],
+   [
+    -84.561,
+    5.269,
+    139.762
+   ],
+   [
+    -62.448,
+    0,
+    88.577
+   ],
+   [
+    -122.826,
+    0,
+    112.01
+   ],
+   [
+    -220.049,
+    0,
+    167.949
+   ],
+   [
+    14.274,
+    6,
+    214.198
+   ],
+   [
+    -7.949,
+    -0.143,
+    296.822
+   ],
+   [
+    -88.405,
+    4.784,
+    299.916
+   ],
+   [
+    -142.4,
+    0,
+    328.437
+   ]
+  ],
+  "coffer": [
+   [
+    9.831,
+    5.781,
+    10.208
+   ],
+   [
+    -20.193,
+    5.144,
+    85.064
+   ],
+   [
+    100.057,
+    -3.25,
+    103.2
+   ],
+   [
+    -183.168,
+    -3.25,
+    59.951
+   ],
+   [
+    -127.756,
+    0,
+    379.906
+   ],
+   [
+    -20.57,
+    -3.25,
+    296.848
+   ],
+   [
+    20.042,
+    -9.25,
+    376.955
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Garlaige Chest Key",
+    "itemId": 1041,
+    "droppedBy": [
+     {
+      "mob": "Funnel Bats",
+      "level": "51-55",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Earth Elemental",
+      "level": "51-55",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Thunder Elemental",
+      "level": "51-55",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": "During weather."
+     },
+     {
+      "mob": "Acid Grease",
+      "level": "52-54",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Droma",
+      "level": "52-54",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Explosure",
+      "level": "52-54",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fallen Officer",
+      "level": "52-55",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fetid Flesh",
+      "level": "54-56",
+      "zone": "Garlaige Citadel",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": {
+    "name": "Garlaige Coffer Key",
+    "itemId": 1047,
+    "droppedBy": [
+     {
+      "mob": "Hellmine",
+      "level": "59-62",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Wraith",
+      "level": "60-62",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fallen Mage",
+      "level": "59-62",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Fallen Major",
+      "level": "59-62",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Magic Jug",
+      "level": "62-64",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Over Weapon",
+      "level": "59-62",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Vault Weapon",
+      "level": "59-62",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Tainted Flesh",
+      "level": "63-65",
+      "zone": "Garlaige Citadel",
+      "rate": "{{udrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 50,
+   "coffer": 60
+  }
+ },
+ "204": {
+  "chest": [
+   [
+    170.68,
+    -24,
+    210.826
+   ],
+   [
+    172.161,
+    -24.006,
+    -88.152
+   ],
+   [
+    210.956,
+    -24,
+    -31.915
+   ],
+   [
+    112.361,
+    -24.008,
+    -52.22
+   ],
+   [
+    136.771,
+    -24,
+    43.43
+   ],
+   [
+    102.932,
+    -24,
+    76.664
+   ],
+   [
+    170.954,
+    -24,
+    131.078
+   ],
+   [
+    28.788,
+    -16,
+    108.641
+   ],
+   [
+    -8.153,
+    -16,
+    61.675
+   ],
+   [
+    -45.479,
+    -16.009,
+    93.216
+   ],
+   [
+    -116.587,
+    -16,
+    29.954
+   ],
+   [
+    -164.008,
+    -16.003,
+    95.594
+   ],
+   [
+    -190.058,
+    -16,
+    3.435
+   ],
+   [
+    -95.248,
+    -16.005,
+    164.285
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Fei'Yin Chest Key",
+    "itemId": 1037,
+    "droppedBy": [],
+    "soldBy": [],
+    "possibleTreasure": [
+     "Fei'Yin Magic Tome*",
+     "Life Belt",
+     "Ametrine",
+     "Turquoise",
+     "Garnet",
+     "Light Opal",
+     "Peridot",
+     "Sphene",
+     "Goshenite",
+     "Onyx"
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 45,
+   "coffer": 0
+  }
+ },
+ "205": {
+  "coffer": [
+   [
+    190.735,
+    -0.191,
+    -30.485
+   ],
+   [
+    -71.694,
+    19.585,
+    -21.956
+   ],
+   [
+    -64.669,
+    20.035,
+    -38.858
+   ],
+   [
+    24.68,
+    20.033,
+    -38.53
+   ],
+   [
+    51.015,
+    17.523,
+    -131.594
+   ],
+   [
+    -8.835,
+    18.592,
+    -128.882
+   ],
+   [
+    -97.569,
+    3.927,
+    -183.248
+   ],
+   [
+    -21.635,
+    -1.884,
+    -71.206
+   ],
+   [
+    31.185,
+    -1.912,
+    -18.542
+   ],
+   [
+    102.903,
+    3.939,
+    -97.614
+   ],
+   [
+    -67.4,
+    0,
+    -39.111
+   ],
+   [
+    -67.099,
+    0,
+    -0.796
+   ],
+   [
+    160.9,
+    -0.068,
+    -22.165
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Cauldron Coffer Key",
+    "itemId": 1053,
+    "droppedBy": [
+     {
+      "mob": "Dire Bat",
+      "level": "60-64",
+      "zone": "Ifrit's Cauldron",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Volcano Wasp",
+      "level": "61-64",
+      "zone": "Ifrit's Cauldron",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Old Opo-opo",
+      "level": "61-65",
+      "zone": "Ifrit's Cauldron",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Volcanic Gas",
+      "level": "62-68",
+      "zone": "Ifrit's Cauldron",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Dodomeki",
+      "level": "63-69",
+      "zone": "Ifrit's Cauldron",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 60
+  }
+ },
+ "208": {
+  "coffer": [
+   [
+    613.598,
+    -6.057,
+    -680.984
+   ],
+   [
+    540.553,
+    -16.92,
+    -770.118
+   ],
+   [
+    429.401,
+    -16.89,
+    -739.502
+   ],
+   [
+    495.848,
+    -10.863,
+    -827.019
+   ],
+   [
+    629.929,
+    -16.899,
+    -820.711
+   ],
+   [
+    740.357,
+    -16.877,
+    -789.623
+   ],
+   [
+    826.074,
+    -11.118,
+    -733.808
+   ],
+   [
+    867.442,
+    1.146,
+    -708.477
+   ],
+   [
+    865.615,
+    1.942,
+    -622.742
+   ],
+   [
+    677.287,
+    3.22,
+    -581.735
+   ]
+  ],
+  "keys": {
+   "chest": null,
+   "coffer": {
+    "name": "Quicksand Coffer Key",
+    "itemId": 1054,
+    "droppedBy": [
+     {
+      "mob": "Sand Spider",
+      "level": "51-55",
+      "zone": "Quicksand Caves",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Helm Beetle",
+      "level": "51-58",
+      "zone": "Quicksand Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Sand Eater",
+      "level": "51-59",
+      "zone": "Quicksand Caves",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Antican Hastatus",
+      "level": "52-59",
+      "zone": "Quicksand Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Antican Princeps",
+      "level": "52-59",
+      "zone": "Quicksand Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Antican Signifer",
+      "level": "52-59",
+      "zone": "Quicksand Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Sabotender Bailaor",
+      "level": "52-59",
+      "zone": "Quicksand Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Sand Lizard",
+      "level": "56-59",
+      "zone": "Quicksand Caves",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "5,000 Gil"
+     }
+    ]
+   }
+  },
+  "levels": {
+   "chest": 0,
+   "coffer": 55
+  }
+ },
+ "213": {
+  "chest": [
+   [
+    50.829,
+    3.684,
+    -27.56
+   ],
+   [
+    168.573,
+    0.47,
+    -139.665
+   ],
+   [
+    110.267,
+    0.473,
+    -81.732
+   ],
+   [
+    29.116,
+    0,
+    -76.713
+   ],
+   [
+    49.899,
+    9.577,
+    53.46
+   ],
+   [
+    26.995,
+    9.516,
+    23.172
+   ],
+   [
+    -0.125,
+    9.741,
+    -52.931
+   ],
+   [
+    -52.487,
+    13.674,
+    -68.977
+   ],
+   [
+    -136.452,
+    -0.733,
+    167.586
+   ],
+   [
+    -79.866,
+    4.695,
+    -26.886
+   ],
+   [
+    -103.552,
+    4.516,
+    -93.353
+   ],
+   [
+    -132.942,
+    4.746,
+    -78.719
+   ],
+   [
+    -187.134,
+    8.952,
+    -62.005
+   ],
+   [
+    -165.973,
+    8.771,
+    -93.768
+   ]
+  ],
+  "keys": {
+   "chest": {
+    "name": "Onzozo Chest Key",
+    "itemId": 1056,
+    "droppedBy": [
+     {
+      "mob": "Cockatrice",
+      "level": "50-53",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Mushussu",
+      "level": "51-57",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Bouncer",
+      "level": "51-58",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Enchanter",
+      "level": "51-58",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Hunter",
+      "level": "51-58",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin Miner",
+      "level": "51-58",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{rdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Goblin's Leech",
+      "level": "53-59",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     },
+     {
+      "mob": "Flying Manta",
+      "level": "55-59",
+      "zone": "Labyrinth of Onzozo",
+      "rate": "{{vrdrop}}",
+      "notes": ""
+     }
+    ],
+    "soldBy": [
+     {
+      "npc": "Curio Vendor Moogle",
+      "zone": "Port San d'OriaPort San d'Oria (J-9)Port BastokPort Bastok (K-13)Port WindurstPort Windurst (M-4)",
+      "notes": "2,500 Gil"
+     }
+    ]
+   },
+   "coffer": null
+  },
+  "levels": {
+   "chest": 40,
+   "coffer": 0
+  }
+ },
+ "_meta": {
+  "description": "Treasure chest/coffer candidate spawn points, key items and lockpick levels per zone.",
+  "source": "LandSandBoat scripts/globals/treasure.lua (GPL-3.0), extracted by scripts/extract-treasure.js; the Lua source is not part of this repo.",
+  "lsbCommit": "d3f10a43de8c21bb4b86a75c9010ba0d0cd0cfec",
+  "keysSource": "BG Wiki / FFXIclopedia crawl (2026-12-27), item ids cross-verified",
+  "generatedAt": "2026-12-28"
+ }
+}

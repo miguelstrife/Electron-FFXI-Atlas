@@ -143,6 +143,16 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="grid-toggle">
                     <label class="form-check-label" for="grid-toggle" title="Show the game coordinate grid over the map. Scroll to zoom, drag to pan, click the map to inspect its game coordinates.">Coordinate Grid</label>
                 </div>
+                <!-- Treasure markers (issue #44): one switch per type,
+                     the two hunts are independent. -->
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chests-toggle" checked>
+                    <label class="form-check-label" for="chests-toggle" title="Show treasure chest spawn points on the map. Click a marker to mark it checked while you hunt for the chest.">Chests</label>
+                </div>
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="coffers-toggle" checked>
+                    <label class="form-check-label" for="coffers-toggle" title="Show treasure coffer spawn points on the map. Click a marker to mark it checked while you hunt for the coffer.">Coffers</label>
+                </div>
                 <div class="d-flex align-items-center gap-2 ms-auto">
                     <div class="btn-group" role="group" aria-label="Zoom controls">
                         <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
@@ -234,6 +244,31 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Treasure Panel (issue #44): key info for the current
+                     zone, the per-map checked counter and the hunt
+                     buttons. renderer.js fills it in; when the data
+                     file is unavailable it shows a friendly notice and
+                     the feature disables itself. -->
+                <div class="card shadow-sm" id="treasure-card">
+                    <div class="card-header">
+                        <button type="button" class="panel-toggle" data-panel="treasure" aria-expanded="true" aria-controls="panel-body-treasure">
+                            <span>Treasure</span>
+                            <span class="panel-chevron" aria-hidden="true">&#10095;</span>
+                        </button>
+                    </div>
+                    <div id="panel-body-treasure">
+                        <div class="card-body">
+                            <p id="treasure-status" class="small mb-2">Loading treasure data…</p>
+                            <ul id="treasure-keys" class="list-unstyled small mb-2"></ul>
+                            <p id="treasure-count" class="small fw-semibold mb-2"></p>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="treasure-reset-btn">Reset checks</button>
+                                <button type="button" class="btn btn-success btn-sm" id="treasure-found-btn">Found it!</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -260,6 +295,8 @@
     <script src="..\scripts\renderer\bootstrap.bundle.min.js"></script>
     <!-- Pure coordinate conversions (also used by the Node tests) -->
     <script src="coords.js"></script>
+    <!-- Treasure data store + hunt tracker (also used by the Node tests) -->
+    <script src="treasure.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>
