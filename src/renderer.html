@@ -167,6 +167,11 @@
                     <label class="form-check-label" for="nms-toggle" title="Show Notorious Monster spawn points and areas on the map. Click a marker or a panel row to focus a single NM.">NMs</label>
                 </div>
                 <div class="d-flex align-items-center gap-2 ms-auto">
+                    <!-- Back/Forward navigation history (issue #60) -->
+                    <div class="btn-group" role="group" aria-label="Navigation history">
+                        <button type="button" class="btn btn-outline-secondary" id="nav-back-btn" title="Back (Alt+Left)" disabled>&#8249;</button>
+                        <button type="button" class="btn btn-outline-secondary" id="nav-forward-btn" title="Forward (Alt+Right)" disabled>&#8250;</button>
+                    </div>
                     <div class="btn-group" role="group" aria-label="Zoom controls">
                         <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
                         <button type="button" class="btn btn-outline-secondary" id="zoom-reset-btn">Reset view</button>
@@ -355,6 +360,7 @@
     <script src="nm.js"></script>
     <script src="tod.js"></script>
     <script src="chains.js"></script>
+    <script src="history.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>

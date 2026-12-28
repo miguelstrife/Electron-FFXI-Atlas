@@ -75,6 +75,9 @@ let nmStore = null;
 let nmLayer = null;
 let nmEnabled = true;
 let focusedNm = null; // { zoneId, name } | null
+// Back/Forward navigation history (issue #60): user navigations
+// push, tracking-driven map changes replace the current entry.
+const navHistory = window.AtlasHistory.createHistory(50);
 let currentMapNms = []; // NM records with a spawn on the current map
 
 // --- TOD tracker state (issue #46) ---
@@ -112,6 +115,8 @@ const playerDataClickCoords = document.getElementById('player-data-click-coords'
 const gridToggle = document.getElementById('grid-toggle');
 const followToggle = document.getElementById('follow-toggle');
 const themeToggle = document.getElementById('theme-toggle');
+const navBackBtn = document.getElementById('nav-back-btn');
+const navForwardBtn = document.getElementById('nav-forward-btn');
 const zoomInBtn = document.getElementById('zoom-in-btn');
 const zoomOutBtn = document.getElementById('zoom-out-btn');
 const zoomResetBtn = document.getElementById('zoom-reset-btn');
@@ -1172,6 +1177,56 @@ function updateNmPanel() {
 }
 
 /**
+ * Navigation history plumbing (issue #60). noteNavigation is the
+ * single funnel: user moves push, tracking moves replace. The
+ * buttons' disabled state always mirrors the stack ends.
+ */
+function updateHistoryButtons() {
+    if (navBackBtn) navBackBtn.disabled = !navHistory.canBack();
+    if (navForwardBtn) navForwardBtn.disabled = !navHistory.canForward();
+}
+
+function noteNavigation(zoneId, mapId, mode) {
+    if (zoneId === null || zoneId === undefined || zoneId < 0) return;
+    if (mode === 'replace') navHistory.replace({ zoneId, mapId });
+    else navHistory.push({ zoneId, mapId });
+    updateHistoryButtons();
+}
+
+/**
+ * Back/Forward: a manual navigation, so it mirrors the zone
+ * search's side effects — tracking turns off and the search box
+ * syncs to the restored zone. v1 restores zone+map only; NM
+ * focus is cleared, not restored.
+ */
+async function goBack() {
+    const entry = navHistory.back();
+    if (!entry) return;
+    await applyHistoryEntry(entry);
+}
+
+async function goForward() {
+    const entry = navHistory.forward();
+    if (!entry) return;
+    await applyHistoryEntry(entry);
+}
+
+async function applyHistoryEntry(entry) {
+    const zone = zones[entry.zoneId];
+    trackingSwitch.checked = false;
+    isTrackingEnabled = false;
+    playerNavigator.visible = false;
+    refreshFollowAvailability();
+    if (focusedNm) setNmFocus(entry.zoneId, null);
+    if (zoneSearchInput && zone) {
+        zoneSearchInput.value = zone.mapName.replace(/_/g, ' ');
+    }
+    await loadMap(entry.zoneId, entry.mapId);
+    updatePlayerDataUI({ mapId: entry.zoneId, zoneId: entry.zoneId });
+    updateHistoryButtons();
+}
+
+/**
  * Jumps to an NM chosen in the search (issue #45): loads its zone
  * and its own map and focuses it. A cross-zone jump mirrors manual
  * zone selection — live tracking turns off (and follow with it);
@@ -1202,6 +1257,7 @@ async function jumpToNm(zoneId, nm) {
     } else {
         redrawNmMarkers();
     }
+    noteNavigation(zoneId, targetMapId, 'push');
 }
 
 /** Renders the NM search autocomplete dropdown. */
@@ -1378,6 +1434,7 @@ function updateRelatedMapsUI(zoneId) {
                 isTrackingEnabled = false;
                 playerNavigator.visible = false;
                 refreshFollowAvailability();
+                noteNavigation(zoneId, mapId, 'push');
             });
 
             // Append badge and image to the wrapper
@@ -1645,6 +1702,29 @@ function setupViewControls() {
             redrawNmMarkers();
         });
     }
+    // Back/Forward controls (issue #60): toolbar buttons, the
+    // browser shortcuts and the mouse side buttons.
+    if (navBackBtn) navBackBtn.addEventListener('click', () => { goBack(); });
+    if (navForwardBtn) navForwardBtn.addEventListener('click', () => { goForward(); });
+    window.addEventListener('keydown', (event) => {
+        if (!event.altKey) return;
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            goBack();
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            goForward();
+        }
+    });
+    window.addEventListener('pointerdown', (event) => {
+        if (event.button === 3) {
+            event.preventDefault();
+            goBack();
+        } else if (event.button === 4) {
+            event.preventDefault();
+            goForward();
+        }
+    });
     if (nmSearchInput) {
         nmSearchInput.addEventListener('input', renderNmResults);
         nmSearchInput.addEventListener('focus', renderNmResults);
@@ -1890,6 +1970,7 @@ async function initialize() {
             refreshFollowAvailability();
             loadMap(zoneId, 1);
             updatePlayerDataUI({ mapId: zoneId, zoneId: zoneId});
+            noteNavigation(zoneId, 1, 'push');
             // currentZoneId = zoneId;
         }
     });
@@ -1914,6 +1995,10 @@ async function initialize() {
         // If the map has changed, update the map texture
         if (zoneId !== currentZoneId || map.mapId !== currentMapId) {
             await loadMap(zoneId, map.mapId);
+            // Following the player is not a user navigation: it
+            // rewrites the current history entry instead of
+            // pushing a new one (issue #60).
+            noteNavigation(zoneId, map.mapId, 'replace');
         }
         currentMap = map;
 
