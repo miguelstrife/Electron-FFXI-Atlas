@@ -6,7 +6,7 @@
     "url": "https://github.com/miguelstrife/Electron-FFXI-Atlas.git"
   },
   "description": "An app to view Final Fantasy XI Maps",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "author": "miguelstrife",
   "type": "commonjs",
   "main": "src/index.js",
