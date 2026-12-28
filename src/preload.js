@@ -13,6 +13,11 @@ contextBridge.exposeInMainWorld('ffxiAtlas', {
   // Async: resolves to the parsed nms.json (issue #45), or null when
   // the file is missing/corrupt — the NM layer disables itself.
   loadNms: () => ipcRenderer.invoke('atlas:load-nms'),
+  // TOD state (issue #46): a flat { "<zoneId>:<name>": epochMs } map
+  // persisted by the main process in userData. loadTods resolves to
+  // {} when nothing is stored yet or the file is unusable.
+  loadTods: () => ipcRenderer.invoke('atlas:load-tods'),
+  saveTods: (tods) => ipcRenderer.invoke('atlas:save-tods', tods),
   // Async: resolves to an absolute path, validated in the main process to
   // stay inside assets/maps, assets/compass or data.
   getMapPath: (relativePath) => ipcRenderer.invoke('atlas:resolve-path', relativePath),

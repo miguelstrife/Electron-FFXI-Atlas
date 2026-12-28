@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  humanize, parseMobsYaml, parseRegionsYaml, parseKind, cleanGrid, buildZoneNms,
+  humanize, parseMobsYaml, parseRegionsYaml, parseKind, parseWindow, cleanGrid, buildZoneNms,
 } = require('../scripts/extract-nms');
 
 const MOBS = `
@@ -76,6 +76,22 @@ test('parseKind classifies wiki spawn conditions', () => {
   assert.equal(parseKind('Timed:'), 'timed');
   assert.equal(parseKind('Quest: Yomi Okuri'), 'quest');
   assert.equal(parseKind(''), null);
+});
+
+test('parseWindow extracts respawn windows in minutes (issue #46)', () => {
+  assert.deepEqual(parseWindow('Timed: 21-24 hrs.'), { min: 1260, max: 1440 });
+  assert.deepEqual(parseWindow('Timed: 10-15 min.'), { min: 10, max: 15 });
+  assert.deepEqual(parseWindow('Timed: 90-120 min.'), { min: 90, max: 120 });
+  assert.deepEqual(
+    parseWindow('Timed: 21-24 hours, open window every 30 minutes'),
+    { min: 1260, max: 1440, interval: 30 }
+  );
+  // The range after "every" is the window itself, not an interval.
+  assert.deepEqual(parseWindow('Lottery: Orcish Panzer every 21-24 hours'), { min: 1260, max: 1440 });
+  assert.equal(parseWindow('Lottery: Damselfly'), null);
+  assert.equal(parseWindow('Forced: trade Beastly Shank to ???'), null);
+  assert.equal(parseWindow('Timed: 24-21 hrs.'), null); // reversed range is junk
+  assert.equal(parseWindow(''), null);
 });
 
 test('cleanGrid extracts a grid ref and rejects junk', () => {

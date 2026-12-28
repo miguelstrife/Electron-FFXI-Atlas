@@ -166,7 +166,11 @@
      }
     ],
     "grid": null,
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 720,
+     "max": 900
+    }
    }
   ]
  },
@@ -654,7 +658,11 @@
      }
     ],
     "grid": "(G-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 120
+    }
    }
   ]
  },
@@ -7573,7 +7581,11 @@
      }
     ],
     "grid": "(F-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Petrocrab",
@@ -8276,7 +8288,11 @@
      }
     ],
     "grid": "(L-12)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Gration",
@@ -8735,7 +8751,11 @@
      }
     ],
     "grid": "(E/F-7/8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Volatile Cluster",
@@ -8941,7 +8961,11 @@
      }
     ],
     "grid": "(D-12)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 480,
+     "max": 720
+    }
    },
    {
     "name": "Mahisha",
@@ -9067,7 +9091,11 @@
      }
     ],
     "grid": "(K-4)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 480,
+     "max": 720
+    }
    },
    {
     "name": "Minotaur",
@@ -9143,7 +9171,11 @@
      }
     ],
     "grid": "(D-4)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    }
   ]
  },
@@ -9276,7 +9308,11 @@
      }
     ],
     "grid": "(L-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 20,
+     "max": 30
+    }
    },
    {
     "name": "Lobais",
@@ -19068,7 +19104,11 @@
     "drops": [],
     "spawns": [],
     "grid": "(F-10)",
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 2880,
+     "max": 4320
+    }
    },
    {
     "name": "Iriz Ima",
@@ -23663,7 +23703,11 @@
      }
     ],
     "grid": "(K-11)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Hilltroll Elite Guard",
@@ -27035,7 +27079,11 @@
      }
     ],
     "grid": "(I-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 120,
+     "max": 150
+    }
    },
    {
     "name": "Cheese Hoarder Gigiroon",
@@ -27246,7 +27294,11 @@
      }
     ],
     "grid": "(I-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 240,
+     "max": 300
+    }
    },
    {
     "name": "Panaiveriyamman",
@@ -36445,7 +36497,11 @@
      }
     ],
     "grid": "(H-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 70
+    }
    },
    {
     "name": "Fungus Beetle",
@@ -36809,7 +36865,11 @@
     "drops": [],
     "spawns": [],
     "grid": null,
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 1200,
+     "max": 1440
+    }
    },
    {
     "name": "Faygorger Ram",
@@ -37129,7 +37189,11 @@
     "drops": [],
     "spawns": [],
     "grid": null,
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 1200,
+     "max": 1500
+    }
    },
    {
     "name": "Sarimanok",
@@ -37385,7 +37449,11 @@
      }
     ],
     "grid": "(H/I-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Chesma",
@@ -39668,7 +39736,11 @@
      }
     ],
     "grid": "(G-5)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Krabkatoa",
@@ -40189,7 +40261,11 @@
      }
     ],
     "grid": "(J-6/7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 70
+    }
    },
    {
     "name": "Skeleton Esquire",
@@ -40645,7 +40721,11 @@
     "drops": [],
     "spawns": [],
     "grid": "(I-9)",
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Cherufe",
@@ -40697,7 +40777,11 @@
     "drops": [],
     "spawns": [],
     "grid": null,
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 1200,
+     "max": 1440
+    }
    },
    {
     "name": "Deorc",
@@ -41036,7 +41120,11 @@
     "drops": [],
     "spawns": [],
     "grid": null,
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 1200,
+     "max": 1500
+    }
    },
    {
     "name": "Skirling Liger",
@@ -43095,7 +43183,11 @@
      }
     ],
     "grid": "(G/H-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 70
+    }
    }
   ]
  },
@@ -43527,7 +43619,11 @@
      }
     ],
     "grid": "(E-7/9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 20,
+     "max": 30
+    }
    },
    {
     "name": "Otherworldly Rimester",
@@ -43833,7 +43929,11 @@
      }
     ],
     "grid": "(H/I-6)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Stray Mary",
@@ -48346,7 +48446,11 @@
      }
     ],
     "grid": "(G-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 15,
+     "max": 30
+    }
    },
    {
     "name": "Erebus",
@@ -48390,7 +48494,11 @@
      }
     ],
     "grid": "(F-7/8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Feuerunke",
@@ -49406,7 +49514,11 @@
      }
     ],
     "grid": "(I-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 540,
+     "max": 720
+    }
    },
    {
     "name": "Stolas",
@@ -49849,7 +49961,11 @@
      }
     ],
     "grid": null,
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Cactrot Veloz",
@@ -53012,7 +53128,11 @@
      }
     ],
     "grid": "(E-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 50,
+     "max": 60
+    }
    },
    {
     "name": "Botulus Rex",
@@ -54730,7 +54850,11 @@
      }
     ],
     "grid": "(K-9/11)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Warblade Beak",
@@ -60773,7 +60897,11 @@
      }
     ],
     "grid": "(J-11)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 120
+    }
    },
    {
     "name": "Bright Handed Kunberry",
@@ -61416,7 +61544,11 @@
      }
     ],
     "grid": "(H-8/9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 120
+    }
    },
    {
     "name": "Woodland Mender",
@@ -61554,7 +61686,11 @@
      }
     ],
     "grid": "(I-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    }
   ]
  },
@@ -62259,7 +62395,11 @@
      }
     ],
     "grid": "(G-11)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Maharaja",
@@ -66813,7 +66953,11 @@
     "drops": [],
     "spawns": [],
     "grid": "(I-5)",
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 60,
+     "max": 90
+    }
    },
    {
     "name": "Orcish Wallbreacher",
@@ -66827,7 +66971,11 @@
     "drops": [],
     "spawns": [],
     "grid": "(I-5)",
-    "confidence": "wiki"
+    "confidence": "wiki",
+    "window": {
+     "min": 60,
+     "max": 90
+    }
    },
    {
     "name": "Strongarm Zodvad",
@@ -67105,7 +67253,11 @@
      }
     ],
     "grid": null,
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Hundredscar Hajwaj",
@@ -67351,7 +67503,11 @@
      }
     ],
     "grid": "(H-9/10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 90
+    }
    },
    {
     "name": "Orcish Panzer",
@@ -67473,7 +67629,11 @@
      }
     ],
     "grid": "(H-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 70
+    }
    }
   ]
  },
@@ -68004,7 +68164,11 @@
      }
     ],
     "grid": "(G-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "QuVho Deathhurler",
@@ -81653,7 +81817,11 @@
      }
     ],
     "grid": "(G-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Grand Duke Batym",
@@ -81703,7 +81871,11 @@
      }
     ],
     "grid": "(G-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Likho",
@@ -81829,7 +82001,11 @@
      }
     ],
     "grid": "(H-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Marquis Amon",
@@ -81878,7 +82054,11 @@
      }
     ],
     "grid": "(G-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Marquis Andrealphus",
@@ -81998,7 +82178,11 @@
      }
     ],
     "grid": "(I-6)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 120
+    }
    },
    {
     "name": "Marquis Sabnock",
@@ -83432,7 +83616,11 @@
      }
     ],
     "grid": "(J-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 90,
+     "max": 100
+    }
    },
    {
     "name": "Taisaijin",
@@ -85098,7 +85286,11 @@
      }
     ],
     "grid": "(E-9)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    }
   ]
  },
@@ -87883,7 +88075,11 @@
      }
     ],
     "grid": "(H-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 16,
+     "max": 21
+    }
    },
    {
     "name": "Bakunawa",
@@ -88153,7 +88349,11 @@
      }
     ],
     "grid": "(H-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 16,
+     "max": 21
+    }
    },
    {
     "name": "Denn The Orcavoiced",
@@ -89050,7 +89250,11 @@
      }
     ],
     "grid": "(H-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Pahh The Gullcaller",
@@ -108556,7 +108760,11 @@
      }
     ],
     "grid": "(J-6)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 50,
+     "max": 90
+    }
    },
    {
     "name": "Cemetery Cherry",
@@ -108583,7 +108791,11 @@
      }
     ],
     "grid": "(H-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 3600,
+     "max": 4320
+    }
    },
    {
     "name": "Corrupted Soffeil",
@@ -110208,7 +110420,11 @@
      }
     ],
     "grid": "(H-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 60,
+     "max": 120
+    }
    },
    {
     "name": "Necroplasm",
@@ -114539,7 +114755,11 @@
      }
     ],
     "grid": "(G-7/8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Roly Poly",
@@ -114707,7 +114927,11 @@
      }
     ],
     "grid": "(F/I -7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Skewer Sam",
@@ -114832,7 +115056,11 @@
      }
     ],
     "grid": "(G-7/8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    }
   ]
  },
@@ -115640,7 +115868,11 @@
      }
     ],
     "grid": "(G-6/7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 960,
+     "max": 1920
+    }
    },
    {
     "name": "Goliath",
@@ -116181,7 +116413,11 @@
      }
     ],
     "grid": "(F-6)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 960,
+     "max": 1800
+    }
    },
    {
     "name": "Occidentalis Shadow",
@@ -116490,7 +116726,11 @@
      }
     ],
     "grid": "(F-7/8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 960,
+     "max": 1800
+    }
    },
    {
     "name": "Western Shadow",
@@ -116617,7 +116857,11 @@
      }
     ],
     "grid": "(E/F-7)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 960,
+     "max": 1800
+    }
    }
   ]
  },
@@ -119369,7 +119613,11 @@
      }
     ],
     "grid": "(E-8)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Antican Legatus",
@@ -122429,7 +122677,11 @@
      }
     ],
     "grid": "(G-10)",
-    "confidence": "lsb"
+    "confidence": "lsb",
+    "window": {
+     "min": 1260,
+     "max": 1440
+    }
    },
    {
     "name": "Gigaplasm",

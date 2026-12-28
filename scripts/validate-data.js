@@ -200,6 +200,14 @@ function validateNms(data, zonesData) {
         errors.push(`${where}: ${nm.name} spawns must be an array`);
         return;
       }
+      if (nm.window !== undefined && nm.window !== null) {
+        const w = nm.window;
+        if (typeof w !== 'object' || !isFiniteNumber(w.min) || !isFiniteNumber(w.max) || w.min <= 0 || w.max <= w.min) {
+          errors.push(`${where}: ${nm.name} window must be { min, max } minutes with 0 < min < max`);
+        } else if (w.interval !== undefined && (!isFiniteNumber(w.interval) || w.interval <= 0 || w.interval > w.max - w.min)) {
+          errors.push(`${where}: ${nm.name} window.interval must be within the window span`);
+        }
+      }
       nm.spawns.forEach((spawn, j) => {
         if (spawn && Array.isArray(spawn.point)) {
           if (spawn.point.length < 3 || !spawn.point.slice(0, 3).every(isFiniteNumber)) {

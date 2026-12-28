@@ -194,6 +194,29 @@ function parseKind(spawnCondition) {
   return clean ? 'other' : null;
 }
 
+/**
+ * Parses a respawn window out of a wiki spawn condition (issue
+ * #46): "Timed: 21-24 hrs." -> { min: 1260, max: 1440 } (minutes);
+ * "Timed: 10-15 min." -> { min: 10, max: 15 }. An "open window
+ * every N minutes/hours" phrase adds `interval`. Returns null
+ * when no sane range is present — most NMs have no documented
+ * window, and the TOD tracker treats those as elapsed-time only.
+ */
+function parseWindow(spawnCondition) {
+  const raw = String(spawnCondition || '');
+  const m = /(\d+)\s*[-–]\s*(\d+)\s*(minutes?|mins?|hours?|hrs?)\b/i.exec(raw);
+  if (!m) return null;
+  const mult = /^min/i.test(m[3]) ? 1 : 60;
+  const win = { min: Number(m[1]) * mult, max: Number(m[2]) * mult };
+  if (!(win.min > 0 && win.max > win.min)) return null;
+  const iv = /every\s+(\d+)\s*(minutes?|mins?|hours?|hrs?)\b/i.exec(raw);
+  if (iv) {
+    const ivMin = Number(iv[1]) * (/^min/i.test(iv[2]) ? 1 : 60);
+    if (ivMin > 0 && ivMin <= win.max - win.min) win.interval = ivMin;
+  }
+  return win;
+}
+
 /** Cleans the wiki placeholder list (drops template junk entries). */
 function cleanPlaceholders(list) {
   if (!Array.isArray(list)) return [];
@@ -299,6 +322,8 @@ function buildZoneNms(mobsText, regionsText, wikiNms) {
       rec.kind = kind;
       rec.placeholders = placeholders;
       rec.grid = grid;
+      const win = parseWindow(w.spawnCondition);
+      if (win && (kind === 'timed' || kind === 'lottery')) rec.window = win;
       if (!rec.level) rec.level = parseWikiLevel(w.level);
       if (!rec.species && w.family) rec.species = String(w.family).toLowerCase();
     }
@@ -309,6 +334,8 @@ function buildZoneNms(mobsText, regionsText, wikiNms) {
     const rec = recordFor(w.name);
     rec.confidence = 'wiki';
     rec.kind = parseKind(w.spawnCondition);
+    const win = parseWindow(w.spawnCondition);
+    if (win && (rec.kind === 'timed' || rec.kind === 'lottery')) rec.window = win;
     rec.placeholders = cleanPlaceholders(w.placeholders);
     rec.grid = cleanGrid(w.position);
     rec.level = parseWikiLevel(w.level);
@@ -387,5 +414,5 @@ if (require.main === module) {
 
 module.exports = {
   humanize, normalizeName, parseMobsYaml, parseRegionsYaml,
-  parseKind, cleanGrid, parseWikiLevel, buildZoneNms,
+  parseKind, parseWindow, cleanGrid, parseWikiLevel, buildZoneNms,
 };

@@ -76,7 +76,23 @@
       spawns: Array.isArray(raw.spawns) ? raw.spawns.map(sanitizeSpawn).filter(Boolean) : [],
       grid: typeof raw.grid === 'string' && raw.grid.length <= 20 ? raw.grid : null,
       confidence: raw.confidence === 'wiki' ? 'wiki' : 'lsb',
+      window: sanitizeWindow(raw.window),
     };
+  }
+
+  /**
+   * Respawn window in minutes (issue #46), parsed by the extractor
+   * from the wiki spawn condition ("Timed: 21-24 hrs."). Only a
+   * sane { min, max, interval? } survives; anything else is null,
+   * which the TOD tracker reads as "no known window".
+   */
+  function sanitizeWindow(raw) {
+    if (raw === null || typeof raw !== 'object') return null;
+    const { min, max, interval } = raw;
+    if (!isFiniteNumber(min) || !isFiniteNumber(max) || min <= 0 || max <= min) return null;
+    const out = { min, max };
+    if (isFiniteNumber(interval) && interval > 0 && interval <= max - min) out.interval = interval;
+    return out;
   }
 
   /**
