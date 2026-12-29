@@ -166,6 +166,26 @@
                 overflow-y: auto;
             }
         }
+        /* Toolbar groups: one panel per control cluster; a group
+           never wraps internally, so a narrower window moves whole
+           groups to the next line instead of scattering controls. */
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex-wrap: nowrap;
+            background-color: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.5rem;
+            padding: 0.3rem 0.7rem;
+        }
+        .toolbar-group-label {
+            font-size: 0.62rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--bs-secondary-color);
+            white-space: nowrap;
+        }
         .related-map-thumb {
             cursor: pointer;
             transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
@@ -309,7 +329,12 @@
              in the sidebar. The long explanations from the old Mode card
              are kept as tooltips on each switch. -->
         <div class="card shadow-sm mb-3">
-            <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
+            <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+                <!-- Toolbar groups: each cluster of controls lives in
+                     its own panel so resizing the window wraps whole
+                     groups, never splits one apart. -->
+                <div class="toolbar-group">
+                    <span class="toolbar-group-label">Tracking</span>
                 <div class="form-check form-switch m-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="tracking-mode-switch" checked>
                     <label class="form-check-label" for="tracking-mode-switch" title="Toggle to enable or disable live player tracking.">Real-time Tracking</label>
@@ -319,6 +344,9 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="follow-toggle">
                     <label class="form-check-label" for="follow-toggle" title="Keep the map centered on you, at your current zoom. Dragging the map turns it off.">Follow Player</label>
                 </div>
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-group-label">View</span>
                 <!-- Dark mode (issue #7, requested by @TeldinStarstorm) -->
                 <div class="form-check form-switch m-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="theme-toggle">
@@ -328,6 +356,9 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="grid-toggle">
                     <label class="form-check-label" for="grid-toggle" title="Show the game coordinate grid over the map. Scroll to zoom, drag to pan, click the map to inspect its game coordinates.">Coordinate Grid</label>
                 </div>
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-group-label">Layers</span>
                 <!-- Treasure markers (issue #44): one switch per type,
                      the two hunts are independent. -->
                 <div class="form-check form-switch m-0">
@@ -350,7 +381,9 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="regions-toggle" checked>
                     <label class="form-check-label" for="regions-toggle" title="Show the conquest region names on the world-map home screen, the region color on each zone's marker, and the nation flags at the capitals.">Regions</label>
                 </div>
-                <div class="d-flex align-items-center gap-2 ms-auto">
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-group-label">Nav</span>
                     <!-- World-map home screen (issue #61) -->
                     <button type="button" class="btn btn-outline-secondary d-none" id="home-btn" title="Show the world map of Vana'diel">Home</button>
                     <!-- Back/Forward navigation history (issue #60) -->
@@ -358,18 +391,25 @@
                         <button type="button" class="btn btn-outline-secondary" id="nav-back-btn" title="Back (Alt+Left)" disabled>&#8249;</button>
                         <button type="button" class="btn btn-outline-secondary" id="nav-forward-btn" title="Forward (Alt+Right)" disabled>&#8250;</button>
                     </div>
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-group-label">Zoom</span>
                     <div class="btn-group" role="group" aria-label="Zoom controls">
                         <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
                         <button type="button" class="btn btn-outline-secondary" id="zoom-reset-btn">Reset view</button>
                         <button type="button" class="btn btn-outline-secondary" id="zoom-in-btn">+</button>
                     </div>
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-group-label">Window</span>
                     <!-- Fullscreen toggle (issue #7, requested by @Xahtrog) -->
                     <button type="button" class="btn btn-outline-secondary" id="fullscreen-btn">Fullscreen</button>
                     <!-- Panel layout (issue #27) -->
                     <button type="button" class="btn btn-outline-secondary" id="layout-reset-btn" title="Restore the default panel layout (every panel on the right). Panels can be dragged by their headers between the left, right and bottom docks.">Reset layout</button>
-                    <!-- Always-visible app version (issue #66) -->
-                    <span id="app-version" class="text-muted small ms-auto" title="FFXI Atlas version"></span>
                 </div>
+                    <!-- Always-visible app version (issue #66), shown
+                         as a badge like the Player Data values. -->
+                    <span id="app-version" class="badge bg-secondary ms-auto" title="FFXI Atlas version"></span>
             </div>
         </div>
 
