@@ -1261,6 +1261,7 @@ async function applyHistoryEntry(entry) {
         isTrackingEnabled = false;
         playerNavigator.visible = false;
         refreshFollowAvailability();
+        resetZoneSelection();
         setHomeVisible(true);
         updateHistoryButtons();
         return;
@@ -1291,9 +1292,37 @@ function setHomeVisible(visible) {
     if (mc) mc.classList.toggle('d-none', visible);
 }
 
+/**
+ * Clears the current zone selection back to the just-launched
+ * state (issue #61): no zone, no map, no NM focus, panels at their
+ * "pick a zone" texts, Player Data back to N/A and the marker
+ * layers emptied. Going home means starting over — leaving the
+ * previous zone's NMs and panels behind reads as a bug. Tracking
+ * is NOT touched here: if packets are flowing, the next one exits
+ * home onto the player's zone as designed.
+ */
+function resetZoneSelection() {
+    currentZoneId = -1;
+    currentMapId = -1;
+    currentMap = null;
+    if (zoneSearchInput) zoneSearchInput.value = '';
+    if (nmSearchInput) nmSearchInput.value = '';
+    if (focusedNm) focusedNm = null;
+    if (playerDataZoneName) playerDataZoneName.textContent = 'N/A';
+    if (playerDataMapId) playerDataMapId.textContent = 'N/A';
+    if (playerDataCoords) playerDataCoords.textContent = 'N/A';
+    if (playerDataClickCoords) playerDataClickCoords.textContent = 'N/A';
+    if (mapSprite) mapSprite.texture = PIXI.Texture.EMPTY;
+    if (playerNavigator) playerNavigator.visible = false;
+    updateRelatedMapsUI(-1);
+    redrawTreasureMarkers();
+    redrawNmMarkers();
+}
+
 /** Shows the world map and records it in the history (issue #60). */
 function goHome() {
     if (!worldMapStore || !worldMapStore.available) return;
+    resetZoneSelection();
     setHomeVisible(true);
     navHistory.push({ home: true });
     updateHistoryButtons();
