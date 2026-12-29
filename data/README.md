@@ -134,9 +134,22 @@ corner + size), so the hotspots hold at any display size.
 Clicking one loads that zone's first map with the same semantics
 as a zone search. Coverage is the geography the artwork actually
 draws — the Middle Lands of the base game + Zilart + Promathia
-(62 zones); Aht Urhgan, Adoulin and the Wings of the Goddess
-era variants are not on this map. Placements are approximate by
-nature: nudge a rectangle here when one sits wrong.
+(67 zones, including the five Tu'Lia sky zones); Aht Urhgan,
+Adoulin and the Wings of the Goddess era variants are not on
+this map.
+
+Hotspot centres are **calibrated from the game itself**: they
+reproduce the exact points the retail client's world-map view
+puts on this artwork, read from a screen recording of that view
+(frame-by-frame template matching against the artwork plus the
+client's own labels). The parchment is stylised, so several
+points sit away from the drawn landmass — Qufim Island's point,
+for example, is by the crescent island north-east of Jeuno, not
+where the coastline suggests. City quarters share their city's
+point on a small cross around it. Two zones have no point in
+the client's world view at that zoom — Pashhow Marshlands and
+Rolanberry Fields are placed by inference from their neighbours
+(the Derfland region point and Jeuno) and may need a nudge.
 
 The artwork itself is **not** generated here: it is the game's
 own world map (texture `menumap conquest` in the retail client's
