@@ -88,6 +88,8 @@ let currentMapNms = []; // NM records with a spawn on the current map
 // the tick can fire a notification when a window opens.
 let todStore = null;
 let chainStore = null; // pop chains (issue #58), fail-safe like the rest
+let worldMapStore = null; // world-map home screen (issue #61), fail-safe
+let homeVisible = false;
 const todLineRefs = new Map(); // key -> { text, chip, clearBtn, nm }
 const todPrevStates = new Map(); // key -> window state string
 
@@ -117,6 +119,13 @@ const followToggle = document.getElementById('follow-toggle');
 const themeToggle = document.getElementById('theme-toggle');
 const navBackBtn = document.getElementById('nav-back-btn');
 const navForwardBtn = document.getElementById('nav-forward-btn');
+const homeBtn = document.getElementById('home-btn');
+const homeView = document.getElementById('home-view');
+const homeHotspots = document.getElementById('home-hotspots');
+const homeRegions = document.getElementById('home-regions');
+const regionsToggle = document.getElementById('regions-toggle');
+const regionsSwitchWrap = document.getElementById('regions-switch-wrap');
+const worldMapImg = document.getElementById('world-map-img');
 const zoomInBtn = document.getElementById('zoom-in-btn');
 const zoomOutBtn = document.getElementById('zoom-out-btn');
 const zoomResetBtn = document.getElementById('zoom-reset-btn');
@@ -155,6 +164,39 @@ async function getMapAssetUrl(mapName, mapId, zone) {
     const hasMultipleMaps = Object.keys(zone.maps).length > 1;
     const mapFileName = `${mapName}${hasMultipleMaps ? `_${mapId}` : ''}.png`;
     return window.ffxiAtlas.resolveMap(mapFileName);
+}
+
+/**
+ * Loads a map texture through an <img> + 2D canvas conversion
+ * (issue #70). PIXI.Assets.load (the createImageBitmap path)
+ * yields an unusable texture for PNGs without an alpha channel —
+ * palette and plain-RGB files, which is most of the maps.rar set
+ * and even the bundled no_map.png — leaving the canvas blank.
+ * An <img> decodes those files fine (the Related Maps thumbnails
+ * prove it) and a canvas is always RGBA, so the texture uploaded
+ * from it renders. Textures are cached per URL, like the Assets
+ * cache was.
+ */
+const mapTextureCache = new Map();
+async function loadMapTexture(url) {
+    if (mapTextureCache.has(url)) return mapTextureCache.get(url);
+    const promise = (async () => {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        return PIXI.Texture.from(canvas);
+    })();
+    mapTextureCache.set(url, promise);
+    try {
+        return await promise;
+    } catch (error) {
+        mapTextureCache.delete(url);
+        throw error;
+    }
 }
 
 /**
@@ -287,10 +329,19 @@ function zoomAt(canvasPoint, factor) {
  * the line count stays readable.
  */
 function redrawGrid() {
-    if (!gridGraphics) {
-        return;
+    // The grid Graphics is rebuilt from scratch on every redraw
+    // and each line is stroked individually. The previous version
+    // reused one Graphics, cleared it, and stroked all ~250 lines
+    // as a single path — which rendered nothing at all, while the
+    // NM dashed outlines (fresh Graphics, per-segment stroke) work
+    // fine in the same build. This follows the working pattern.
+    if (gridGraphics) {
+        if (gridGraphics.parent) {
+            gridGraphics.parent.removeChild(gridGraphics);
+        }
+        gridGraphics.destroy();
+        gridGraphics = null;
     }
-    gridGraphics.clear();
     if (!gridEnabled || !currentMap || !mapSprite || !mapSprite.texture.valid) {
         return;
     }
@@ -309,16 +360,28 @@ function redrawGrid() {
     if (!grid) {
         return;
     }
-    gridGraphics.setStrokeStyle({ width: 1, color: 0xffffff, alpha: 0.25 });
-    for (const line of grid.vertical) {
-        gridGraphics.moveTo(line.px, 0);
-        gridGraphics.lineTo(line.px, textureHeight);
-    }
-    for (const line of grid.horizontal) {
-        gridGraphics.moveTo(0, line.py);
-        gridGraphics.lineTo(textureWidth, line.py);
-    }
-    gridGraphics.stroke();
+    gridGraphics = new PIXI.Graphics();
+    gridGraphics.zIndex = 1;
+    mapContainer.addChildAt(gridGraphics, mapContainer.getChildIndex(mapSprite) + 1);
+    // Two passes so the grid reads on light parchment and dark
+    // cave maps alike: a soft dark halo under a brighter core. A
+    // single white pass at low alpha (the old style) was
+    // practically invisible on the light Remapster maps.
+    const strokeAll = (style) => {
+        gridGraphics.setStrokeStyle(style);
+        for (const line of grid.vertical) {
+            gridGraphics.moveTo(line.px, 0);
+            gridGraphics.lineTo(line.px, textureHeight);
+            gridGraphics.stroke();
+        }
+        for (const line of grid.horizontal) {
+            gridGraphics.moveTo(0, line.py);
+            gridGraphics.lineTo(textureWidth, line.py);
+            gridGraphics.stroke();
+        }
+    };
+    strokeAll({ width: 3, color: 0x000000, alpha: 0.3 });
+    strokeAll({ width: 1, color: 0xffffff, alpha: 0.45 });
 }
 
 /**
@@ -1212,6 +1275,18 @@ async function goForward() {
 }
 
 async function applyHistoryEntry(entry) {
+    if (entry.home) {
+        // Back/Forward can land on the world map (issue #61): the
+        // same manual-navigation side effects, then show home.
+        trackingSwitch.checked = false;
+        isTrackingEnabled = false;
+        playerNavigator.visible = false;
+        refreshFollowAvailability();
+        resetZoneSelection();
+        setHomeVisible(true);
+        updateHistoryButtons();
+        return;
+    }
     const zone = zones[entry.zoneId];
     trackingSwitch.checked = false;
     isTrackingEnabled = false;
@@ -1224,6 +1299,165 @@ async function applyHistoryEntry(entry) {
     await loadMap(entry.zoneId, entry.mapId);
     updatePlayerDataUI({ mapId: entry.zoneId, zoneId: entry.zoneId });
     updateHistoryButtons();
+}
+
+/**
+ * World-map home screen (issue #61). The home view and the PIXI
+ * map container are mutually exclusive; loadMap always leaves
+ * home, and a live tracking packet does too.
+ */
+function setHomeVisible(visible) {
+    homeVisible = visible;
+    if (homeView) homeView.classList.toggle('d-none', !visible);
+    const mc = document.getElementById('map-container');
+    if (mc) mc.classList.toggle('d-none', visible);
+}
+
+/**
+ * Clears the current zone selection back to the just-launched
+ * state (issue #61): no zone, no map, no NM focus, panels at their
+ * "pick a zone" texts, Player Data back to N/A and the marker
+ * layers emptied. Going home means starting over — leaving the
+ * previous zone's NMs and panels behind reads as a bug. Tracking
+ * is NOT touched here: if packets are flowing, the next one exits
+ * home onto the player's zone as designed.
+ */
+function resetZoneSelection() {
+    currentZoneId = -1;
+    currentMapId = -1;
+    currentMap = null;
+    if (zoneSearchInput) zoneSearchInput.value = '';
+    if (nmSearchInput) nmSearchInput.value = '';
+    if (focusedNm) focusedNm = null;
+    if (playerDataZoneName) playerDataZoneName.textContent = 'N/A';
+    if (playerDataMapId) playerDataMapId.textContent = 'N/A';
+    if (playerDataCoords) playerDataCoords.textContent = 'N/A';
+    if (playerDataClickCoords) playerDataClickCoords.textContent = 'N/A';
+    if (mapSprite) mapSprite.texture = PIXI.Texture.EMPTY;
+    if (playerNavigator) playerNavigator.visible = false;
+    updateRelatedMapsUI(-1);
+    redrawTreasureMarkers();
+    redrawNmMarkers();
+}
+
+/** Shows the world map and records it in the history (issue #60). */
+function goHome() {
+    if (!worldMapStore || !worldMapStore.available) return;
+    resetZoneSelection();
+    setHomeVisible(true);
+    navHistory.push({ home: true });
+    updateHistoryButtons();
+}
+
+/** Builds the clickable zone hotspots over the world-map artwork. */
+function buildHotspots() {
+    if (!homeHotspots || !worldMapStore || !worldMapStore.available) return;
+    homeHotspots.innerHTML = '';
+    for (const spot of worldMapStore.hotspots) {
+        const zone = zones[spot.zoneId];
+        const label = zone ? zone.mapName.replace(/_/g, ' ') : spot.name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'home-hotspot';
+        btn.style.left = `${spot.x}%`;
+        btn.style.top = `${spot.y}%`;
+        btn.style.width = `${spot.w}%`;
+        btn.style.height = `${spot.h}%`;
+        const regionColor = spot.region ? worldMapStore.regionColor(spot.region) : null;
+        if (regionColor) btn.style.setProperty('--region-color', regionColor);
+        btn.title = spot.region ? `${label} (${spot.region})` : label;
+        const dot = document.createElement('span');
+        dot.className = 'hotspot-dot';
+        btn.appendChild(dot);
+        const chip = document.createElement('span');
+        chip.className = 'hotspot-label badge bg-primary';
+        chip.textContent = label;
+        btn.appendChild(chip);
+        btn.addEventListener('click', () => {
+            // Mirrors a manual zone selection (like the zone
+            // search): tracking turns off, the search box syncs,
+            // and the move pushes a history entry.
+            trackingSwitch.checked = false;
+            isTrackingEnabled = false;
+            playerNavigator.visible = false;
+            refreshFollowAvailability();
+            if (zoneSearchInput && zone) {
+                zoneSearchInput.value = zone.mapName.replace(/_/g, ' ');
+            }
+            loadMap(spot.zoneId, 1);
+            updatePlayerDataUI({ mapId: spot.zoneId, zoneId: spot.zoneId });
+            noteNavigation(spot.zoneId, 1, 'push');
+        });
+        homeHotspots.appendChild(btn);
+    }
+}
+
+/**
+ * Prints the conquest region names over the world-map artwork
+ * (issue #61 follow-up), where the game puts its region icons.
+ * The regions' colors live on the borders of the zones' square
+ * markers (see buildHotspots); this SVG layer is text only. The
+ * Regions switch toggles the labels here and the colored borders
+ * via a class on the home view.
+ */
+function buildRegions() {
+    if (!homeRegions || !worldMapStore || !worldMapStore.available) return;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    homeRegions.innerHTML = '';
+    for (const region of worldMapStore.regions) {
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', region.label[0]);
+        label.setAttribute('y', region.label[1]);
+        label.setAttribute('class', 'region-label');
+        label.textContent = region.name;
+        homeRegions.appendChild(label);
+    }
+    applyRegionsVisibility();
+}
+
+/**
+ * Plants each nation's original flag at its capital's point
+ * (issue #61 follow-up), drawn as an SVG <image> inside the
+ * regions layer so the size lives in viewBox units. `flagUrls`
+ * maps the data's flag paths to the file URLs the main process
+ * resolved; a nation whose flag file is not shipped is skipped.
+ */
+function buildNations(flagUrls) {
+    if (!homeRegions || !worldMapStore || !worldMapStore.available) return;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    for (const nation of worldMapStore.nations) {
+        const url = flagUrls ? flagUrls[nation.flag] : null;
+        if (!url) continue;
+        const [cx, cy] = nation.capital;
+        const frame = document.createElementNS(SVG_NS, 'rect');
+        frame.setAttribute('x', cx + 1.1);
+        frame.setAttribute('y', cy - 5.5);
+        frame.setAttribute('width', 4.6);
+        frame.setAttribute('height', 4.6);
+        frame.setAttribute('fill', 'none');
+        frame.setAttribute('stroke', '#46371e');
+        frame.setAttribute('stroke-width', 0.18);
+        const img = document.createElementNS(SVG_NS, 'image');
+        img.setAttribute('x', cx + 1.1);
+        img.setAttribute('y', cy - 5.5);
+        img.setAttribute('width', 4.6);
+        img.setAttribute('height', 4.6);
+        img.setAttribute('href', url);
+        img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        const title = document.createElementNS(SVG_NS, 'title');
+        title.textContent = nation.name;
+        img.appendChild(title);
+        homeRegions.appendChild(img);
+        homeRegions.appendChild(frame);
+    }
+    applyRegionsVisibility();
+}
+
+/** Shows or hides the region names + colored marker borders + nation flags. */
+function applyRegionsVisibility() {
+    const on = Boolean(!regionsToggle || regionsToggle.checked);
+    if (homeRegions) homeRegions.classList.toggle('d-none', !on);
+    if (homeView) homeView.classList.toggle('regions-off', !on);
 }
 
 /**
@@ -1334,6 +1568,8 @@ function gameToPixels(x, y, map) {
  * @param {number} mapId - The ID of the map to load.
  */
 async function loadMap(zoneId, mapId) {
+    // Loading any zone map leaves the world-map home screen (#61).
+    if (homeVisible) setHomeVisible(false);
     currentZoneId = zoneId;
     currentMapId = mapId;
     
@@ -1351,10 +1587,17 @@ async function loadMap(zoneId, mapId) {
     }
 
     try {
-        mapSprite.texture = await PIXI.Assets.load(mapPath);
+        mapSprite.texture = await loadMapTexture(mapPath);
     } catch (error) {
         console.error(`Failed to load map: ${mapPath}`, error);
-        mapSprite.texture = await PIXI.Assets.load(No_Map);
+        try {
+            mapSprite.texture = await loadMapTexture(No_Map);
+        } catch (fallbackError) {
+            // Even the placeholder failed: keep whatever texture the
+            // sprite already has instead of aborting the map change
+            // halfway through (issue #70).
+            console.error(`Failed to load the no-map placeholder: ${No_Map}`, fallbackError);
+        }
     }
 
     // Remember the real texture size for coordinate conversion (#11) and
@@ -1729,6 +1972,21 @@ function setupViewControls() {
             const hasCards = dock.querySelectorAll('[data-panel-card]').length > 0;
             dock.classList.toggle('dock-zone-empty', !hasCards);
         }
+        // Toolbar group order (top bar only): groups are inserted
+        // in the saved order ahead of the version badge, which
+        // always stays last.
+        if (Layout && Array.isArray(panelLayout.toolbar)) {
+            const bar = document.getElementById('toolbar-body');
+            const versionEl = document.getElementById('app-version');
+            if (bar && versionEl) {
+                for (const id of panelLayout.toolbar) {
+                    const group = bar.querySelector(`[data-toolbar-group="${id}"]`);
+                    if (group) {
+                        bar.insertBefore(group, versionEl);
+                    }
+                }
+            }
+        }
         applyCollapsedStates();
     }
 
@@ -1852,10 +2110,94 @@ function setupViewControls() {
                     zones[z] = [...d.querySelectorAll('[data-panel-card]')]
                         .map((card) => card.getAttribute('data-panel-card'));
                 }
-                panelLayout = Layout.sanitizeLayout({ zones, collapsed: panelLayout.collapsed });
+                panelLayout = Layout.sanitizeLayout({ zones, collapsed: panelLayout.collapsed, toolbar: panelLayout.toolbar });
                 draggedPanel = null;
                 document.body.classList.remove('atlas-dragging');
                 dockZones.forEach((d) => d.classList.remove('drop-hover'));
+                applyLayout();
+                persistLayout();
+            });
+        }
+        // Toolbar groups reorder along the top bar only, dragged by
+        // their caption — the groups themselves hold switches and
+        // buttons, so the caption is the handle, like the panels'
+        // headers are. Same live-insert behaviour as the docks: the
+        // model is rebuilt from the DOM on drop and restored if the
+        // drag ends without one.
+        const toolbarBody = document.getElementById('toolbar-body');
+        const toolbarGroups = new Map();
+        document.querySelectorAll('[data-toolbar-group]').forEach((group) => {
+            toolbarGroups.set(group.getAttribute('data-toolbar-group'), group);
+        });
+        let draggedGroup = null;
+        if (toolbarBody) {
+            for (const [groupId, group] of toolbarGroups) {
+                const label = group.querySelector('.toolbar-group-label');
+                if (!label) {
+                    continue;
+                }
+                label.setAttribute('draggable', 'true');
+                label.title = 'Drag to reorder the toolbar';
+                label.addEventListener('dragstart', (event) => {
+                    draggedGroup = groupId;
+                    group.classList.add('toolbar-group-dragging');
+                    if (event.dataTransfer) {
+                        event.dataTransfer.effectAllowed = 'move';
+                        try {
+                            event.dataTransfer.setData('text/plain', groupId);
+                        } catch (e) { /* older engines */ }
+                    }
+                });
+                label.addEventListener('dragend', () => {
+                    group.classList.remove('toolbar-group-dragging');
+                    if (draggedGroup) {
+                        // No drop rebuilt the model: revert the DOM
+                        // to the saved order.
+                        applyLayout();
+                    }
+                    draggedGroup = null;
+                });
+            }
+            toolbarBody.addEventListener('dragover', (event) => {
+                if (!draggedGroup) {
+                    return;
+                }
+                event.preventDefault();
+                if (event.dataTransfer) {
+                    event.dataTransfer.dropEffect = 'move';
+                }
+                const draggedEl = toolbarGroups.get(draggedGroup);
+                const versionEl = document.getElementById('app-version');
+                let before = null;
+                for (const el of toolbarBody.querySelectorAll('[data-toolbar-group]')) {
+                    if (el === draggedEl) {
+                        continue;
+                    }
+                    const rect = el.getBoundingClientRect();
+                    if (event.clientX < rect.left + rect.width / 2) {
+                        before = el;
+                        break;
+                    }
+                }
+                if (before) {
+                    toolbarBody.insertBefore(draggedEl, before);
+                } else if (versionEl) {
+                    toolbarBody.insertBefore(draggedEl, versionEl);
+                }
+            });
+            toolbarBody.addEventListener('drop', (event) => {
+                if (!draggedGroup) {
+                    return;
+                }
+                event.preventDefault();
+                const order = [...toolbarBody.querySelectorAll('[data-toolbar-group]')]
+                    .map((el) => el.getAttribute('data-toolbar-group'));
+                panelLayout = Layout.sanitizeLayout({
+                    zones: panelLayout.zones,
+                    collapsed: panelLayout.collapsed,
+                    toolbar: order,
+                });
+                draggedGroup = null;
                 applyLayout();
                 persistLayout();
             });
@@ -2086,9 +2428,13 @@ async function initialize() {
         zoneDatalist.appendChild(option);
     });
 
-    // Load map and player assets
-    const mapTexture = await PIXI.Assets.load(No_Map);
-    mapSprite = new PIXI.Sprite(mapTexture);
+    // Load map and player assets. The sprite starts EMPTY (issue
+    // #70): starting it on the no-map placeholder made the first
+    // zone selection flash a bogus NO MAP until the real texture
+    // landed. The placeholder is still preloaded into the texture
+    // cache so a genuinely missing map falls back instantly.
+    loadMapTexture(No_Map).catch(() => {});
+    mapSprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
     mapSprite.zIndex = 0; // Set map to be at the bottom layer
     mapContainer.addChild(mapSprite);
 
@@ -2157,6 +2503,37 @@ async function initialize() {
     setupViewControls();
     refreshFollowAvailability(); // Tracking starts on: follow is available
 
+    // World-map home screen (issue #61), fail-safe like the other
+    // datasets: without the data file or the artwork there is no
+    // home screen (and no Home button) and the app starts on the
+    // zone map exactly as before.
+    try {
+        const worldMap = await window.ffxiAtlas.loadWorldMap();
+        worldMapStore = window.AtlasWorldMap.createStore(worldMap ? worldMap.data : null);
+        if (worldMapStore.available && worldMap && worldMap.imageUrl) {
+            worldMapImg.src = worldMap.imageUrl;
+            buildHotspots();
+            buildRegions();
+            buildNations(worldMap.flagUrls || {});
+            if (homeBtn) {
+                homeBtn.classList.remove('d-none');
+                homeBtn.addEventListener('click', goHome);
+            }
+            if (worldMapStore.regions.length > 0 && regionsSwitchWrap && regionsToggle) {
+                regionsSwitchWrap.classList.remove('d-none');
+                regionsToggle.addEventListener('change', applyRegionsVisibility);
+            }
+            // The app opens on the world map; it is the bottom
+            // entry of the navigation history (issue #60).
+            setHomeVisible(true);
+            navHistory.push({ home: true });
+            updateHistoryButtons();
+        }
+    } catch (error) {
+        console.warn('World map failed to load; home screen disabled.', error);
+        worldMapStore = window.AtlasWorldMap.createStore(null);
+    }
+
     // --- Event Listeners ---
 
     // Listener for the tracking mode switch
@@ -2204,6 +2581,9 @@ async function initialize() {
             }
             return;
         }
+        // A live packet always leaves the home screen (issue #61):
+        // the player is somewhere real — show their map.
+        if (homeVisible) setHomeVisible(false);
         // Zones with multiple maps should handle mapId differently
         let map = getMapIdFromPlayerPosition({x: x, y: y, z: z}, zone);
         if (!map) return;
@@ -2240,3 +2620,40 @@ async function initialize() {
 
 // --- Start the App ---
 initialize();
+
+// TEMPORARY debug bridge for the coordinate-grid investigation:
+// exposes the module-scoped grid state to DevTools (renderer.js is
+// a module, so its bindings are not reachable from the console
+// directly). Remove once the grid issue is resolved.
+window.__atlasDebug = {
+    gridState() {
+        return {
+            gridEnabled,
+            hasMap: !!currentMap,
+            texValid: !!(mapSprite && mapSprite.texture && mapSprite.texture.valid),
+            texW: mapSprite && mapSprite.texture ? mapSprite.texture.width : null,
+            gridExists: !!gridGraphics,
+            gridParentIsMapContainer: gridGraphics ? gridGraphics.parent === mapContainer : false,
+            gridVisible: gridGraphics ? gridGraphics.visible : null,
+            gridZ: gridGraphics ? gridGraphics.zIndex : null,
+            spriteZ: mapSprite ? mapSprite.zIndex : null,
+            mapChildren: mapContainer ? mapContainer.children.length : null,
+            rendererType: app ? app.renderer.type : null,
+        };
+    },
+    gridForce() {
+        gridEnabled = true;
+        redrawGrid();
+        return this.gridState();
+    },
+    gridTestLine() {
+        if (!gridGraphics) {
+            return 'no gridGraphics';
+        }
+        gridGraphics.setStrokeStyle({ width: 16, color: 0xff0000, alpha: 1 });
+        gridGraphics.moveTo(0, 0);
+        gridGraphics.lineTo(1024, 1024);
+        gridGraphics.stroke();
+        return 'drawn';
+    },
+};

@@ -1,0 +1,796 @@
+{
+  "image": "assets/world-map.png",
+  "hotspots": [
+    {
+      "zoneId": 4,
+      "name": "bibiki bay",
+      "x": 74.33,
+      "y": 56.63,
+      "w": 3.15,
+      "h": 3.15,
+      "region": "Kolshushu"
+    },
+    {
+      "zoneId": 5,
+      "name": "uleguerand range",
+      "x": 32.84,
+      "y": 15.74,
+      "w": 2.93,
+      "h": 2.93,
+      "region": "Valdeaunia"
+    },
+    {
+      "zoneId": 7,
+      "name": "attohwa chasm",
+      "x": 72.38,
+      "y": 45.78,
+      "w": 4.44,
+      "h": 4.44,
+      "region": "Aragoneu"
+    },
+    {
+      "zoneId": 24,
+      "name": "lufaise meadows",
+      "x": 13.4,
+      "y": 45.8,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tavnazian Archipelago"
+    },
+    {
+      "zoneId": 25,
+      "name": "misareaux coast",
+      "x": 11.9,
+      "y": 45.8,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tavnazian Archipelago"
+    },
+    {
+      "zoneId": 26,
+      "name": "tavnazian safehold",
+      "x": 11.9,
+      "y": 44.2,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tavnazian Archipelago"
+    },
+    {
+      "zoneId": 100,
+      "name": "west ronfaure",
+      "x": 30.5,
+      "y": 30.6,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 101,
+      "name": "east ronfaure",
+      "x": 36.2,
+      "y": 30.6,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 102,
+      "name": "la theine plateau",
+      "x": 32.95,
+      "y": 39.35,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Zulkheim"
+    },
+    {
+      "zoneId": 103,
+      "name": "valkurm dunes",
+      "x": 27.49,
+      "y": 42.19,
+      "w": 3.42,
+      "h": 3.42,
+      "region": "Zulkheim"
+    },
+    {
+      "zoneId": 104,
+      "name": "jugner forest",
+      "x": 43.47,
+      "y": 32.57,
+      "w": 3.85,
+      "h": 3.85,
+      "region": "Norvallen"
+    },
+    {
+      "zoneId": 105,
+      "name": "batallia downs",
+      "x": 48.61,
+      "y": 31.71,
+      "w": 4.77,
+      "h": 4.77,
+      "region": "Norvallen"
+    },
+    {
+      "zoneId": 106,
+      "name": "north gustaberg",
+      "x": 28.85,
+      "y": 54.45,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Gustaberg"
+    },
+    {
+      "zoneId": 107,
+      "name": "south gustaberg",
+      "x": 35.25,
+      "y": 64.45,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Gustaberg"
+    },
+    {
+      "zoneId": 108,
+      "name": "konschtat highlands",
+      "x": 32.95,
+      "y": 46.85,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Zulkheim"
+    },
+    {
+      "zoneId": 109,
+      "name": "pashhow marshlands",
+      "x": 46.95,
+      "y": 42.85,
+      "w": 5.1,
+      "h": 5.1,
+      "region": "Derfland"
+    },
+    {
+      "zoneId": 110,
+      "name": "rolanberry fields",
+      "x": 53.9,
+      "y": 41.9,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Derfland"
+    },
+    {
+      "zoneId": 111,
+      "name": "beaucedine glacier",
+      "x": 43.35,
+      "y": 18.05,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Fauregandi"
+    },
+    {
+      "zoneId": 112,
+      "name": "xarcabard",
+      "x": 34.34,
+      "y": 18.84,
+      "w": 2.93,
+      "h": 2.93,
+      "region": "Valdeaunia"
+    },
+    {
+      "zoneId": 113,
+      "name": "cape teriggan",
+      "x": 15.55,
+      "y": 49.95,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Vollbow"
+    },
+    {
+      "zoneId": 114,
+      "name": "eastern altepa desert",
+      "x": 17.65,
+      "y": 69.75,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Kuzotz"
+    },
+    {
+      "zoneId": 115,
+      "name": "west sarutabaruta",
+      "x": 60.36,
+      "y": 58.16,
+      "w": 4.69,
+      "h": 4.69,
+      "region": "Sarutabaruta"
+    },
+    {
+      "zoneId": 116,
+      "name": "east sarutabaruta",
+      "x": 71.43,
+      "y": 58.93,
+      "w": 3.15,
+      "h": 3.15,
+      "region": "Sarutabaruta"
+    },
+    {
+      "zoneId": 117,
+      "name": "tahrongi canyon",
+      "x": 70.88,
+      "y": 50.78,
+      "w": 4.44,
+      "h": 4.44,
+      "region": "Kolshushu"
+    },
+    {
+      "zoneId": 118,
+      "name": "buburimu peninsula",
+      "x": 78.82,
+      "y": 50.12,
+      "w": 3.97,
+      "h": 3.97,
+      "region": "Kolshushu"
+    },
+    {
+      "zoneId": 119,
+      "name": "meriphataud mountains",
+      "x": 66.84,
+      "y": 43.24,
+      "w": 4.91,
+      "h": 4.91,
+      "region": "Aragoneu"
+    },
+    {
+      "zoneId": 120,
+      "name": "sauromugue champaign",
+      "x": 59.65,
+      "y": 37.55,
+      "w": 3.91,
+      "h": 3.91,
+      "region": "Derfland"
+    },
+    {
+      "zoneId": 121,
+      "name": "the sanctuary of zi tah",
+      "x": 76.3,
+      "y": 41.0,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Li'Telor"
+    },
+    {
+      "zoneId": 122,
+      "name": "ro maeve",
+      "x": 75.5,
+      "y": 38.6,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Li'Telor"
+    },
+    {
+      "zoneId": 123,
+      "name": "yuhtunga jungle",
+      "x": 78.37,
+      "y": 75.17,
+      "w": 4.67,
+      "h": 4.67,
+      "region": "Elshimo Lowlands"
+    },
+    {
+      "zoneId": 124,
+      "name": "yhoator jungle",
+      "x": 86.44,
+      "y": 74.14,
+      "w": 4.72,
+      "h": 4.72,
+      "region": "Elshimo Uplands"
+    },
+    {
+      "zoneId": 125,
+      "name": "western altepa desert",
+      "x": 9.15,
+      "y": 64.25,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Kuzotz"
+    },
+    {
+      "zoneId": 126,
+      "name": "qufim island",
+      "x": 56.45,
+      "y": 31.15,
+      "w": 4.5,
+      "h": 4.5,
+      "region": "Qufim"
+    },
+    {
+      "zoneId": 127,
+      "name": "behemoth s dominion",
+      "x": 58.74,
+      "y": 26.54,
+      "w": 3.92,
+      "h": 3.92,
+      "region": "Qufim"
+    },
+    {
+      "zoneId": 130,
+      "name": "ruaun gardens",
+      "x": 64.2,
+      "y": 27.8,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tu'Lia"
+    },
+    {
+      "zoneId": 140,
+      "name": "ghelsba outpost",
+      "x": 27.1,
+      "y": 26.0,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 141,
+      "name": "fort ghelsba",
+      "x": 29.1,
+      "y": 27.5,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 149,
+      "name": "davoi",
+      "x": 40.07,
+      "y": 35.57,
+      "w": 3.85,
+      "h": 3.85,
+      "region": "Norvallen"
+    },
+    {
+      "zoneId": 153,
+      "name": "the boyahda tree",
+      "x": 85.09,
+      "y": 44.69,
+      "w": 2.83,
+      "h": 2.83,
+      "region": "Li'Telor"
+    },
+    {
+      "zoneId": 154,
+      "name": "dragon s aery",
+      "x": 82.29,
+      "y": 42.89,
+      "w": 2.83,
+      "h": 2.83,
+      "region": "Li'Telor"
+    },
+    {
+      "zoneId": 177,
+      "name": "ve lugannon palace",
+      "x": 64.1,
+      "y": 26.4,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tu'Lia"
+    },
+    {
+      "zoneId": 178,
+      "name": "the shrine of ruavitau",
+      "x": 64.1,
+      "y": 21.7,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tu'Lia"
+    },
+    {
+      "zoneId": 180,
+      "name": "la loff amphitheater",
+      "x": 64.1,
+      "y": 20.3,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tu'Lia"
+    },
+    {
+      "zoneId": 181,
+      "name": "the celestial nexus",
+      "x": 64.1,
+      "y": 18.9,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Tu'Lia"
+    },
+    {
+      "zoneId": 205,
+      "name": "ifrit s cauldron",
+      "x": 84.28,
+      "y": 69.68,
+      "w": 3.85,
+      "h": 3.85,
+      "region": "Elshimo Uplands"
+    },
+    {
+      "zoneId": 230,
+      "name": "southern san doria",
+      "x": 33.4,
+      "y": 31.7,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 231,
+      "name": "northern san doria",
+      "x": 33.4,
+      "y": 29.5,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 232,
+      "name": "port san doria",
+      "x": 32.3,
+      "y": 30.6,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 233,
+      "name": "chateau doraguille",
+      "x": 34.5,
+      "y": 30.6,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Ronfaure"
+    },
+    {
+      "zoneId": 234,
+      "name": "bastok mines",
+      "x": 40.8,
+      "y": 60.1,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Gustaberg"
+    },
+    {
+      "zoneId": 235,
+      "name": "bastok markets",
+      "x": 41.9,
+      "y": 61.2,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Gustaberg"
+    },
+    {
+      "zoneId": 236,
+      "name": "port bastok",
+      "x": 43.0,
+      "y": 60.1,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Gustaberg"
+    },
+    {
+      "zoneId": 237,
+      "name": "metalworks",
+      "x": 41.9,
+      "y": 59.0,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Gustaberg"
+    },
+    {
+      "zoneId": 238,
+      "name": "windurst waters",
+      "x": 66.6,
+      "y": 62.2,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Sarutabaruta"
+    },
+    {
+      "zoneId": 239,
+      "name": "windurst walls",
+      "x": 65.5,
+      "y": 63.3,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Sarutabaruta"
+    },
+    {
+      "zoneId": 240,
+      "name": "port windurst",
+      "x": 67.7,
+      "y": 63.3,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Sarutabaruta"
+    },
+    {
+      "zoneId": 241,
+      "name": "windurst woods",
+      "x": 66.6,
+      "y": 64.4,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Sarutabaruta"
+    },
+    {
+      "zoneId": 243,
+      "name": "rulude gardens",
+      "x": 54.8,
+      "y": 37.3,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Jeuno"
+    },
+    {
+      "zoneId": 244,
+      "name": "upper jeuno",
+      "x": 53.7,
+      "y": 38.4,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Jeuno"
+    },
+    {
+      "zoneId": 245,
+      "name": "lower jeuno",
+      "x": 54.8,
+      "y": 39.5,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Jeuno"
+    },
+    {
+      "zoneId": 246,
+      "name": "port jeuno",
+      "x": 55.9,
+      "y": 38.4,
+      "w": 2.2,
+      "h": 2.2,
+      "region": "Jeuno"
+    },
+    {
+      "zoneId": 247,
+      "name": "rabao",
+      "x": 18.55,
+      "y": 62.05,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Kuzotz"
+    },
+    {
+      "zoneId": 248,
+      "name": "selbina",
+      "x": 27.09,
+      "y": 46.19,
+      "w": 3.42,
+      "h": 3.42,
+      "region": "Zulkheim"
+    },
+    {
+      "zoneId": 249,
+      "name": "mhaura",
+      "x": 78.14,
+      "y": 54.84,
+      "w": 3.71,
+      "h": 3.71,
+      "region": "Kolshushu"
+    },
+    {
+      "zoneId": 250,
+      "name": "kazham",
+      "x": 79.78,
+      "y": 70.18,
+      "w": 3.85,
+      "h": 3.85,
+      "region": "Elshimo Lowlands"
+    },
+    {
+      "zoneId": 251,
+      "name": "hall of the gods",
+      "x": 73.59,
+      "y": 35.39,
+      "w": 2.82,
+      "h": 2.82,
+      "region": "Li'Telor"
+    },
+    {
+      "zoneId": 252,
+      "name": "norg",
+      "x": 70.65,
+      "y": 76.55,
+      "w": 5.5,
+      "h": 5.5,
+      "region": "Elshimo Lowlands"
+    }
+  ],
+  "regions": [
+    {
+      "name": "Valdeaunia",
+      "label": [
+        31.8,
+        22.7
+      ],
+      "color": "#d65a5a"
+    },
+    {
+      "name": "Fauregandi",
+      "label": [
+        49.4,
+        25.8
+      ],
+      "color": "#78a0dc"
+    },
+    {
+      "name": "Ronfaure",
+      "label": [
+        34.5,
+        35.5
+      ],
+      "color": "#6ebe6e"
+    },
+    {
+      "name": "Norvallen",
+      "label": [
+        46.9,
+        30.3
+      ],
+      "color": "#f0be5a"
+    },
+    {
+      "name": "Zulkheim",
+      "label": [
+        35.7,
+        46.5
+      ],
+      "color": "#aa82d2"
+    },
+    {
+      "name": "Derfland",
+      "label": [
+        49.5,
+        45.4
+      ],
+      "color": "#f08caa"
+    },
+    {
+      "name": "Tavnazian Archipelago",
+      "label": [
+        14.5,
+        45.3
+      ],
+      "color": "#6ec8c8"
+    },
+    {
+      "name": "Vollbow",
+      "label": [
+        18.3,
+        50.8
+      ],
+      "color": "#e6aa50"
+    },
+    {
+      "name": "Gustaberg",
+      "label": [
+        33.0,
+        62.2
+      ],
+      "color": "#96aa5a"
+    },
+    {
+      "name": "Kuzotz",
+      "label": [
+        16.8,
+        69.1
+      ],
+      "color": "#dcbe6e"
+    },
+    {
+      "name": "Qufim",
+      "label": [
+        61.0,
+        31.8
+      ],
+      "color": "#82c8a0"
+    },
+    {
+      "name": "Tu'Lia",
+      "label": [
+        65.3,
+        25.7
+      ],
+      "color": "#c8a0e6"
+    },
+    {
+      "name": "Li'Telor",
+      "label": [
+        81.8,
+        41.4
+      ],
+      "color": "#f07878"
+    },
+    {
+      "name": "Aragoneu",
+      "label": [
+        70.2,
+        42.9
+      ],
+      "color": "#78bedc"
+    },
+    {
+      "name": "Kolshushu",
+      "label": [
+        73.6,
+        50.9
+      ],
+      "color": "#aadc82"
+    },
+    {
+      "name": "Sarutabaruta",
+      "label": [
+        68.9,
+        57.9
+      ],
+      "color": "#e6c85a"
+    },
+    {
+      "name": "Elshimo Lowlands",
+      "label": [
+        76.5,
+        78.5
+      ],
+      "color": "#82d2b4"
+    },
+    {
+      "name": "Elshimo Uplands",
+      "label": [
+        88.0,
+        74.5
+      ],
+      "color": "#f0a06e"
+    },
+    {
+      "name": "Jeuno",
+      "label": [
+        55.9,
+        39.5
+      ],
+      "color": "#969696"
+    }
+  ],
+  "nations": [
+    {
+      "name": "Kingdom of San d'Oria",
+      "capital": [
+        34.5,
+        31.7
+      ],
+      "flag": "assets/flags/san-doria.png"
+    },
+    {
+      "name": "Republic of Bastok",
+      "capital": [
+        43,
+        61.2
+      ],
+      "flag": "assets/flags/bastok.png"
+    },
+    {
+      "name": "Federation of Windurst",
+      "capital": [
+        67.7,
+        64.4
+      ],
+      "flag": "assets/flags/windurst.png"
+    },
+    {
+      "name": "Grand Duchy of Jeuno",
+      "capital": [
+        55.9,
+        39.5
+      ],
+      "flag": "assets/flags/jeuno.png"
+    }
+  ]
+}

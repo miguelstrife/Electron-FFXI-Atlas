@@ -345,6 +345,125 @@ function nmRangeWarnings(data, zonesData) {
   return warnings;
 }
 
+/**
+ * Structural check of the world-map home screen data (issue #61):
+ * an artwork path plus rectangular hotspots in percentages of the
+ * image, one per zone, every one pointing at a zone that exists in
+ * zonesWithMaps.json.
+ */
+function validateWorldMap(data, zonesData) {
+  const errors = [];
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    return ['world map data must be an object with image + hotspots'];
+  }
+  if (typeof data.image !== 'string' || data.image.length === 0) {
+    errors.push('world map image must be a non-empty string');
+  }
+  if (!Array.isArray(data.hotspots) || data.hotspots.length === 0) {
+    errors.push('world map hotspots must be a non-empty array');
+    return errors;
+  }
+  const seen = new Set();
+  data.hotspots.forEach((spot, i) => {
+    const where = `world map hotspots[${i}]`;
+    if (spot === null || typeof spot !== 'object') {
+      errors.push(`${where}: hotspot must be an object`);
+      return;
+    }
+    if (!Number.isInteger(spot.zoneId) || spot.zoneId <= 0) {
+      errors.push(`${where}: zoneId must be a positive integer`);
+      return;
+    }
+    if (zonesData && !zonesData[String(spot.zoneId)]) {
+      errors.push(`${where}: zone ${spot.zoneId} does not exist in zonesWithMaps.json`);
+    }
+    if (seen.has(spot.zoneId)) {
+      errors.push(`${where}: duplicate hotspot for zone ${spot.zoneId}`);
+    }
+    seen.add(spot.zoneId);
+    for (const field of ['x', 'y', 'w', 'h']) {
+      if (!isFiniteNumber(spot[field])) {
+        errors.push(`${where} (zone ${spot.zoneId}): ${field} must be a finite number`);
+      }
+    }
+    if (isFiniteNumber(spot.w) && spot.w <= 0) errors.push(`${where} (zone ${spot.zoneId}): w must be positive`);
+    if (isFiniteNumber(spot.h) && spot.h <= 0) errors.push(`${where} (zone ${spot.zoneId}): h must be positive`);
+    if (isFiniteNumber(spot.x) && isFiniteNumber(spot.w) && (spot.x < 0 || spot.x + spot.w > 100)) {
+      errors.push(`${where} (zone ${spot.zoneId}): rectangle overflows the image horizontally`);
+    }
+    if (isFiniteNumber(spot.y) && isFiniteNumber(spot.h) && (spot.y < 0 || spot.y + spot.h > 100)) {
+      errors.push(`${where} (zone ${spot.zoneId}): rectangle overflows the image vertically`);
+    }
+  });
+  // Regions (issue #61 follow-up) are optional, but when present
+  // each needs a name and an in-range label point; the color, when
+  // given, must be #rrggbb. A hotspot's `region`, when given, must
+  // name one of them (it drives the hotspot outline color).
+  const regionNames = new Set();
+  if (data.regions !== undefined) {
+    if (!Array.isArray(data.regions)) {
+      errors.push('world map regions must be an array');
+    } else {
+      data.regions.forEach((region, i) => {
+        const where = `world map regions[${i}]`;
+        if (region === null || typeof region !== 'object') {
+          errors.push(`${where}: region must be an object`);
+          return;
+        }
+        if (typeof region.name !== 'string' || region.name.length === 0) {
+          errors.push(`${where}: name must be a non-empty string`);
+        } else {
+          regionNames.add(region.name);
+        }
+        if (region.color !== undefined
+          && (typeof region.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(region.color))) {
+          errors.push(`${where} (${region.name}): color must be a #rrggbb string`);
+        }
+        const labelOk = Array.isArray(region.label) && region.label.length === 2
+          && region.label.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+        if (!labelOk) {
+          errors.push(`${where} (${region.name}): label must be an [x, y] pair in 0..100`);
+        }
+      });
+    }
+  }
+  if (regionNames.size > 0) {
+    data.hotspots.forEach((spot, i) => {
+      if (spot && typeof spot === 'object' && spot.region !== undefined
+        && !regionNames.has(spot.region)) {
+        errors.push(`world map hotspots[${i}] (zone ${spot.zoneId}): region "${spot.region}" is not in regions`);
+      }
+    });
+  }
+  // Nations (optional): each needs a name, an in-range capital
+  // point, and a flag path inside assets/flags/.
+  if (data.nations !== undefined) {
+    if (!Array.isArray(data.nations)) {
+      errors.push('world map nations must be an array');
+    } else {
+      data.nations.forEach((nation, i) => {
+        const where = `world map nations[${i}]`;
+        if (nation === null || typeof nation !== 'object') {
+          errors.push(`${where}: nation must be an object`);
+          return;
+        }
+        if (typeof nation.name !== 'string' || nation.name.length === 0) {
+          errors.push(`${where}: name must be a non-empty string`);
+        }
+        const capitalOk = Array.isArray(nation.capital) && nation.capital.length === 2
+          && nation.capital.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+        if (!capitalOk) {
+          errors.push(`${where} (${nation.name}): capital must be an [x, y] pair in 0..100`);
+        }
+        if (typeof nation.flag !== 'string' || !/^assets\/flags\/[a-z0-9-]+\.png$/.test(nation.flag)) {
+          errors.push(`${where} (${nation.name}): flag must be an assets/flags/*.png path`);
+        }
+      });
+    }
+  }
+  return errors;
+}
+
 function main() {
   const file = process.argv[2]
     ? path.resolve(process.argv[2])
@@ -445,10 +564,32 @@ function main() {
       }
     }
   }
+
+  // World-map home screen data (issue #61) is validated alongside,
+  // when present.
+  const worldMapFile = path.join(path.dirname(file), 'world-map.json');
+  if (fs.existsSync(worldMapFile)) {
+    let worldMap;
+    try {
+      worldMap = JSON.parse(fs.readFileSync(worldMapFile, 'utf-8'));
+    } catch (err) {
+      console.error(`validate-data: cannot read/parse ${worldMapFile}: ${err.message}`);
+      process.exit(1);
+    }
+    const worldMapErrors = validateWorldMap(worldMap, data);
+    if (worldMapErrors.length > 0) {
+      console.error(`validate-data: ${worldMapFile} is INVALID (${worldMapErrors.length} problem(s)):`);
+      for (const error of worldMapErrors) {
+        console.error(`  - ${error}`);
+      }
+      process.exit(1);
+    }
+    console.log(`validate-data: ${worldMapFile} OK (${worldMap.hotspots.length} hotspots${Array.isArray(worldMap.regions) ? `, ${worldMap.regions.length} regions` : ''}${Array.isArray(worldMap.nations) ? `, ${worldMap.nations.length} nations` : ''})`);
+  }
 }
 
 if (require.main === module) {
   main();
 }
 
-module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings, validateChains, chainRefWarnings };
+module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings, validateChains, chainRefWarnings, validateWorldMap };

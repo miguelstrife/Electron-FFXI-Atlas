@@ -11,6 +11,18 @@ const {
 } = require('./settings');
 const { sanitizeTodMap } = require('./tod');
 const { sanitizeLayout } = require('./layout');
+const { pathToFileURL } = require('url');
+
+// Linux on a Wayland session: Electron's native Wayland backend
+// does not draw the application menu inside the window — it
+// exports it over D-Bus for a global-menu shell, and GNOME does
+// not render one, so File/Edit/View/Help simply vanish (and with
+// File goes the only way to set the maps folder, issue #51).
+// Force the X11 backend (XWayland) so the menu bar renders in the
+// window as it does on X11. Must run before the app is ready.
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('ozone-platform', 'x11');
+}
 
 // Start UDP listener
 require('./udp-listener');
@@ -169,6 +181,39 @@ ipcMain.handle('atlas:load-chains', async () => {
     const filePath = path.join(getResourcesBase(), 'data', 'chains.json');
     const content = await fs.promises.readFile(filePath, 'utf-8');
     return JSON.parse(content);
+  } catch {
+    return null;
+  }
+});
+
+// World-map home screen (issue #61). Same fail-safe contract: a
+// missing/corrupt data file or missing artwork resolves to null
+// and the app starts on the zone map exactly as before. The
+// artwork is a single fixed bundled asset (assets/world-map.png),
+// so its URL is built here from that one known path — no general
+// path surface is added.
+ipcMain.handle('atlas:load-world-map', async () => {
+  try {
+    const dataPath = path.join(getResourcesBase(), 'data', 'world-map.json');
+    const data = JSON.parse(await fs.promises.readFile(dataPath, 'utf-8'));
+    const imagePath = path.join(getResourcesBase(), 'assets', 'world-map.png');
+    await fs.promises.access(imagePath);
+    // Nation flags (issue #61 follow-up): resolve each declared
+    // flag to a file URL. The path must stay inside assets/flags/
+    // and the file must exist; a missing flag simply leaves that
+    // nation unrendered.
+    const flagUrls = {};
+    const nations = Array.isArray(data && data.nations) ? data.nations : [];
+    for (const nation of nations) {
+      const flag = nation && nation.flag;
+      if (typeof flag !== 'string' || !/^assets\/flags\/[a-z0-9-]+\.png$/.test(flag)) continue;
+      const flagPath = path.join(getResourcesBase(), ...flag.split('/'));
+      try {
+        await fs.promises.access(flagPath);
+        flagUrls[flag] = pathToFileURL(flagPath).href;
+      } catch { /* flag not shipped: skip it */ }
+    }
+    return { data, imageUrl: pathToFileURL(imagePath).href, flagUrls };
   } catch {
     return null;
   }

@@ -13,7 +13,8 @@
  *
  *   {
  *     zones:     { left: [panelId...], right: [...], bottom: [...] },
- *     collapsed: { "<panelId>": true|false }   // true = collapsed
+ *     collapsed: { "<panelId>": true|false },  // true = collapsed
+ *     toolbar:   [groupId...]   // toolbar group order, top bar only
  *   }
  *
  * Every known panel appears in exactly one zone. `sanitizeLayout`
@@ -33,10 +34,19 @@
   /** Where panels live until the user drags them elsewhere. */
   const DEFAULT_ZONE = 'right';
 
+  /**
+   * Toolbar control groups, in their default order. The toolbar
+   * lives only at the top: its groups can be reordered along the
+   * bar (dragging by their caption) but never leave it, unlike the
+   * dockable panels.
+   */
+  const TOOLBAR_GROUPS = ['tracking', 'view', 'layers', 'nav', 'zoom', 'window'];
+
   function defaultLayout() {
     return {
       zones: { left: [], right: [...PANELS], bottom: [] },
       collapsed: {},
+      toolbar: [...TOOLBAR_GROUPS],
     };
   }
 
@@ -73,6 +83,22 @@
           layout.collapsed[id] = raw.collapsed[id];
         }
       }
+    }
+    if (Array.isArray(raw.toolbar)) {
+      const seenGroups = new Set();
+      const toolbar = [];
+      for (const id of raw.toolbar) {
+        if (TOOLBAR_GROUPS.includes(id) && !seenGroups.has(id)) {
+          seenGroups.add(id);
+          toolbar.push(id);
+        }
+      }
+      for (const id of TOOLBAR_GROUPS) {
+        if (!seenGroups.has(id)) {
+          toolbar.push(id);
+        }
+      }
+      layout.toolbar = toolbar;
     }
     return layout;
   }
@@ -117,6 +143,7 @@
     PANELS,
     ZONES,
     DEFAULT_ZONE,
+    TOOLBAR_GROUPS,
     defaultLayout,
     sanitizeLayout,
     movePanel,

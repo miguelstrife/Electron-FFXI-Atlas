@@ -124,6 +124,55 @@ regeneration. Finish with `npm run validate`: it checks the
 structure and warns when a chain or a step points at an NM that
 has no record in `nms.json`.
 
+## `world-map.json` — world-map home screen (issue #61)
+
+The hotspots for the clickable Vana'diel world map the app opens
+on: `{ "image": "assets/world-map.png", "hotspots": [...] }`,
+where each hotspot is `{ "zoneId", "name", "x", "y", "w", "h" }`
+with the rectangle in **percentages of the artwork** (top-left
+corner + size), so the hotspots hold at any display size.
+Clicking one loads that zone's first map with the same semantics
+as a zone search. Coverage is the geography the artwork actually
+draws — the Middle Lands of the base game + Zilart + Promathia
+(67 zones, including the five Tu'Lia sky zones); Aht Urhgan,
+Adoulin and the Wings of the Goddess era variants are not on
+this map.
+
+Hotspot centres are **calibrated from the game itself**: they
+reproduce the exact points the retail client's world-map view
+puts on this artwork, read from a screen recording of that view
+(frame-by-frame template matching against the artwork plus the
+client's own labels). The parchment is stylised, so several
+points sit away from the drawn landmass — Qufim Island's point,
+for example, is by the crescent island north-east of Jeuno, not
+where the coastline suggests. City quarters share their city's
+point on a small cross around it. Two zones have no point in
+the client's world view at that zoom — Pashhow Marshlands and
+Rolanberry Fields are placed by inference from their neighbours
+(the Derfland region point and Jeuno) and may need a nudge.
+
+The file also carries `regions`: the conquest regions, each
+`{ "name", "label": [x, y], "color": "#rrggbb" }`. On the home
+screen the region's name is printed where the game puts its
+region icon, and every hotspot names its region in a `region`
+field — the border of the zone's square marker is drawn in the
+region's color, so zones group visually by region at a glance.
+The **Regions** toolbar switch toggles the names and the
+colored marker borders together. The file also lists the four
+player **nations** — each with its name, its capital's point
+and the path of its original flag under `assets/flags/` — and
+the home screen plants each flag at its capital. The flags
+ride the Regions switch too; a nation whose flag file is
+missing is skipped.
+
+The artwork itself is **not** generated here: it is the game's
+own world map (texture `menumap conquest` in the retail client's
+`ROM/17/23.DAT`, 512×512 DXT3), extracted from the project
+owner's installed copy and AI-upscaled to 1600×1600. It ships as
+`assets/world-map.png`; Final Fantasy XI © Square Enix. If the
+image or this file is missing, the app simply starts on the zone
+map as it did before — the home screen disables itself.
+
 ### TODs are user state, not repo data
 
 Times of death are **not** stored in this folder. The app keeps
