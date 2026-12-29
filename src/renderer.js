@@ -2620,3 +2620,40 @@ async function initialize() {
 
 // --- Start the App ---
 initialize();
+
+// TEMPORARY debug bridge for the coordinate-grid investigation:
+// exposes the module-scoped grid state to DevTools (renderer.js is
+// a module, so its bindings are not reachable from the console
+// directly). Remove once the grid issue is resolved.
+window.__atlasDebug = {
+    gridState() {
+        return {
+            gridEnabled,
+            hasMap: !!currentMap,
+            texValid: !!(mapSprite && mapSprite.texture && mapSprite.texture.valid),
+            texW: mapSprite && mapSprite.texture ? mapSprite.texture.width : null,
+            gridExists: !!gridGraphics,
+            gridParentIsMapContainer: gridGraphics ? gridGraphics.parent === mapContainer : false,
+            gridVisible: gridGraphics ? gridGraphics.visible : null,
+            gridZ: gridGraphics ? gridGraphics.zIndex : null,
+            spriteZ: mapSprite ? mapSprite.zIndex : null,
+            mapChildren: mapContainer ? mapContainer.children.length : null,
+            rendererType: app ? app.renderer.type : null,
+        };
+    },
+    gridForce() {
+        gridEnabled = true;
+        redrawGrid();
+        return this.gridState();
+    },
+    gridTestLine() {
+        if (!gridGraphics) {
+            return 'no gridGraphics';
+        }
+        gridGraphics.setStrokeStyle({ width: 16, color: 0xff0000, alpha: 1 });
+        gridGraphics.moveTo(0, 0);
+        gridGraphics.lineTo(1024, 1024);
+        gridGraphics.stroke();
+        return 'drawn';
+    },
+};
