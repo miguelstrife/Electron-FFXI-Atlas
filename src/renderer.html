@@ -285,20 +285,10 @@
             pointer-events: none;
         }
         /* Nation flags on the home screen (issue #61 follow-up):
-           each nation's original flag at its capital's point,
-           offset up and to the right like a planted banner. They
-           ride the Regions switch with the names and colors. */
-        .nation-flag {
-            position: absolute;
-            width: 4.6%;
-            aspect-ratio: 1 / 1;
-            object-fit: cover;
-            transform: translate(20%, -115%);
-            border: 2px solid #46371e;
-            border-radius: 2px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-            pointer-events: none;
-        }
+           each nation's original flag at its capital's point.
+           They are drawn as <image> elements inside the regions
+           SVG, in viewBox units, so their size is fixed by the
+           SVG coordinate system and cannot blow up. */
         .map-thumb-wrapper {
             position: relative;
         }
@@ -394,7 +384,6 @@
                     <div class="world-map-wrapper shadow-sm">
                         <img id="world-map-img" alt="Map of Vana'diel">
                         <svg id="home-regions" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-                        <div id="home-nations"></div>
                         <div id="home-hotspots"></div>
                     </div>
                 </div>

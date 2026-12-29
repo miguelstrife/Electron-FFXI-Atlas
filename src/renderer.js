@@ -123,7 +123,6 @@ const homeBtn = document.getElementById('home-btn');
 const homeView = document.getElementById('home-view');
 const homeHotspots = document.getElementById('home-hotspots');
 const homeRegions = document.getElementById('home-regions');
-const homeNations = document.getElementById('home-nations');
 const regionsToggle = document.getElementById('regions-toggle');
 const regionsSwitchWrap = document.getElementById('regions-switch-wrap');
 const worldMapImg = document.getElementById('world-map-img');
@@ -1335,24 +1334,38 @@ function buildRegions() {
 
 /**
  * Plants each nation's original flag at its capital's point
- * (issue #61 follow-up). `flagUrls` maps the data's flag paths to
- * the file URLs the main process resolved; a nation whose flag
- * file is not shipped is skipped.
+ * (issue #61 follow-up), drawn as an SVG <image> inside the
+ * regions layer so the size lives in viewBox units. `flagUrls`
+ * maps the data's flag paths to the file URLs the main process
+ * resolved; a nation whose flag file is not shipped is skipped.
  */
 function buildNations(flagUrls) {
-    if (!homeNations || !worldMapStore || !worldMapStore.available) return;
-    homeNations.innerHTML = '';
+    if (!homeRegions || !worldMapStore || !worldMapStore.available) return;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
     for (const nation of worldMapStore.nations) {
         const url = flagUrls ? flagUrls[nation.flag] : null;
         if (!url) continue;
-        const img = document.createElement('img');
-        img.className = 'nation-flag';
-        img.src = url;
-        img.alt = nation.name;
-        img.title = nation.name;
-        img.style.left = `${nation.capital[0]}%`;
-        img.style.top = `${nation.capital[1]}%`;
-        homeNations.appendChild(img);
+        const [cx, cy] = nation.capital;
+        const frame = document.createElementNS(SVG_NS, 'rect');
+        frame.setAttribute('x', cx + 1.1);
+        frame.setAttribute('y', cy - 5.5);
+        frame.setAttribute('width', 4.6);
+        frame.setAttribute('height', 4.6);
+        frame.setAttribute('fill', 'none');
+        frame.setAttribute('stroke', '#46371e');
+        frame.setAttribute('stroke-width', 0.18);
+        const img = document.createElementNS(SVG_NS, 'image');
+        img.setAttribute('x', cx + 1.1);
+        img.setAttribute('y', cy - 5.5);
+        img.setAttribute('width', 4.6);
+        img.setAttribute('height', 4.6);
+        img.setAttribute('href', url);
+        img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        const title = document.createElementNS(SVG_NS, 'title');
+        title.textContent = nation.name;
+        img.appendChild(title);
+        homeRegions.appendChild(img);
+        homeRegions.appendChild(frame);
     }
     applyRegionsVisibility();
 }
@@ -1361,7 +1374,6 @@ function buildNations(flagUrls) {
 function applyRegionsVisibility() {
     const on = Boolean(!regionsToggle || regionsToggle.checked);
     if (homeRegions) homeRegions.classList.toggle('d-none', !on);
-    if (homeNations) homeNations.classList.toggle('d-none', !on);
     if (homeView) homeView.classList.toggle('regions-off', !on);
 }
 
