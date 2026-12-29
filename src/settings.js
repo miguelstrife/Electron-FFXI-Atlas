@@ -62,6 +62,12 @@ function effectiveMapsDir(settings, defaultMapsDir) {
 // When the file is not in the effective folder, falls back to the
 // same file in the default folder, and finally to the default
 // folder's no_map.png so callers always get a real placeholder.
+//
+// One naming quirk of the map packs (issue #70): several zones the
+// data treats as single-map ship their only file with a `_1`
+// suffix (ro_maeve_1.png, the_sanctuary_of_zi_tah_1.png), so when
+// the exact name is missing the `_1` variant is tried before
+// giving up to the placeholder.
 function resolveMapFile(settings, defaultMapsDir, fileName) {
   if (typeof fileName !== 'string' || path.basename(fileName) !== fileName
       || !fileName.toLowerCase().endsWith('.png')) {
@@ -69,7 +75,12 @@ function resolveMapFile(settings, defaultMapsDir, fileName) {
   }
   const fromDir = (dir) => {
     const candidate = path.join(dir, fileName);
-    return fs.existsSync(candidate) ? candidate : null;
+    if (fs.existsSync(candidate)) return candidate;
+    if (!/_\d+\.png$/i.test(fileName)) {
+      const numbered = path.join(dir, fileName.replace(/\.png$/i, '_1.png'));
+      if (fs.existsSync(numbered)) return numbered;
+    }
+    return null;
   };
   return fromDir(effectiveMapsDir(settings, defaultMapsDir))
     || fromDir(defaultMapsDir)

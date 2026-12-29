@@ -74,3 +74,20 @@ test('resolveMapFile rejects traversal and non-png names', () => {
   assert.equal(resolveMapFile(settings, defaultDir, ''), null);
   assert.equal(resolveMapFile(settings, defaultDir, null), null);
 });
+
+test('resolveMapFile tries the _1 pack naming before the placeholder (issue #70)', () => {
+  const { defaultDir, customDir } = makeDirs();
+  fs.writeFileSync(path.join(customDir, 'ro_maeve_1.png'), 'numbered');
+  fs.writeFileSync(path.join(customDir, 'exact.png'), 'exact');
+  fs.writeFileSync(path.join(customDir, 'exact_1.png'), 'numbered-exact');
+  const settings = { mapsDir: customDir };
+  // Only the _1 variant exists: it wins over the placeholder.
+  assert.equal(resolveMapFile(settings, defaultDir, 'ro_maeve.png'),
+    path.join(customDir, 'ro_maeve_1.png'));
+  // Both exist: the exact name wins.
+  assert.equal(resolveMapFile(settings, defaultDir, 'exact.png'),
+    path.join(customDir, 'exact.png'));
+  // An already-numbered name gets no extra _1: placeholder.
+  assert.equal(resolveMapFile(settings, defaultDir, 'missing_2.png'),
+    path.join(defaultDir, 'no_map.png'));
+});

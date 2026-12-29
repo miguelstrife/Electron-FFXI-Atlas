@@ -2279,9 +2279,13 @@ async function initialize() {
         zoneDatalist.appendChild(option);
     });
 
-    // Load map and player assets
-    const mapTexture = await loadMapTexture(No_Map);
-    mapSprite = new PIXI.Sprite(mapTexture);
+    // Load map and player assets. The sprite starts EMPTY (issue
+    // #70): starting it on the no-map placeholder made the first
+    // zone selection flash a bogus NO MAP until the real texture
+    // landed. The placeholder is still preloaded into the texture
+    // cache so a genuinely missing map falls back instantly.
+    loadMapTexture(No_Map).catch(() => {});
+    mapSprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
     mapSprite.zIndex = 0; // Set map to be at the bottom layer
     mapContainer.addChild(mapSprite);
 
