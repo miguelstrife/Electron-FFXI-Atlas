@@ -32,6 +32,19 @@ const ALLOWED_PATH_ROOTS = [
   'data',
 ];
 
+// macOS (issue #66): the system About panel reads the running
+// bundle, which in unpackaged runs is Electron itself — so it showed
+// Electron's name and version instead of the app's. Pin the panel to
+// the app's own name and version; `version: ''` hides the separate
+// build-number line so only the app version is shown.
+if (process.platform === 'darwin') {
+  app.setAboutPanelOptions({
+    applicationName: 'FFXI Atlas',
+    applicationVersion: app.getVersion(),
+    version: '',
+  });
+}
+
 // User settings (issue #51), loaded when the app is ready.
 let settings = { mapsDir: null };
 let mainWindow = null;
@@ -216,6 +229,10 @@ ipcMain.handle('atlas:save-layout', async (_event, layout) => {
   }
 });
 
+// The app's own version (issue #66), shown as an always-visible
+// label in the toolbar so support reports can quote it.
+ipcMain.handle('atlas:get-version', () => app.getVersion());
+
 // Resolves a resource path for the renderer after validating it stays
 // inside the allowed roots; rejects traversal outside them (#12).
 ipcMain.handle('atlas:resolve-path', (_event, relativePath) => {
@@ -242,6 +259,11 @@ const createWindow = () => {
   const win = new BrowserWindow({
     width: 1550,
     height: 1080,
+    // App icon (issue #66): without it the window/taskbar showed
+    // Electron's default icon. Packaged builds take the icon from the
+    // bundle (forge.config.js packagerConfig.icon); this covers
+    // Windows/Linux window chrome in any run.
+    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -256,6 +278,16 @@ const createWindow = () => {
 
   mainWindow = win;
   buildMenu(win);
+  // macOS ignores the window icon; the Dock takes the bundle's .icns
+  // in packaged builds, but unpackaged runs would show Electron's
+  // icon — set it explicitly there (issue #66).
+  if (process.platform === 'darwin' && app.dock) {
+    try {
+      app.dock.setIcon(path.join(__dirname, '..', 'assets', 'icon.png'));
+    } catch {
+      // Best-effort: a missing icon file must not break startup.
+    }
+  }
   win.loadFile(path.join(__dirname, 'renderer.html'));
   return win;
 }

@@ -1746,6 +1746,18 @@ function setupViewControls() {
         }).catch(() => { /* keep the mirrored layout */ });
     }
 
+    // Always-visible app version (issue #66): support reports kept
+    // arriving without it, and the About panels are clicks away (on
+    // macOS the system one even showed Electron's version).
+    const appVersionEl = document.getElementById('app-version');
+    if (appVersionEl && window.ffxiAtlas && window.ffxiAtlas.getVersion) {
+        window.ffxiAtlas.getVersion().then((version) => {
+            if (version) {
+                appVersionEl.textContent = `v${version}`;
+            }
+        }).catch(() => { /* the label just stays empty */ });
+    }
+
     document.querySelectorAll('.panel-toggle').forEach((toggle) => {
         toggle.addEventListener('click', () => {
             const panel = toggle.getAttribute('data-panel');
