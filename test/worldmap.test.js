@@ -53,3 +53,31 @@ test('rectangles are clamped to the image edges instead of dropped', () => {
   assert.equal(spot.y, 0);
   assert.equal(spot.h, 5);
 });
+
+test('regions are sanitized: valid kept, malformed dropped, defaults applied', () => {
+  const store = createStore({
+    image: 'assets/world-map.png',
+    hotspots: [{ zoneId: 100, name: 'ok', x: 10, y: 10, w: 5, h: 5 }],
+    regions: [
+      { name: 'Ronfaure', label: [34.5, 35.5], color: '#6ebe6e', polygon: [[25, 25], [40, 26], [39, 40]] },
+      { name: 'NoLabel', polygon: [[0, 0], [10, 0], [10, 10]] },
+      { name: 'BadColor', color: 'green', polygon: [[0, 0], [10, 0], [10, 10]] },
+      { name: 'TooFewPoints', polygon: [[0, 0], [10, 10]] },
+      { name: 'BadPoint', polygon: [[0, 0], [10, 0], ['x', 5]] },
+      { name: '', polygon: [[0, 0], [10, 0], [10, 10]] },
+      'garbage',
+    ],
+  });
+  assert.equal(store.regions.length, 3);
+  assert.equal(store.regions[0].name, 'Ronfaure');
+  assert.deepEqual(store.regions[0].label, [34.5, 35.5]);
+  // Missing label falls back to the polygon centroid.
+  assert.deepEqual(store.regions[1].label, [20 / 3, 10 / 3]);
+  // Invalid color falls back to the neutral grey.
+  assert.equal(store.regions[2].color, '#888888');
+});
+
+test('a store without regions still works and reports none', () => {
+  const store = createStore(GOOD);
+  assert.deepEqual(store.regions, []);
+});

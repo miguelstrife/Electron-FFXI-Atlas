@@ -18,6 +18,16 @@
  * lies inside the image with a positive size; rectangles are
  * clamped to the image edges rather than dropped when they only
  * slightly overflow.
+ *
+ * The file may also carry `regions`: the conquest regions drawn on
+ * the home screen like a political map (issue #61 follow-up), each
+ * `{ "name", "label": [x, y], "color": "#rrggbb",
+ *    "polygon": [[x, y], ...] }` in the same percentages. Regions
+ * are purely visual — hovering one highlights it and shows its
+ * name; the zone hotspots stay the clickable layer. A region is
+ * usable with a name and a polygon of at least 3 in-range points;
+ * a missing label falls back to the polygon's centroid and a
+ * missing/invalid color to a neutral grey.
  */
 
 (function (global) {
@@ -45,9 +55,46 @@
     };
   }
 
+  function sanitizePoint(raw) {
+    if (!Array.isArray(raw) || raw.length !== 2) return null;
+    if (!raw.every(isFiniteNumber)) return null;
+    return [
+      Math.min(100, Math.max(0, raw[0])),
+      Math.min(100, Math.max(0, raw[1])),
+    ];
+  }
+
+  function sanitizeRegion(raw) {
+    if (raw === null || typeof raw !== 'object') return null;
+    if (typeof raw.name !== 'string' || raw.name.trim().length === 0) return null;
+    if (!Array.isArray(raw.polygon) || raw.polygon.length < 3) return null;
+    const polygon = [];
+    for (const point of raw.polygon) {
+      const clean = sanitizePoint(point);
+      if (!clean) return null;
+      polygon.push(clean);
+    }
+    let label = sanitizePoint(raw.label);
+    if (!label) {
+      let x = 0;
+      let y = 0;
+      for (const point of polygon) { x += point[0]; y += point[1]; }
+      label = [x / polygon.length, y / polygon.length];
+    }
+    return {
+      name: raw.name.trim().slice(0, 40),
+      label,
+      color: typeof raw.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.color.trim())
+        ? raw.color.trim()
+        : '#888888',
+      polygon,
+    };
+  }
+
   function createStore(raw) {
     let image = null;
     const hotspots = [];
+    const regions = [];
     if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
       if (typeof raw.image === 'string' && raw.image.trim().length > 0) {
         image = raw.image.trim();
@@ -61,11 +108,18 @@
           hotspots.push(clean);
         }
       }
+      if (Array.isArray(raw.regions)) {
+        for (const entry of raw.regions) {
+          const clean = sanitizeRegion(entry);
+          if (clean) regions.push(clean);
+        }
+      }
     }
     return {
       available: image !== null && hotspots.length > 0,
       image,
       hotspots,
+      regions,
       /** The hotspot for one zone, or null when it has none. */
       forZone(zoneId) {
         return hotspots.find((h) => h.zoneId === Number(zoneId)) || null;
@@ -73,7 +127,7 @@
     };
   }
 
-  const api = { createStore, sanitizeHotspot };
+  const api = { createStore, sanitizeHotspot, sanitizeRegion };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AtlasWorldMap = api;
 })(typeof window !== 'undefined' ? window : globalThis);

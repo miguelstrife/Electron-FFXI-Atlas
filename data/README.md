@@ -151,6 +151,17 @@ the client's world view at that zoom — Pashhow Marshlands and
 Rolanberry Fields are placed by inference from their neighbours
 (the Derfland region point and Jeuno) and may need a nudge.
 
+The file also carries `regions`: the conquest regions drawn over
+the home screen like a political map — `{ "name", "label": [x, y],
+"color": "#rrggbb", "polygon": [[x, y], ...] }`, same percentage
+space. Each region is tinted with its color, its name sits where
+the game puts its region icon, and hovering a region strengthens
+its tint (the **Regions** toolbar switch toggles the layer). The
+polygons are hand-drawn approximations of each region's
+territory; adjust a vertex here when a border sits wrong.
+Regions are purely visual — the zone hotspots stay the
+clickable layer.
+
 The artwork itself is **not** generated here: it is the game's
 own world map (texture `menumap conquest` in the retail client's
 `ROM/17/23.DAT`, 512×512 DXT3), extracted from the project

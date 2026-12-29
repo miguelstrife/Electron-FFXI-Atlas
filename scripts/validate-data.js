@@ -395,6 +395,43 @@ function validateWorldMap(data, zonesData) {
       errors.push(`${where} (zone ${spot.zoneId}): rectangle overflows the image vertically`);
     }
   });
+  // Regions (issue #61 follow-up) are optional, but when present
+  // they must be drawable: a name and a polygon of >= 3 points in
+  // range; label and color, when given, must be well-formed.
+  if (data.regions !== undefined) {
+    if (!Array.isArray(data.regions)) {
+      errors.push('world map regions must be an array');
+    } else {
+      data.regions.forEach((region, i) => {
+        const where = `world map regions[${i}]`;
+        if (region === null || typeof region !== 'object') {
+          errors.push(`${where}: region must be an object`);
+          return;
+        }
+        if (typeof region.name !== 'string' || region.name.length === 0) {
+          errors.push(`${where}: name must be a non-empty string`);
+        }
+        if (region.color !== undefined
+          && (typeof region.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(region.color))) {
+          errors.push(`${where} (${region.name}): color must be a #rrggbb string`);
+        }
+        if (region.label !== undefined) {
+          const ok = Array.isArray(region.label) && region.label.length === 2
+            && region.label.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+          if (!ok) errors.push(`${where} (${region.name}): label must be an [x, y] pair in 0..100`);
+        }
+        if (!Array.isArray(region.polygon) || region.polygon.length < 3) {
+          errors.push(`${where} (${region.name}): polygon must have at least 3 points`);
+          return;
+        }
+        region.polygon.forEach((point, j) => {
+          const ok = Array.isArray(point) && point.length === 2
+            && point.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+          if (!ok) errors.push(`${where} (${region.name}): polygon[${j}] must be an [x, y] pair in 0..100`);
+        });
+      });
+    }
+  }
   return errors;
 }
 
@@ -518,7 +555,7 @@ function main() {
       }
       process.exit(1);
     }
-    console.log(`validate-data: ${worldMapFile} OK (${worldMap.hotspots.length} hotspots)`);
+    console.log(`validate-data: ${worldMapFile} OK (${worldMap.hotspots.length} hotspots${Array.isArray(worldMap.regions) ? `, ${worldMap.regions.length} regions` : ''})`);
   }
 }
 

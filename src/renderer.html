@@ -254,6 +254,36 @@
         .home-hotspot:hover .hotspot-label, .home-hotspot:focus-visible .hotspot-label {
             display: block;
         }
+        /* Conquest regions on the home screen (issue #61 follow-up):
+           an SVG layer between the artwork and the hotspot buttons,
+           drawn like a political map. Hovering a region strengthens
+           its tint, like the game's world-map view; the labels sit
+           where the game puts its region icons. */
+        #home-regions {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .region-poly {
+            fill-opacity: 0.20;
+            stroke-opacity: 0.9;
+            stroke-width: 0.35;
+            transition: fill-opacity 0.15s ease-in-out;
+        }
+        .region-poly:hover {
+            fill-opacity: 0.48;
+        }
+        .region-label {
+            font-size: 1.9px;
+            font-weight: 700;
+            fill: #1c2a5e;
+            paint-order: stroke;
+            stroke: rgba(255, 250, 230, 0.85);
+            stroke-width: 0.45px;
+            text-anchor: middle;
+            pointer-events: none;
+        }
         .map-thumb-wrapper {
             position: relative;
         }
@@ -305,6 +335,13 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="nms-toggle" checked>
                     <label class="form-check-label" for="nms-toggle" title="Show Notorious Monster spawn points and areas on the map. Click a marker or a panel row to focus a single NM.">NMs</label>
                 </div>
+                <!-- World-map regions (issue #61 follow-up): only
+                     affects the home screen, so it stays hidden
+                     until the home screen itself is available. -->
+                <div class="form-check form-switch m-0 d-none" id="regions-switch-wrap">
+                    <input class="form-check-input" type="checkbox" role="switch" id="regions-toggle" checked>
+                    <label class="form-check-label" for="regions-toggle" title="Show the conquest regions on the world-map home screen, like a political map. Hover a region to highlight it.">Regions</label>
+                </div>
                 <div class="d-flex align-items-center gap-2 ms-auto">
                     <!-- World-map home screen (issue #61) -->
                     <button type="button" class="btn btn-outline-secondary d-none" id="home-btn" title="Show the world map of Vana'diel">Home</button>
@@ -341,6 +378,7 @@
                 <div id="home-view" class="d-none">
                     <div class="world-map-wrapper shadow-sm">
                         <img id="world-map-img" alt="Map of Vana'diel">
+                        <svg id="home-regions" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
                         <div id="home-hotspots"></div>
                     </div>
                 </div>

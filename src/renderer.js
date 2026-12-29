@@ -122,6 +122,9 @@ const navForwardBtn = document.getElementById('nav-forward-btn');
 const homeBtn = document.getElementById('home-btn');
 const homeView = document.getElementById('home-view');
 const homeHotspots = document.getElementById('home-hotspots');
+const homeRegions = document.getElementById('home-regions');
+const regionsToggle = document.getElementById('regions-toggle');
+const regionsSwitchWrap = document.getElementById('regions-switch-wrap');
 const worldMapImg = document.getElementById('world-map-img');
 const zoomInBtn = document.getElementById('zoom-in-btn');
 const zoomOutBtn = document.getElementById('zoom-out-btn');
@@ -1305,6 +1308,37 @@ function buildHotspots() {
 }
 
 /**
+ * Draws the conquest regions over the world-map artwork (issue #61
+ * follow-up): tinted polygons like a political map, with the region
+ * name where the game puts its region icon. Purely visual — the
+ * SVG layer sits under the hotspot buttons, and hovering a polygon
+ * strengthens its tint (CSS). The Regions switch toggles the layer.
+ */
+function buildRegions() {
+    if (!homeRegions || !worldMapStore || !worldMapStore.available) return;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    homeRegions.innerHTML = '';
+    for (const region of worldMapStore.regions) {
+        const poly = document.createElementNS(SVG_NS, 'polygon');
+        poly.setAttribute('points', region.polygon.map((p) => `${p[0]},${p[1]}`).join(' '));
+        poly.setAttribute('class', 'region-poly');
+        poly.style.fill = region.color;
+        poly.style.stroke = region.color;
+        const title = document.createElementNS(SVG_NS, 'title');
+        title.textContent = region.name;
+        poly.appendChild(title);
+        homeRegions.appendChild(poly);
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', region.label[0]);
+        label.setAttribute('y', region.label[1]);
+        label.setAttribute('class', 'region-label');
+        label.textContent = region.name;
+        homeRegions.appendChild(label);
+    }
+    homeRegions.classList.toggle('d-none', Boolean(regionsToggle && !regionsToggle.checked));
+}
+
+/**
  * Jumps to an NM chosen in the search (issue #45): loads its zone
  * and its own map and focuses it. A cross-zone jump mirrors manual
  * zone selection — live tracking turns off (and follow with it);
@@ -2247,9 +2281,18 @@ async function initialize() {
         if (worldMapStore.available && worldMap && worldMap.imageUrl) {
             worldMapImg.src = worldMap.imageUrl;
             buildHotspots();
+            buildRegions();
             if (homeBtn) {
                 homeBtn.classList.remove('d-none');
                 homeBtn.addEventListener('click', goHome);
+            }
+            if (worldMapStore.regions.length > 0 && regionsSwitchWrap && regionsToggle) {
+                regionsSwitchWrap.classList.remove('d-none');
+                regionsToggle.addEventListener('change', () => {
+                    if (homeRegions) {
+                        homeRegions.classList.toggle('d-none', !regionsToggle.checked);
+                    }
+                });
             }
             // The app opens on the world map; it is the bottom
             // entry of the navigation history (issue #60).
