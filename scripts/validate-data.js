@@ -396,8 +396,10 @@ function validateWorldMap(data, zonesData) {
     }
   });
   // Regions (issue #61 follow-up) are optional, but when present
-  // they must be drawable: a name and a polygon of >= 3 points in
-  // range; label and color, when given, must be well-formed.
+  // each needs a name and an in-range label point; the color, when
+  // given, must be #rrggbb. A hotspot's `region`, when given, must
+  // name one of them (it drives the hotspot outline color).
+  const regionNames = new Set();
   if (data.regions !== undefined) {
     if (!Array.isArray(data.regions)) {
       errors.push('world map regions must be an array');
@@ -410,41 +412,28 @@ function validateWorldMap(data, zonesData) {
         }
         if (typeof region.name !== 'string' || region.name.length === 0) {
           errors.push(`${where}: name must be a non-empty string`);
+        } else {
+          regionNames.add(region.name);
         }
         if (region.color !== undefined
           && (typeof region.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(region.color))) {
           errors.push(`${where} (${region.name}): color must be a #rrggbb string`);
         }
-        if (region.label !== undefined) {
-          const ok = Array.isArray(region.label) && region.label.length === 2
-            && region.label.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
-          if (!ok) errors.push(`${where} (${region.name}): label must be an [x, y] pair in 0..100`);
-        }
-        const checkPolygon = (polygon, what) => {
-          if (!Array.isArray(polygon) || polygon.length < 3) {
-            errors.push(`${where} (${region.name}): ${what} must have at least 3 points`);
-            return;
-          }
-          polygon.forEach((point, j) => {
-            const ok = Array.isArray(point) && point.length === 2
-              && point.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
-            if (!ok) errors.push(`${where} (${region.name}): ${what}[${j}] must be an [x, y] pair in 0..100`);
-          });
-        };
-        let pieces = 0;
-        if (region.polygon !== undefined) { checkPolygon(region.polygon, 'polygon'); pieces += 1; }
-        if (region.polygons !== undefined) {
-          if (!Array.isArray(region.polygons) || region.polygons.length === 0) {
-            errors.push(`${where} (${region.name}): polygons must be a non-empty array`);
-          } else {
-            region.polygons.forEach((polygon, j) => { checkPolygon(polygon, `polygons[${j}]`); pieces += 1; });
-          }
-        }
-        if (region.polygon === undefined && region.polygons === undefined) {
-          errors.push(`${where} (${region.name}): region needs a polygon or polygons`);
+        const labelOk = Array.isArray(region.label) && region.label.length === 2
+          && region.label.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+        if (!labelOk) {
+          errors.push(`${where} (${region.name}): label must be an [x, y] pair in 0..100`);
         }
       });
     }
+  }
+  if (regionNames.size > 0) {
+    data.hotspots.forEach((spot, i) => {
+      if (spot && typeof spot === 'object' && spot.region !== undefined
+        && !regionNames.has(spot.region)) {
+        errors.push(`world map hotspots[${i}] (zone ${spot.zoneId}): region "${spot.region}" is not in regions`);
+      }
+    });
   }
   return errors;
 }

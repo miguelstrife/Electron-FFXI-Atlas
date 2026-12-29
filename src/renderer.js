@@ -1280,7 +1280,9 @@ function buildHotspots() {
         btn.style.top = `${spot.y}%`;
         btn.style.width = `${spot.w}%`;
         btn.style.height = `${spot.h}%`;
-        btn.title = label;
+        const regionColor = spot.region ? worldMapStore.regionColor(spot.region) : null;
+        if (regionColor) btn.style.setProperty('--region-color', regionColor);
+        btn.title = spot.region ? `${label} (${spot.region})` : label;
         const dot = document.createElement('span');
         dot.className = 'hotspot-dot';
         btn.appendChild(dot);
@@ -1308,28 +1310,18 @@ function buildHotspots() {
 }
 
 /**
- * Draws the conquest regions over the world-map artwork (issue #61
- * follow-up): tinted polygons like a political map, with the region
- * name where the game puts its region icon. Purely visual — the
- * SVG layer sits under the hotspot buttons, and hovering a polygon
- * strengthens its tint (CSS). The Regions switch toggles the layer.
+ * Prints the conquest region names over the world-map artwork
+ * (issue #61 follow-up), where the game puts its region icons.
+ * The regions' colors live on the zone hotspots' outlines (see
+ * buildHotspots); this SVG layer is text only. The Regions switch
+ * toggles the labels here and the outlines via a class on the
+ * home view.
  */
 function buildRegions() {
     if (!homeRegions || !worldMapStore || !worldMapStore.available) return;
     const SVG_NS = 'http://www.w3.org/2000/svg';
     homeRegions.innerHTML = '';
     for (const region of worldMapStore.regions) {
-        for (const polygon of region.polygons) {
-            const poly = document.createElementNS(SVG_NS, 'polygon');
-            poly.setAttribute('points', polygon.map((p) => `${p[0]},${p[1]}`).join(' '));
-            poly.setAttribute('class', 'region-poly');
-            poly.style.fill = region.color;
-            poly.style.stroke = region.color;
-            const title = document.createElementNS(SVG_NS, 'title');
-            title.textContent = region.name;
-            poly.appendChild(title);
-            homeRegions.appendChild(poly);
-        }
         const label = document.createElementNS(SVG_NS, 'text');
         label.setAttribute('x', region.label[0]);
         label.setAttribute('y', region.label[1]);
@@ -1337,7 +1329,14 @@ function buildRegions() {
         label.textContent = region.name;
         homeRegions.appendChild(label);
     }
-    homeRegions.classList.toggle('d-none', Boolean(regionsToggle && !regionsToggle.checked));
+    applyRegionsVisibility();
+}
+
+/** Shows or hides the region names + hotspot region outlines. */
+function applyRegionsVisibility() {
+    const on = Boolean(!regionsToggle || regionsToggle.checked);
+    if (homeRegions) homeRegions.classList.toggle('d-none', !on);
+    if (homeView) homeView.classList.toggle('regions-off', !on);
 }
 
 /**
@@ -2290,11 +2289,7 @@ async function initialize() {
             }
             if (worldMapStore.regions.length > 0 && regionsSwitchWrap && regionsToggle) {
                 regionsSwitchWrap.classList.remove('d-none');
-                regionsToggle.addEventListener('change', () => {
-                    if (homeRegions) {
-                        homeRegions.classList.toggle('d-none', !regionsToggle.checked);
-                    }
-                });
+                regionsToggle.addEventListener('change', applyRegionsVisibility);
             }
             // The app opens on the world map; it is the bottom
             // entry of the navigation history (issue #60).

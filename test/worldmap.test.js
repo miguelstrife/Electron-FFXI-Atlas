@@ -59,45 +59,35 @@ test('regions are sanitized: valid kept, malformed dropped, defaults applied', (
     image: 'assets/world-map.png',
     hotspots: [{ zoneId: 100, name: 'ok', x: 10, y: 10, w: 5, h: 5 }],
     regions: [
-      { name: 'Ronfaure', label: [34.5, 35.5], color: '#6ebe6e', polygon: [[25, 25], [40, 26], [39, 40]] },
-      { name: 'NoLabel', polygon: [[0, 0], [10, 0], [10, 10]] },
-      { name: 'BadColor', color: 'green', polygon: [[0, 0], [10, 0], [10, 10]] },
-      { name: 'TooFewPoints', polygon: [[0, 0], [10, 10]] },
-      { name: 'BadPoint', polygon: [[0, 0], [10, 0], ['x', 5]] },
-      { name: '', polygon: [[0, 0], [10, 0], [10, 10]] },
+      { name: 'Ronfaure', label: [34.5, 35.5], color: '#6ebe6e' },
+      { name: 'BadColor', label: [10, 10], color: 'green' },
+      { name: 'NoLabel', color: '#123456' },
+      { name: 'BadLabel', label: [140, 10] },
+      { name: '', label: [1, 1] },
       'garbage',
     ],
   });
   assert.equal(store.regions.length, 3);
   assert.equal(store.regions[0].name, 'Ronfaure');
   assert.deepEqual(store.regions[0].label, [34.5, 35.5]);
-  // Missing label falls back to the polygon centroid.
-  assert.deepEqual(store.regions[1].label, [20 / 3, 10 / 3]);
   // Invalid color falls back to the neutral grey.
-  assert.equal(store.regions[2].color, '#888888');
+  assert.equal(store.regions[1].color, '#888888');
+  // An out-of-range label is clamped to the image edge, not dropped.
+  assert.deepEqual(store.regions[2].label, [100, 10]);
+  assert.equal(store.regionColor('Ronfaure'), '#6ebe6e');
+  assert.equal(store.regionColor('Nowhere'), null);
 });
 
-test('a store without regions still works and reports none', () => {
-  const store = createStore(GOOD);
-  assert.deepEqual(store.regions, []);
-});
-
-test('a region can be made of several polygons (island chains)', () => {
+test('hotspots keep their region name; a store without regions still works', () => {
   const store = createStore({
     image: 'assets/world-map.png',
-    hotspots: [{ zoneId: 100, name: 'ok', x: 10, y: 10, w: 5, h: 5 }],
-    regions: [
-      {
-        name: 'Tavnazian Archipelago',
-        polygons: [
-          [[10, 43], [16, 43], [15, 48]],
-          [[5, 34], [10, 35], [8, 44]],
-          [[0, 0], [1, 1]],
-        ],
-      },
+    hotspots: [
+      { zoneId: 100, name: 'a', region: 'Ronfaure', x: 10, y: 10, w: 5, h: 5 },
+      { zoneId: 101, name: 'b', x: 20, y: 20, w: 5, h: 5 },
     ],
   });
-  assert.equal(store.regions.length, 1);
-  // The malformed third piece is dropped; the two valid ones stay.
-  assert.equal(store.regions[0].polygons.length, 2);
+  assert.equal(store.forZone(100).region, 'Ronfaure');
+  assert.equal(store.forZone(101).region, null);
+  assert.deepEqual(store.regions, []);
+  assert.deepEqual(createStore(GOOD).regions, []);
 });
