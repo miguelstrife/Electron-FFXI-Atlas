@@ -154,13 +154,14 @@ Rolanberry Fields are placed by inference from their neighbours
 The file also carries `regions`: the conquest regions drawn over
 the home screen like a political map — `{ "name", "label": [x, y],
 "color": "#rrggbb", "polygon": [[x, y], ...] }`, same percentage
-space. Each region is tinted with its color, its name sits where
-the game puts its region icon, and hovering a region strengthens
-its tint (the **Regions** toolbar switch toggles the layer). The
-polygons are hand-drawn approximations of each region's
-territory; adjust a vertex here when a border sits wrong.
-Regions are purely visual — the zone hotspots stay the
-clickable layer.
+space; a region made of several land pieces (island chains) uses
+`"polygons": [ ... ]` instead. Each region is tinted with its
+color, its name sits where the game puts its region icon, and
+hovering a region strengthens its tint (the **Regions** toolbar
+switch toggles the layer). The borders are hand-traced along the
+artwork's own coastlines and the border lines the parchment
+draws; adjust a vertex here when a border sits wrong. Regions
+are purely visual — the zone hotspots stay the clickable layer.
 
 The artwork itself is **not** generated here: it is the game's
 own world map (texture `menumap conquest` in the retail client's

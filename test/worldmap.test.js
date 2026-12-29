@@ -81,3 +81,23 @@ test('a store without regions still works and reports none', () => {
   const store = createStore(GOOD);
   assert.deepEqual(store.regions, []);
 });
+
+test('a region can be made of several polygons (island chains)', () => {
+  const store = createStore({
+    image: 'assets/world-map.png',
+    hotspots: [{ zoneId: 100, name: 'ok', x: 10, y: 10, w: 5, h: 5 }],
+    regions: [
+      {
+        name: 'Tavnazian Archipelago',
+        polygons: [
+          [[10, 43], [16, 43], [15, 48]],
+          [[5, 34], [10, 35], [8, 44]],
+          [[0, 0], [1, 1]],
+        ],
+      },
+    ],
+  });
+  assert.equal(store.regions.length, 1);
+  // The malformed third piece is dropped; the two valid ones stay.
+  assert.equal(store.regions[0].polygons.length, 2);
+});

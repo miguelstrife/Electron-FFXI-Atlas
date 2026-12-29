@@ -420,15 +420,29 @@ function validateWorldMap(data, zonesData) {
             && region.label.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
           if (!ok) errors.push(`${where} (${region.name}): label must be an [x, y] pair in 0..100`);
         }
-        if (!Array.isArray(region.polygon) || region.polygon.length < 3) {
-          errors.push(`${where} (${region.name}): polygon must have at least 3 points`);
-          return;
+        const checkPolygon = (polygon, what) => {
+          if (!Array.isArray(polygon) || polygon.length < 3) {
+            errors.push(`${where} (${region.name}): ${what} must have at least 3 points`);
+            return;
+          }
+          polygon.forEach((point, j) => {
+            const ok = Array.isArray(point) && point.length === 2
+              && point.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+            if (!ok) errors.push(`${where} (${region.name}): ${what}[${j}] must be an [x, y] pair in 0..100`);
+          });
+        };
+        let pieces = 0;
+        if (region.polygon !== undefined) { checkPolygon(region.polygon, 'polygon'); pieces += 1; }
+        if (region.polygons !== undefined) {
+          if (!Array.isArray(region.polygons) || region.polygons.length === 0) {
+            errors.push(`${where} (${region.name}): polygons must be a non-empty array`);
+          } else {
+            region.polygons.forEach((polygon, j) => { checkPolygon(polygon, `polygons[${j}]`); pieces += 1; });
+          }
         }
-        region.polygon.forEach((point, j) => {
-          const ok = Array.isArray(point) && point.length === 2
-            && point.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
-          if (!ok) errors.push(`${where} (${region.name}): polygon[${j}] must be an [x, y] pair in 0..100`);
-        });
+        if (region.polygon === undefined && region.polygons === undefined) {
+          errors.push(`${where} (${region.name}): region needs a polygon or polygons`);
+        }
       });
     }
   }

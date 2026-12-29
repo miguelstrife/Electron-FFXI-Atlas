@@ -22,12 +22,14 @@
  * The file may also carry `regions`: the conquest regions drawn on
  * the home screen like a political map (issue #61 follow-up), each
  * `{ "name", "label": [x, y], "color": "#rrggbb",
- *    "polygon": [[x, y], ...] }` in the same percentages. Regions
- * are purely visual — hovering one highlights it and shows its
- * name; the zone hotspots stay the clickable layer. A region is
- * usable with a name and a polygon of at least 3 in-range points;
- * a missing label falls back to the polygon's centroid and a
- * missing/invalid color to a neutral grey.
+ *    "polygon": [[x, y], ...] }` in the same percentages — or
+ * `"polygons": [ [[x, y], ...], ... ]` for a region made of
+ * several land pieces (island chains). Regions are purely visual —
+ * hovering one highlights it and shows its name; the zone hotspots
+ * stay the clickable layer. A region is usable with a name and at
+ * least one polygon of at least 3 in-range points; a missing label
+ * falls back to the first polygon's centroid and a missing/invalid
+ * color to a neutral grey.
  */
 
 (function (global) {
@@ -64,22 +66,36 @@
     ];
   }
 
-  function sanitizeRegion(raw) {
-    if (raw === null || typeof raw !== 'object') return null;
-    if (typeof raw.name !== 'string' || raw.name.trim().length === 0) return null;
-    if (!Array.isArray(raw.polygon) || raw.polygon.length < 3) return null;
+  function sanitizePolygon(raw) {
+    if (!Array.isArray(raw) || raw.length < 3) return null;
     const polygon = [];
-    for (const point of raw.polygon) {
+    for (const point of raw) {
       const clean = sanitizePoint(point);
       if (!clean) return null;
       polygon.push(clean);
     }
+    return polygon;
+  }
+
+  function sanitizeRegion(raw) {
+    if (raw === null || typeof raw !== 'object') return null;
+    if (typeof raw.name !== 'string' || raw.name.trim().length === 0) return null;
+    const polygons = [];
+    if (Array.isArray(raw.polygons)) {
+      for (const entry of raw.polygons) {
+        const clean = sanitizePolygon(entry);
+        if (clean) polygons.push(clean);
+      }
+    }
+    const single = sanitizePolygon(raw.polygon);
+    if (single) polygons.push(single);
+    if (polygons.length === 0) return null;
     let label = sanitizePoint(raw.label);
     if (!label) {
       let x = 0;
       let y = 0;
-      for (const point of polygon) { x += point[0]; y += point[1]; }
-      label = [x / polygon.length, y / polygon.length];
+      for (const point of polygons[0]) { x += point[0]; y += point[1]; }
+      label = [x / polygons[0].length, y / polygons[0].length];
     }
     return {
       name: raw.name.trim().slice(0, 40),
@@ -87,7 +103,7 @@
       color: typeof raw.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.color.trim())
         ? raw.color.trim()
         : '#888888',
-      polygon,
+      polygons,
     };
   }
 

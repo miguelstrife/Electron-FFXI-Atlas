@@ -1319,15 +1319,17 @@ function buildRegions() {
     const SVG_NS = 'http://www.w3.org/2000/svg';
     homeRegions.innerHTML = '';
     for (const region of worldMapStore.regions) {
-        const poly = document.createElementNS(SVG_NS, 'polygon');
-        poly.setAttribute('points', region.polygon.map((p) => `${p[0]},${p[1]}`).join(' '));
-        poly.setAttribute('class', 'region-poly');
-        poly.style.fill = region.color;
-        poly.style.stroke = region.color;
-        const title = document.createElementNS(SVG_NS, 'title');
-        title.textContent = region.name;
-        poly.appendChild(title);
-        homeRegions.appendChild(poly);
+        for (const polygon of region.polygons) {
+            const poly = document.createElementNS(SVG_NS, 'polygon');
+            poly.setAttribute('points', polygon.map((p) => `${p[0]},${p[1]}`).join(' '));
+            poly.setAttribute('class', 'region-poly');
+            poly.style.fill = region.color;
+            poly.style.stroke = region.color;
+            const title = document.createElementNS(SVG_NS, 'title');
+            title.textContent = region.name;
+            poly.appendChild(title);
+            homeRegions.appendChild(poly);
+        }
         const label = document.createElementNS(SVG_NS, 'text');
         label.setAttribute('x', region.label[0]);
         label.setAttribute('y', region.label[1]);
