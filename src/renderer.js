@@ -1278,6 +1278,9 @@ function buildHotspots() {
         btn.style.width = `${spot.w}%`;
         btn.style.height = `${spot.h}%`;
         btn.title = label;
+        const dot = document.createElement('span');
+        dot.className = 'hotspot-dot';
+        btn.appendChild(dot);
         const chip = document.createElement('span');
         chip.className = 'hotspot-label badge bg-primary';
         chip.textContent = label;

@@ -221,6 +221,26 @@
             background: rgba(13, 110, 253, 0.18);
             border-color: rgba(13, 110, 253, 0.65);
         }
+        /* Always-visible zone marker (issue #61 feedback): a small
+           parchment square at each hotspot's centre, like the
+           markers on the original ffxi-atlas.com region map, so the
+           clickable points can be found at a glance. */
+        .hotspot-dot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 9px;
+            height: 9px;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 252, 240, 0.9);
+            border: 1.5px solid #6d5320;
+            border-radius: 2px;
+            pointer-events: none;
+        }
+        .home-hotspot:hover .hotspot-dot, .home-hotspot:focus-visible .hotspot-dot {
+            background: #0d6efd;
+            border-color: #ffffff;
+        }
         .home-hotspot .hotspot-label {
             display: none;
             position: absolute;
