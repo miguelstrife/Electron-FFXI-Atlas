@@ -13,6 +13,17 @@ const { sanitizeTodMap } = require('./tod');
 const { sanitizeLayout } = require('./layout');
 const { pathToFileURL } = require('url');
 
+// Linux on a Wayland session: Electron's native Wayland backend
+// does not draw the application menu inside the window — it
+// exports it over D-Bus for a global-menu shell, and GNOME does
+// not render one, so File/Edit/View/Help simply vanish (and with
+// File goes the only way to set the maps folder, issue #51).
+// Force the X11 backend (XWayland) so the menu bar renders in the
+// window as it does on X11. Must run before the app is ready.
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('ozone-platform', 'x11');
+}
+
 // Start UDP listener
 require('./udp-listener');
 
