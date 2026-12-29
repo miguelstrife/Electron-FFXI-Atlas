@@ -259,6 +259,11 @@ const createWindow = () => {
   const win = new BrowserWindow({
     width: 1550,
     height: 1080,
+    // App icon (issue #66): without it the window/taskbar showed
+    // Electron's default icon. Packaged builds take the icon from the
+    // bundle (forge.config.js packagerConfig.icon); this covers
+    // Windows/Linux window chrome in any run.
+    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -273,6 +278,16 @@ const createWindow = () => {
 
   mainWindow = win;
   buildMenu(win);
+  // macOS ignores the window icon; the Dock takes the bundle's .icns
+  // in packaged builds, but unpackaged runs would show Electron's
+  // icon — set it explicitly there (issue #66).
+  if (process.platform === 'darwin' && app.dock) {
+    try {
+      app.dock.setIcon(path.join(__dirname, '..', 'assets', 'icon.png'));
+    } catch {
+      // Best-effort: a missing icon file must not break startup.
+    }
+  }
   win.loadFile(path.join(__dirname, 'renderer.html'));
   return win;
 }

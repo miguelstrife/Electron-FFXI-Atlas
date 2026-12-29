@@ -5,6 +5,11 @@ module.exports = {
   packagerConfig: {
     asar: true,
     executableName: 'ffxi-atlas',
+    // App icon (issue #66): electron-packager resolves the platform
+    // file from this base path — assets/icon.icns (macOS),
+    // assets/icon.ico (Windows), assets/icon.png (Linux). Without it
+    // every build shipped with Electron's default icon.
+    icon: './assets/icon',
     // data-future/ holds JSON the app does not use yet (see data/README.md);
     // keep it out of the packaged build, both from the app copy (this
     // ignore rule) and from extraResource below (it only copies ./data).
