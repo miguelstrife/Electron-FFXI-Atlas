@@ -124,6 +124,28 @@ regeneration. Finish with `npm run validate`: it checks the
 structure and warns when a chain or a step points at an NM that
 has no record in `nms.json`.
 
+## `world-map.json` — world-map home screen (issue #61)
+
+The hotspots for the clickable Vana'diel world map the app opens
+on: `{ "image": "assets/world-map.png", "hotspots": [...] }`,
+where each hotspot is `{ "zoneId", "name", "x", "y", "w", "h" }`
+with the rectangle in **percentages of the artwork** (top-left
+corner + size), so the hotspots hold at any display size.
+Clicking one loads that zone's first map with the same semantics
+as a zone search. Coverage is the geography the artwork actually
+draws — the Middle Lands of the base game + Zilart + Promathia
+(62 zones); Aht Urhgan, Adoulin and the Wings of the Goddess
+era variants are not on this map. Placements are approximate by
+nature: nudge a rectangle here when one sits wrong.
+
+The artwork itself is **not** generated here: it is the game's
+own world map (texture `menumap conquest` in the retail client's
+`ROM/17/23.DAT`, 512×512 DXT3), extracted from the project
+owner's installed copy and AI-upscaled to 1600×1600. It ships as
+`assets/world-map.png`; Final Fantasy XI © Square Enix. If the
+image or this file is missing, the app simply starts on the zone
+map as it did before — the home screen disables itself.
+
 ### TODs are user state, not repo data
 
 Times of death are **not** stored in this folder. The app keeps

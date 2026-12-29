@@ -345,6 +345,59 @@ function nmRangeWarnings(data, zonesData) {
   return warnings;
 }
 
+/**
+ * Structural check of the world-map home screen data (issue #61):
+ * an artwork path plus rectangular hotspots in percentages of the
+ * image, one per zone, every one pointing at a zone that exists in
+ * zonesWithMaps.json.
+ */
+function validateWorldMap(data, zonesData) {
+  const errors = [];
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    return ['world map data must be an object with image + hotspots'];
+  }
+  if (typeof data.image !== 'string' || data.image.length === 0) {
+    errors.push('world map image must be a non-empty string');
+  }
+  if (!Array.isArray(data.hotspots) || data.hotspots.length === 0) {
+    errors.push('world map hotspots must be a non-empty array');
+    return errors;
+  }
+  const seen = new Set();
+  data.hotspots.forEach((spot, i) => {
+    const where = `world map hotspots[${i}]`;
+    if (spot === null || typeof spot !== 'object') {
+      errors.push(`${where}: hotspot must be an object`);
+      return;
+    }
+    if (!Number.isInteger(spot.zoneId) || spot.zoneId <= 0) {
+      errors.push(`${where}: zoneId must be a positive integer`);
+      return;
+    }
+    if (zonesData && !zonesData[String(spot.zoneId)]) {
+      errors.push(`${where}: zone ${spot.zoneId} does not exist in zonesWithMaps.json`);
+    }
+    if (seen.has(spot.zoneId)) {
+      errors.push(`${where}: duplicate hotspot for zone ${spot.zoneId}`);
+    }
+    seen.add(spot.zoneId);
+    for (const field of ['x', 'y', 'w', 'h']) {
+      if (!isFiniteNumber(spot[field])) {
+        errors.push(`${where} (zone ${spot.zoneId}): ${field} must be a finite number`);
+      }
+    }
+    if (isFiniteNumber(spot.w) && spot.w <= 0) errors.push(`${where} (zone ${spot.zoneId}): w must be positive`);
+    if (isFiniteNumber(spot.h) && spot.h <= 0) errors.push(`${where} (zone ${spot.zoneId}): h must be positive`);
+    if (isFiniteNumber(spot.x) && isFiniteNumber(spot.w) && (spot.x < 0 || spot.x + spot.w > 100)) {
+      errors.push(`${where} (zone ${spot.zoneId}): rectangle overflows the image horizontally`);
+    }
+    if (isFiniteNumber(spot.y) && isFiniteNumber(spot.h) && (spot.y < 0 || spot.y + spot.h > 100)) {
+      errors.push(`${where} (zone ${spot.zoneId}): rectangle overflows the image vertically`);
+    }
+  });
+  return errors;
+}
+
 function main() {
   const file = process.argv[2]
     ? path.resolve(process.argv[2])
@@ -445,10 +498,32 @@ function main() {
       }
     }
   }
+
+  // World-map home screen data (issue #61) is validated alongside,
+  // when present.
+  const worldMapFile = path.join(path.dirname(file), 'world-map.json');
+  if (fs.existsSync(worldMapFile)) {
+    let worldMap;
+    try {
+      worldMap = JSON.parse(fs.readFileSync(worldMapFile, 'utf-8'));
+    } catch (err) {
+      console.error(`validate-data: cannot read/parse ${worldMapFile}: ${err.message}`);
+      process.exit(1);
+    }
+    const worldMapErrors = validateWorldMap(worldMap, data);
+    if (worldMapErrors.length > 0) {
+      console.error(`validate-data: ${worldMapFile} is INVALID (${worldMapErrors.length} problem(s)):`);
+      for (const error of worldMapErrors) {
+        console.error(`  - ${error}`);
+      }
+      process.exit(1);
+    }
+    console.log(`validate-data: ${worldMapFile} OK (${worldMap.hotspots.length} hotspots)`);
+  }
 }
 
 if (require.main === module) {
   main();
 }
 
-module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings, validateChains, chainRefWarnings };
+module.exports = { validateZones, validateTreasure, treasureRangeWarnings, validateNms, nmRangeWarnings, validateChains, chainRefWarnings, validateWorldMap };

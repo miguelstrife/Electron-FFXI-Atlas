@@ -88,6 +88,8 @@ let currentMapNms = []; // NM records with a spawn on the current map
 // the tick can fire a notification when a window opens.
 let todStore = null;
 let chainStore = null; // pop chains (issue #58), fail-safe like the rest
+let worldMapStore = null; // world-map home screen (issue #61), fail-safe
+let homeVisible = false;
 const todLineRefs = new Map(); // key -> { text, chip, clearBtn, nm }
 const todPrevStates = new Map(); // key -> window state string
 
@@ -117,6 +119,10 @@ const followToggle = document.getElementById('follow-toggle');
 const themeToggle = document.getElementById('theme-toggle');
 const navBackBtn = document.getElementById('nav-back-btn');
 const navForwardBtn = document.getElementById('nav-forward-btn');
+const homeBtn = document.getElementById('home-btn');
+const homeView = document.getElementById('home-view');
+const homeHotspots = document.getElementById('home-hotspots');
+const worldMapImg = document.getElementById('world-map-img');
 const zoomInBtn = document.getElementById('zoom-in-btn');
 const zoomOutBtn = document.getElementById('zoom-out-btn');
 const zoomResetBtn = document.getElementById('zoom-reset-btn');
@@ -1212,6 +1218,17 @@ async function goForward() {
 }
 
 async function applyHistoryEntry(entry) {
+    if (entry.home) {
+        // Back/Forward can land on the world map (issue #61): the
+        // same manual-navigation side effects, then show home.
+        trackingSwitch.checked = false;
+        isTrackingEnabled = false;
+        playerNavigator.visible = false;
+        refreshFollowAvailability();
+        setHomeVisible(true);
+        updateHistoryButtons();
+        return;
+    }
     const zone = zones[entry.zoneId];
     trackingSwitch.checked = false;
     isTrackingEnabled = false;
@@ -1224,6 +1241,64 @@ async function applyHistoryEntry(entry) {
     await loadMap(entry.zoneId, entry.mapId);
     updatePlayerDataUI({ mapId: entry.zoneId, zoneId: entry.zoneId });
     updateHistoryButtons();
+}
+
+/**
+ * World-map home screen (issue #61). The home view and the PIXI
+ * map container are mutually exclusive; loadMap always leaves
+ * home, and a live tracking packet does too.
+ */
+function setHomeVisible(visible) {
+    homeVisible = visible;
+    if (homeView) homeView.classList.toggle('d-none', !visible);
+    const mc = document.getElementById('map-container');
+    if (mc) mc.classList.toggle('d-none', visible);
+}
+
+/** Shows the world map and records it in the history (issue #60). */
+function goHome() {
+    if (!worldMapStore || !worldMapStore.available) return;
+    setHomeVisible(true);
+    navHistory.push({ home: true });
+    updateHistoryButtons();
+}
+
+/** Builds the clickable zone hotspots over the world-map artwork. */
+function buildHotspots() {
+    if (!homeHotspots || !worldMapStore || !worldMapStore.available) return;
+    homeHotspots.innerHTML = '';
+    for (const spot of worldMapStore.hotspots) {
+        const zone = zones[spot.zoneId];
+        const label = zone ? zone.mapName.replace(/_/g, ' ') : spot.name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'home-hotspot';
+        btn.style.left = `${spot.x}%`;
+        btn.style.top = `${spot.y}%`;
+        btn.style.width = `${spot.w}%`;
+        btn.style.height = `${spot.h}%`;
+        btn.title = label;
+        const chip = document.createElement('span');
+        chip.className = 'hotspot-label badge bg-primary';
+        chip.textContent = label;
+        btn.appendChild(chip);
+        btn.addEventListener('click', () => {
+            // Mirrors a manual zone selection (like the zone
+            // search): tracking turns off, the search box syncs,
+            // and the move pushes a history entry.
+            trackingSwitch.checked = false;
+            isTrackingEnabled = false;
+            playerNavigator.visible = false;
+            refreshFollowAvailability();
+            if (zoneSearchInput && zone) {
+                zoneSearchInput.value = zone.mapName.replace(/_/g, ' ');
+            }
+            loadMap(spot.zoneId, 1);
+            updatePlayerDataUI({ mapId: spot.zoneId, zoneId: spot.zoneId });
+            noteNavigation(spot.zoneId, 1, 'push');
+        });
+        homeHotspots.appendChild(btn);
+    }
 }
 
 /**
@@ -1334,6 +1409,8 @@ function gameToPixels(x, y, map) {
  * @param {number} mapId - The ID of the map to load.
  */
 async function loadMap(zoneId, mapId) {
+    // Loading any zone map leaves the world-map home screen (#61).
+    if (homeVisible) setHomeVisible(false);
     currentZoneId = zoneId;
     currentMapId = mapId;
     
@@ -2157,6 +2234,31 @@ async function initialize() {
     setupViewControls();
     refreshFollowAvailability(); // Tracking starts on: follow is available
 
+    // World-map home screen (issue #61), fail-safe like the other
+    // datasets: without the data file or the artwork there is no
+    // home screen (and no Home button) and the app starts on the
+    // zone map exactly as before.
+    try {
+        const worldMap = await window.ffxiAtlas.loadWorldMap();
+        worldMapStore = window.AtlasWorldMap.createStore(worldMap ? worldMap.data : null);
+        if (worldMapStore.available && worldMap && worldMap.imageUrl) {
+            worldMapImg.src = worldMap.imageUrl;
+            buildHotspots();
+            if (homeBtn) {
+                homeBtn.classList.remove('d-none');
+                homeBtn.addEventListener('click', goHome);
+            }
+            // The app opens on the world map; it is the bottom
+            // entry of the navigation history (issue #60).
+            setHomeVisible(true);
+            navHistory.push({ home: true });
+            updateHistoryButtons();
+        }
+    } catch (error) {
+        console.warn('World map failed to load; home screen disabled.', error);
+        worldMapStore = window.AtlasWorldMap.createStore(null);
+    }
+
     // --- Event Listeners ---
 
     // Listener for the tracking mode switch
@@ -2204,6 +2306,9 @@ async function initialize() {
             }
             return;
         }
+        // A live packet always leaves the home screen (issue #61):
+        // the player is somewhere real — show their map.
+        if (homeVisible) setHomeVisible(false);
         // Zones with multiple maps should handle mapId differently
         let map = getMapIdFromPlayerPosition({x: x, y: y, z: z}, zone);
         if (!map) return;

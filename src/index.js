@@ -11,6 +11,7 @@ const {
 } = require('./settings');
 const { sanitizeTodMap } = require('./tod');
 const { sanitizeLayout } = require('./layout');
+const { pathToFileURL } = require('url');
 
 // Start UDP listener
 require('./udp-listener');
@@ -169,6 +170,24 @@ ipcMain.handle('atlas:load-chains', async () => {
     const filePath = path.join(getResourcesBase(), 'data', 'chains.json');
     const content = await fs.promises.readFile(filePath, 'utf-8');
     return JSON.parse(content);
+  } catch {
+    return null;
+  }
+});
+
+// World-map home screen (issue #61). Same fail-safe contract: a
+// missing/corrupt data file or missing artwork resolves to null
+// and the app starts on the zone map exactly as before. The
+// artwork is a single fixed bundled asset (assets/world-map.png),
+// so its URL is built here from that one known path — no general
+// path surface is added.
+ipcMain.handle('atlas:load-world-map', async () => {
+  try {
+    const dataPath = path.join(getResourcesBase(), 'data', 'world-map.json');
+    const data = JSON.parse(await fs.promises.readFile(dataPath, 'utf-8'));
+    const imagePath = path.join(getResourcesBase(), 'assets', 'world-map.png');
+    await fs.promises.access(imagePath);
+    return { data, imageUrl: pathToFileURL(imagePath).href };
   } catch {
     return null;
   }

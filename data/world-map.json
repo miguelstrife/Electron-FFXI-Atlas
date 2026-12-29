@@ -1,0 +1,501 @@
+{
+  "image": "assets/world-map.png",
+  "hotspots": [
+    {
+      "zoneId": 4,
+      "name": "bibiki bay",
+      "x": 86.0,
+      "y": 55.0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "zoneId": 5,
+      "name": "uleguerand range",
+      "x": 54.0,
+      "y": 13.0,
+      "w": 6,
+      "h": 4
+    },
+    {
+      "zoneId": 7,
+      "name": "attohwa chasm",
+      "x": 85.5,
+      "y": 31.75,
+      "w": 5,
+      "h": 4.5
+    },
+    {
+      "zoneId": 24,
+      "name": "lufaise meadows",
+      "x": 21.0,
+      "y": 21.0,
+      "w": 6,
+      "h": 4
+    },
+    {
+      "zoneId": 25,
+      "name": "misareaux coast",
+      "x": 16.0,
+      "y": 23.0,
+      "w": 6,
+      "h": 4
+    },
+    {
+      "zoneId": 26,
+      "name": "tavnazian safehold",
+      "x": 18.5,
+      "y": 17.0,
+      "w": 5,
+      "h": 4
+    },
+    {
+      "zoneId": 100,
+      "name": "west ronfaure",
+      "x": 24.0,
+      "y": 31.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 101,
+      "name": "east ronfaure",
+      "x": 35.0,
+      "y": 31.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 102,
+      "name": "la theine plateau",
+      "x": 26.5,
+      "y": 39.5,
+      "w": 7,
+      "h": 5
+    },
+    {
+      "zoneId": 103,
+      "name": "valkurm dunes",
+      "x": 17.0,
+      "y": 46.0,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "zoneId": 104,
+      "name": "jugner forest",
+      "x": 34.0,
+      "y": 40.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 105,
+      "name": "batallia downs",
+      "x": 40.0,
+      "y": 36.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 106,
+      "name": "north gustaberg",
+      "x": 31.5,
+      "y": 56.25,
+      "w": 7,
+      "h": 4.5
+    },
+    {
+      "zoneId": 107,
+      "name": "south gustaberg",
+      "x": 34.5,
+      "y": 68.75,
+      "w": 7,
+      "h": 4.5
+    },
+    {
+      "zoneId": 108,
+      "name": "konschtat highlands",
+      "x": 28.5,
+      "y": 50.5,
+      "w": 7,
+      "h": 5
+    },
+    {
+      "zoneId": 109,
+      "name": "pashhow marshlands",
+      "x": 41.0,
+      "y": 50.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 110,
+      "name": "rolanberry fields",
+      "x": 44.0,
+      "y": 44.75,
+      "w": 6,
+      "h": 4.5
+    },
+    {
+      "zoneId": 111,
+      "name": "beaucedine glacier",
+      "x": 36.5,
+      "y": 21.5,
+      "w": 7,
+      "h": 5
+    },
+    {
+      "zoneId": 112,
+      "name": "xarcabard",
+      "x": 42.5,
+      "y": 15.5,
+      "w": 7,
+      "h": 5
+    },
+    {
+      "zoneId": 113,
+      "name": "cape teriggan",
+      "x": 28.0,
+      "y": 66.75,
+      "w": 4,
+      "h": 3.5
+    },
+    {
+      "zoneId": 114,
+      "name": "eastern altepa desert",
+      "x": 27.5,
+      "y": 61.25,
+      "w": 5,
+      "h": 4.5
+    },
+    {
+      "zoneId": 115,
+      "name": "west sarutabaruta",
+      "x": 61.0,
+      "y": 58.75,
+      "w": 6,
+      "h": 4.5
+    },
+    {
+      "zoneId": 116,
+      "name": "east sarutabaruta",
+      "x": 75.0,
+      "y": 58.75,
+      "w": 6,
+      "h": 4.5
+    },
+    {
+      "zoneId": 117,
+      "name": "tahrongi canyon",
+      "x": 67.0,
+      "y": 50.75,
+      "w": 6,
+      "h": 4.5
+    },
+    {
+      "zoneId": 118,
+      "name": "buburimu peninsula",
+      "x": 77.0,
+      "y": 46.75,
+      "w": 6,
+      "h": 4.5
+    },
+    {
+      "zoneId": 119,
+      "name": "meriphataud mountains",
+      "x": 50.0,
+      "y": 55.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 120,
+      "name": "sauromugue champaign",
+      "x": 48.0,
+      "y": 48.75,
+      "w": 6,
+      "h": 4.5
+    },
+    {
+      "zoneId": 121,
+      "name": "the sanctuary of zi tah",
+      "x": 59.5,
+      "y": 31.0,
+      "w": 7,
+      "h": 6
+    },
+    {
+      "zoneId": 122,
+      "name": "ro maeve",
+      "x": 60.5,
+      "y": 28.0,
+      "w": 5,
+      "h": 4
+    },
+    {
+      "zoneId": 123,
+      "name": "yuhtunga jungle",
+      "x": 68.0,
+      "y": 42.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 124,
+      "name": "yhoator jungle",
+      "x": 75.5,
+      "y": 38.5,
+      "w": 7,
+      "h": 5
+    },
+    {
+      "zoneId": 125,
+      "name": "western altepa desert",
+      "x": 21.0,
+      "y": 58.5,
+      "w": 6,
+      "h": 5
+    },
+    {
+      "zoneId": 126,
+      "name": "qufim island",
+      "x": 51.5,
+      "y": 39.0,
+      "w": 5,
+      "h": 4
+    },
+    {
+      "zoneId": 127,
+      "name": "behemoth s dominion",
+      "x": 45.0,
+      "y": 21.25,
+      "w": 4,
+      "h": 3.5
+    },
+    {
+      "zoneId": 140,
+      "name": "ghelsba outpost",
+      "x": 27.0,
+      "y": 24.75,
+      "w": 4,
+      "h": 3.5
+    },
+    {
+      "zoneId": 141,
+      "name": "fort ghelsba",
+      "x": 24.0,
+      "y": 22.25,
+      "w": 4,
+      "h": 3.5
+    },
+    {
+      "zoneId": 149,
+      "name": "davoi",
+      "x": 36.0,
+      "y": 46.0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "zoneId": 153,
+      "name": "the boyahda tree",
+      "x": 64.25,
+      "y": 34.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 154,
+      "name": "dragon s aery",
+      "x": 43.25,
+      "y": 41.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 205,
+      "name": "ifrit s cauldron",
+      "x": 80.25,
+      "y": 42.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 230,
+      "name": "southern san doria",
+      "x": 31.0,
+      "y": 31.25,
+      "w": 4,
+      "h": 3.5
+    },
+    {
+      "zoneId": 231,
+      "name": "northern san doria",
+      "x": 31.0,
+      "y": 27.25,
+      "w": 4,
+      "h": 3.5
+    },
+    {
+      "zoneId": 232,
+      "name": "port san doria",
+      "x": 28.25,
+      "y": 28.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 233,
+      "name": "chateau doraguille",
+      "x": 34.75,
+      "y": 29.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 234,
+      "name": "bastok mines",
+      "x": 33.75,
+      "y": 60.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 235,
+      "name": "bastok markets",
+      "x": 36.75,
+      "y": 60.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 236,
+      "name": "port bastok",
+      "x": 34.25,
+      "y": 65.0,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 237,
+      "name": "metalworks",
+      "x": 39.25,
+      "y": 62.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 238,
+      "name": "windurst waters",
+      "x": 69.75,
+      "y": 62.0,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 239,
+      "name": "windurst walls",
+      "x": 66.25,
+      "y": 62.0,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 240,
+      "name": "port windurst",
+      "x": 69.75,
+      "y": 66.0,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 241,
+      "name": "windurst woods",
+      "x": 66.25,
+      "y": 66.0,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 243,
+      "name": "rulude gardens",
+      "x": 46.25,
+      "y": 34.0,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 244,
+      "name": "upper jeuno",
+      "x": 43.75,
+      "y": 36.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 245,
+      "name": "lower jeuno",
+      "x": 48.75,
+      "y": 36.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 246,
+      "name": "port jeuno",
+      "x": 46.25,
+      "y": 39.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 247,
+      "name": "rabao",
+      "x": 18.25,
+      "y": 56.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 248,
+      "name": "selbina",
+      "x": 21.25,
+      "y": 54.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 249,
+      "name": "mhaura",
+      "x": 81.25,
+      "y": 51.25,
+      "w": 3.5,
+      "h": 3.5
+    },
+    {
+      "zoneId": 250,
+      "name": "kazham",
+      "x": 14.0,
+      "y": 62.0,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "zoneId": 251,
+      "name": "hall of the gods",
+      "x": 60.25,
+      "y": 24.5,
+      "w": 3.5,
+      "h": 3
+    },
+    {
+      "zoneId": 252,
+      "name": "norg",
+      "x": 26.75,
+      "y": 55.75,
+      "w": 3.5,
+      "h": 3.5
+    }
+  ]
+}

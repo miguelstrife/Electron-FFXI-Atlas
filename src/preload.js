@@ -20,6 +20,11 @@ contextBridge.exposeInMainWorld('ffxiAtlas', {
   // Pop chains (issue #58): resolves to the parsed chains.json, or
   // null when the file is missing/corrupt — no chains are shown.
   loadChains: () => ipcRenderer.invoke('atlas:load-chains'),
+  // World-map home screen (issue #61): resolves to
+  // { data, imageUrl } — the parsed world-map.json and a file URL
+  // for the artwork — or null when either is unavailable, in which
+  // case the app simply starts on the zone map as before.
+  loadWorldMap: () => ipcRenderer.invoke('atlas:load-world-map'),
   saveTods: (tods) => ipcRenderer.invoke('atlas:save-tods', tods),
   // Panel layout (issue #27): dock zones, panel order and collapsed
   // states, persisted by the main process as layout.json in userData.

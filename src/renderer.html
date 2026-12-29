@@ -178,6 +178,62 @@
         .related-map-thumb.active {
             border-color: #0d6efd; /* Bootstrap primary color */
         }
+        /* World-map home screen (issue #61): the artwork is square
+           and the hotspot layer sits exactly over it; the wrapper
+           keeps the 1:1 aspect and centers in the map column. */
+        #home-view {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .world-map-wrapper {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            max-width: 100%;
+            max-height: 100%;
+        }
+        @media (min-width: 992px) {
+            .world-map-wrapper {
+                height: 100%;
+            }
+        }
+        @media (max-width: 991.98px) {
+            .world-map-wrapper {
+                width: 100%;
+            }
+        }
+        .world-map-wrapper img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.375rem;
+        }
+        .home-hotspot {
+            position: absolute;
+            padding: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+        .home-hotspot:hover, .home-hotspot:focus-visible {
+            background: rgba(13, 110, 253, 0.18);
+            border-color: rgba(13, 110, 253, 0.65);
+        }
+        .home-hotspot .hotspot-label {
+            display: none;
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .home-hotspot:hover .hotspot-label, .home-hotspot:focus-visible .hotspot-label {
+            display: block;
+        }
         .map-thumb-wrapper {
             position: relative;
         }
@@ -230,6 +286,8 @@
                     <label class="form-check-label" for="nms-toggle" title="Show Notorious Monster spawn points and areas on the map. Click a marker or a panel row to focus a single NM.">NMs</label>
                 </div>
                 <div class="d-flex align-items-center gap-2 ms-auto">
+                    <!-- World-map home screen (issue #61) -->
+                    <button type="button" class="btn btn-outline-secondary d-none" id="home-btn" title="Show the world map of Vana'diel">Home</button>
                     <!-- Back/Forward navigation history (issue #60) -->
                     <div class="btn-group" role="group" aria-label="Navigation history">
                         <button type="button" class="btn btn-outline-secondary" id="nav-back-btn" title="Back (Alt+Left)" disabled>&#8249;</button>
@@ -257,6 +315,15 @@
             <!-- Map Display -->
             <div class="map-column">
                 <div id="map-container" class="shadow-sm"></div>
+                <!-- World-map home screen (issue #61): shown at
+                     startup when the artwork + hotspot data are
+                     available; hotspot clicks load the zone. -->
+                <div id="home-view" class="d-none">
+                    <div class="world-map-wrapper shadow-sm">
+                        <img id="world-map-img" alt="Map of Vana'diel">
+                        <div id="home-hotspots"></div>
+                    </div>
+                </div>
                 <div id="map-tooltip" class="d-none small bg-dark text-light border rounded px-2 py-1 shadow"></div>
             </div>
 
@@ -460,6 +527,7 @@
     <script src="chains.js"></script>
     <script src="history.js"></script>
     <script src="layout.js"></script>
+    <script src="worldmap.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>

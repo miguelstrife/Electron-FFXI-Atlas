@@ -26,6 +26,24 @@ test('push/back/forward walk the stack like a browser (issue #60)', () => {
   assert.equal(h.canForward(), false);
 });
 
+test('home entries act as the bottom of the stack (issues #60, #61)', () => {
+  const h = createHistory();
+  const HOME = { home: true };
+  h.push(HOME);
+  h.push(HOME); // duplicate home collapses like any repeat
+  assert.equal(h.length, 1);
+  h.push(A);
+  assert.deepEqual(h.current(), A);
+  assert.deepEqual(h.back(), HOME);
+  assert.equal(h.canBack(), false);
+  assert.deepEqual(h.forward(), A);
+  // A zone entry never equals a home entry, even with no ids set.
+  const h2 = createHistory();
+  h2.push(HOME);
+  h2.replace(A); // tracking follow rewrites home into the live zone
+  assert.deepEqual(h2.current(), A);
+});
+
 test('consecutive duplicates collapse into one entry', () => {
   const h = createHistory();
   h.push(A);

@@ -2,8 +2,9 @@
  * Browser-style Back/Forward navigation history (issue #60).
  *
  * A stack of { zoneId, mapId } entries with a current-position
- * pointer, session-only. The renderer decides what counts as a
- * navigation:
+ * pointer, session-only. Since issue #61 an entry may instead be
+ * { home: true } — the world-map home screen, the natural bottom
+ * of the stack. The renderer decides what counts as a navigation:
  *
  *   - user-initiated moves (zone search, Related Maps, NM jumps,
  *     pop-chain jumps) PUSH an entry;
@@ -27,8 +28,12 @@
     let entries = [];
     let index = -1;
 
-    const same = (a, b) => Boolean(a && b && a.zoneId === b.zoneId && a.mapId === b.mapId);
-    const clean = (entry) => ({ zoneId: entry.zoneId, mapId: entry.mapId });
+    const same = (a, b) => Boolean(a && b
+      && (a.home === true) === (b.home === true)
+      && (a.home === true || (a.zoneId === b.zoneId && a.mapId === b.mapId)));
+    const clean = (entry) => (entry.home === true
+      ? { home: true }
+      : { zoneId: entry.zoneId, mapId: entry.mapId });
 
     return {
       /** Records a user navigation. No-op when it repeats the current entry. */
