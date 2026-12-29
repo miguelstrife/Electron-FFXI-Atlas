@@ -329,10 +329,19 @@ function zoomAt(canvasPoint, factor) {
  * the line count stays readable.
  */
 function redrawGrid() {
-    if (!gridGraphics) {
-        return;
+    // The grid Graphics is rebuilt from scratch on every redraw
+    // and each line is stroked individually. The previous version
+    // reused one Graphics, cleared it, and stroked all ~250 lines
+    // as a single path — which rendered nothing at all, while the
+    // NM dashed outlines (fresh Graphics, per-segment stroke) work
+    // fine in the same build. This follows the working pattern.
+    if (gridGraphics) {
+        if (gridGraphics.parent) {
+            gridGraphics.parent.removeChild(gridGraphics);
+        }
+        gridGraphics.destroy();
+        gridGraphics = null;
     }
-    gridGraphics.clear();
     if (!gridEnabled || !currentMap || !mapSprite || !mapSprite.texture.valid) {
         return;
     }
@@ -351,26 +360,28 @@ function redrawGrid() {
     if (!grid) {
         return;
     }
+    gridGraphics = new PIXI.Graphics();
+    gridGraphics.zIndex = 1;
+    mapContainer.addChildAt(gridGraphics, mapContainer.getChildIndex(mapSprite) + 1);
     // Two passes so the grid reads on light parchment and dark
     // cave maps alike: a soft dark halo under a brighter core. A
     // single white pass at low alpha (the old style) was
     // practically invisible on the light Remapster maps.
-    const drawLines = () => {
+    const strokeAll = (style) => {
+        gridGraphics.setStrokeStyle(style);
         for (const line of grid.vertical) {
             gridGraphics.moveTo(line.px, 0);
             gridGraphics.lineTo(line.px, textureHeight);
+            gridGraphics.stroke();
         }
         for (const line of grid.horizontal) {
             gridGraphics.moveTo(0, line.py);
             gridGraphics.lineTo(textureWidth, line.py);
+            gridGraphics.stroke();
         }
     };
-    gridGraphics.setStrokeStyle({ width: 3, color: 0x000000, alpha: 0.3 });
-    drawLines();
-    gridGraphics.stroke();
-    gridGraphics.setStrokeStyle({ width: 1, color: 0xffffff, alpha: 0.45 });
-    drawLines();
-    gridGraphics.stroke();
+    strokeAll({ width: 3, color: 0x000000, alpha: 0.3 });
+    strokeAll({ width: 1, color: 0xffffff, alpha: 0.45 });
 }
 
 /**
