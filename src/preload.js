@@ -27,6 +27,8 @@ contextBridge.exposeInMainWorld('ffxiAtlas', {
   // renderer then falls back to its localStorage mirror / defaults.
   loadLayout: () => ipcRenderer.invoke('atlas:load-layout'),
   saveLayout: (layout) => ipcRenderer.invoke('atlas:save-layout', layout),
+  // App version (issue #66) for the always-visible toolbar label.
+  getVersion: () => ipcRenderer.invoke('atlas:get-version'),
   // Async: resolves to an absolute path, validated in the main process to
   // stay inside assets/maps, assets/compass or data.
   getMapPath: (relativePath) => ipcRenderer.invoke('atlas:resolve-path', relativePath),

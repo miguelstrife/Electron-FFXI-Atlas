@@ -32,6 +32,19 @@ const ALLOWED_PATH_ROOTS = [
   'data',
 ];
 
+// macOS (issue #66): the system About panel reads the running
+// bundle, which in unpackaged runs is Electron itself — so it showed
+// Electron's name and version instead of the app's. Pin the panel to
+// the app's own name and version; `version: ''` hides the separate
+// build-number line so only the app version is shown.
+if (process.platform === 'darwin') {
+  app.setAboutPanelOptions({
+    applicationName: 'FFXI Atlas',
+    applicationVersion: app.getVersion(),
+    version: '',
+  });
+}
+
 // User settings (issue #51), loaded when the app is ready.
 let settings = { mapsDir: null };
 let mainWindow = null;
@@ -215,6 +228,10 @@ ipcMain.handle('atlas:save-layout', async (_event, layout) => {
     return false;
   }
 });
+
+// The app's own version (issue #66), shown as an always-visible
+// label in the toolbar so support reports can quote it.
+ipcMain.handle('atlas:get-version', () => app.getVersion());
 
 // Resolves a resource path for the renderer after validating it stays
 // inside the allowed roots; rejects traversal outside them (#12).
