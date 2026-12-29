@@ -351,15 +351,25 @@ function redrawGrid() {
     if (!grid) {
         return;
     }
-    gridGraphics.setStrokeStyle({ width: 1, color: 0xffffff, alpha: 0.25 });
-    for (const line of grid.vertical) {
-        gridGraphics.moveTo(line.px, 0);
-        gridGraphics.lineTo(line.px, textureHeight);
-    }
-    for (const line of grid.horizontal) {
-        gridGraphics.moveTo(0, line.py);
-        gridGraphics.lineTo(textureWidth, line.py);
-    }
+    // Two passes so the grid reads on light parchment and dark
+    // cave maps alike: a soft dark halo under a brighter core. A
+    // single white pass at low alpha (the old style) was
+    // practically invisible on the light Remapster maps.
+    const drawLines = () => {
+        for (const line of grid.vertical) {
+            gridGraphics.moveTo(line.px, 0);
+            gridGraphics.lineTo(line.px, textureHeight);
+        }
+        for (const line of grid.horizontal) {
+            gridGraphics.moveTo(0, line.py);
+            gridGraphics.lineTo(textureWidth, line.py);
+        }
+    };
+    gridGraphics.setStrokeStyle({ width: 3, color: 0x000000, alpha: 0.3 });
+    drawLines();
+    gridGraphics.stroke();
+    gridGraphics.setStrokeStyle({ width: 1, color: 0xffffff, alpha: 0.45 });
+    drawLines();
     gridGraphics.stroke();
 }
 
