@@ -190,17 +190,20 @@
         .world-map-wrapper {
             position: relative;
             aspect-ratio: 1 / 1;
-            max-width: 100%;
-            max-height: 100%;
+            width: 100%;
         }
         @media (min-width: 992px) {
-            .world-map-wrapper {
-                height: 100%;
+            /* The wrapper must be the largest square that fits BOTH
+               column dimensions: height:100% + max-width alone
+               clamped only the width in a tall column and stretched
+               the artwork vertically (issue #61). Size it from the
+               home view's own box with container units instead. */
+            #home-view {
+                container-type: size;
             }
-        }
-        @media (max-width: 991.98px) {
             .world-map-wrapper {
-                width: 100%;
+                width: min(100cqw, 100cqh);
+                height: min(100cqw, 100cqh);
             }
         }
         .world-map-wrapper img {
