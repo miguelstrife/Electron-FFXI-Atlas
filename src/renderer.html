@@ -43,8 +43,60 @@
         .card {
             margin-bottom: 1.5rem;
         }
-        .side-column .card {
+        /* Dock zones (issue #27): panels live left of the map, right of
+           it, or below it, and are dragged between zones by their card
+           headers. An empty zone collapses away — except while a drag
+           is in flight, when every zone shows itself as a drop target. */
+        .dock-row {
+            display: flex;
+            gap: 1rem;
+        }
+        .dock-zone-v {
+            display: flex;
+            flex-direction: column;
+        }
+        .dock-zone-v .card {
             margin-bottom: 1rem;
+        }
+        .dock-zone-v .card:last-child {
+            margin-bottom: 0;
+        }
+        .dock-zone-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-start; /* a collapsed card must not stretch to the tallest sibling */
+        }
+        .dock-zone-bottom .card {
+            flex: 1 1 300px;
+            margin-bottom: 0;
+        }
+        .dock-zone-empty {
+            display: none;
+        }
+        body.atlas-dragging .dock-zone {
+            display: flex;
+            min-height: 3rem;
+            outline: 2px dashed var(--bs-border-color);
+            outline-offset: -2px;
+        }
+        body.atlas-dragging .dock-zone-v {
+            min-width: 200px;
+        }
+        .dock-zone.drop-hover {
+            outline: 2px dashed #0d6efd;
+            outline-offset: -2px;
+        }
+        .panel-card-dragging {
+            opacity: 0.45;
+        }
+        .card-header {
+            cursor: grab;
+        }
+        @media (max-width: 991.98px) {
+            .dock-row {
+                flex-direction: column;
+            }
         }
         /* Collapsible panel headers (issue #26): the whole header is a
            button; the chevron points right when collapsed and rotates
@@ -88,18 +140,29 @@
                 flex-direction: column;
                 height: calc(100vh - 2rem); /* body is p-3: 1rem top + 1rem bottom */
             }
-            .app-layout > .row {
+            .dock-row {
                 flex: 1;
                 min-height: 0;
             }
-            .map-column,
-            .side-column {
-                height: 100%;
+            .map-column {
+                flex: 1;
+                min-width: 0;
             }
             #map-container {
                 height: 100%;
             }
-            .side-column {
+            .dock-zone-v {
+                flex: 0 0 340px;
+                overflow-y: auto;
+                min-height: 0;
+            }
+            /* The bottom zone must never starve the map row: as a
+               flex item of the fixed-height layout it cannot shrink
+               below its content size, so an uncapped tall panel (the
+               NM list) would squeeze the map to zero height and
+               overflow the window. Cap it and let it scroll. */
+            .dock-zone-bottom {
+                max-height: 38vh;
                 overflow-y: auto;
             }
         }
@@ -179,21 +242,26 @@
                     </div>
                     <!-- Fullscreen toggle (issue #7, requested by @Xahtrog) -->
                     <button type="button" class="btn btn-outline-secondary" id="fullscreen-btn">Fullscreen</button>
+                    <!-- Panel layout (issue #27) -->
+                    <button type="button" class="btn btn-outline-secondary" id="layout-reset-btn" title="Restore the default panel layout (every panel on the right). Panels can be dragged by their headers between the left, right and bottom docks.">Reset layout</button>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <!-- Left Column: Map Display -->
-            <div class="col-lg-8 map-column">
+        <div class="dock-row">
+            <!-- Left dock zone (issue #27): empty by default -->
+            <div class="dock-zone dock-zone-v dock-zone-empty" id="dock-left" data-zone="left"></div>
+
+            <!-- Map Display -->
+            <div class="map-column">
                 <div id="map-container" class="shadow-sm"></div>
                 <div id="map-tooltip" class="d-none small bg-dark text-light border rounded px-2 py-1 shadow"></div>
             </div>
 
-            <!-- Right Column: Data panels (collapsible, issue #26) -->
-            <div class="col-lg-4 side-column">
+            <!-- Right dock zone: the default home of every panel -->
+            <div class="dock-zone dock-zone-v" id="dock-right" data-zone="right">
                 <!-- Player Data Panel -->
-                <div class="card shadow-sm">
+                <div class="card shadow-sm" data-panel-card="player-data">
                     <div class="card-header">
                         <button type="button" class="panel-toggle" data-panel="player-data" aria-expanded="true" aria-controls="panel-body-player-data">
                             <span>Player Data</span>
@@ -223,7 +291,7 @@
                 </div>
 
                 <!-- Map Selection Panel -->
-                <div class="card shadow-sm">
+                <div class="card shadow-sm" data-panel-card="map-selection">
                     <div class="card-header">
                         <button type="button" class="panel-toggle" data-panel="map-selection" aria-expanded="true" aria-controls="panel-body-map-selection">
                             <span>Map Selection</span>
@@ -243,7 +311,7 @@
 
                 <!-- Related Maps Panel: auto-hidden by renderer.js when the
                      current zone has no related maps (issue #26) -->
-                <div class="card shadow-sm" id="related-maps-card">
+                <div class="card shadow-sm" id="related-maps-card" data-panel-card="related-maps">
                     <div class="card-header">
                         <button type="button" class="panel-toggle" data-panel="related-maps" aria-expanded="true" aria-controls="panel-body-related-maps">
                             <span>Related Maps</span>
@@ -269,7 +337,7 @@
                      buttons. renderer.js fills it in; when the data
                      file is unavailable it shows a friendly notice and
                      the feature disables itself. -->
-                <div class="card shadow-sm" id="treasure-card">
+                <div class="card shadow-sm" id="treasure-card" data-panel-card="treasure">
                     <div class="card-header">
                         <button type="button" class="panel-toggle" data-panel="treasure" aria-expanded="true" aria-controls="panel-body-treasure">
                             <span>Treasure</span>
@@ -294,7 +362,7 @@
                      single-NM focus mode. renderer.js fills it in;
                      when the data file is unavailable it shows a
                      friendly notice and the layer disables itself. -->
-                <div class="card shadow-sm" id="nm-card">
+                <div class="card shadow-sm" id="nm-card" data-panel-card="nm">
                     <div class="card-header">
                         <button type="button" class="panel-toggle" data-panel="nm" aria-expanded="true" aria-controls="panel-body-nm">
                             <span>Notorious Monsters</span>
@@ -318,23 +386,51 @@
                 </div>
             </div>
         </div>
+
+        <!-- Bottom dock zone (issue #27): panels lay out horizontally -->
+        <div class="dock-zone dock-zone-bottom dock-zone-empty mt-3" id="dock-bottom" data-zone="bottom"></div>
     </div>
 
     <script>
-        // Restore the saved panel collapse states before first paint
-        // (issue #26), the same trick the theme script in <head> uses.
-        // State shape: { "<panel>": true|false } in localStorage key
-        // 'ffxi-atlas-panels'; true means expanded (the default).
+        // Restore the saved panel layout before first paint (issue
+        // #27): the renderer keeps a localStorage mirror of layout.json
+        // under 'ffxi-atlas-layout' ({ zones, collapsed }); cards move
+        // into their dock zones in order and collapsed panels start
+        // hidden — the same trick the theme script in <head> uses.
+        // Without a mirror, fall back to the pre-#27 collapse states in
+        // 'ffxi-atlas-panels' ({ "<panel>": expanded }).
         try {
-            const savedPanels = JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
-            for (const [panel, expanded] of Object.entries(savedPanels)) {
-                if (expanded) continue;
+            const mirror = JSON.parse(localStorage.getItem('ffxi-atlas-layout') || 'null');
+            if (mirror && mirror.zones) {
+                for (const [zone, panels] of Object.entries(mirror.zones)) {
+                    const dock = document.getElementById('dock-' + zone);
+                    if (!dock || !Array.isArray(panels)) continue;
+                    for (const panel of panels) {
+                        const card = document.querySelector('[data-panel-card="' + panel + '"]');
+                        if (card) dock.appendChild(card);
+                    }
+                    dock.classList.toggle('dock-zone-empty', dock.querySelectorAll('[data-panel-card]').length === 0);
+                }
+            }
+            const collapsed = {};
+            if (mirror && mirror.collapsed) {
+                for (const [panel, isCollapsed] of Object.entries(mirror.collapsed)) {
+                    collapsed[panel] = !!isCollapsed;
+                }
+            } else {
+                const legacy = JSON.parse(localStorage.getItem('ffxi-atlas-panels') || '{}');
+                for (const [panel, expanded] of Object.entries(legacy)) {
+                    collapsed[panel] = !expanded;
+                }
+            }
+            for (const [panel, isCollapsed] of Object.entries(collapsed)) {
+                if (!isCollapsed) continue;
                 const body = document.getElementById('panel-body-' + panel);
                 const toggle = document.querySelector('[data-panel="' + panel + '"]');
                 if (body) body.classList.add('d-none');
                 if (toggle) toggle.setAttribute('aria-expanded', 'false');
             }
-        } catch (e) { /* localStorage unavailable: keep panels expanded */ }
+        } catch (e) { /* no saved layout: keep the default arrangement */ }
     </script>
 
     <!-- Full pop-chain modal (issue #58): the whole route, staged -->
@@ -361,6 +457,7 @@
     <script src="tod.js"></script>
     <script src="chains.js"></script>
     <script src="history.js"></script>
+    <script src="layout.js"></script>
     <!-- Electron Renderer JS -->
     <script type="module" src="renderer.js"></script>
 </body>

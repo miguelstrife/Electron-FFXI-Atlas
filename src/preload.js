@@ -21,6 +21,12 @@ contextBridge.exposeInMainWorld('ffxiAtlas', {
   // null when the file is missing/corrupt — no chains are shown.
   loadChains: () => ipcRenderer.invoke('atlas:load-chains'),
   saveTods: (tods) => ipcRenderer.invoke('atlas:save-tods', tods),
+  // Panel layout (issue #27): dock zones, panel order and collapsed
+  // states, persisted by the main process as layout.json in userData.
+  // loadLayout resolves to null when nothing usable is stored — the
+  // renderer then falls back to its localStorage mirror / defaults.
+  loadLayout: () => ipcRenderer.invoke('atlas:load-layout'),
+  saveLayout: (layout) => ipcRenderer.invoke('atlas:save-layout', layout),
   // Async: resolves to an absolute path, validated in the main process to
   // stay inside assets/maps, assets/compass or data.
   getMapPath: (relativePath) => ipcRenderer.invoke('atlas:resolve-path', relativePath),
