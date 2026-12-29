@@ -155,10 +155,10 @@ The file also carries `regions`: the conquest regions, each
 `{ "name", "label": [x, y], "color": "#rrggbb" }`. On the home
 screen the region's name is printed where the game puts its
 region icon, and every hotspot names its region in a `region`
-field — the hotspot's outline is drawn in the region's color,
-so zones group visually by region without filled territories.
+field — the border of the zone's square marker is drawn in the
+region's color, so zones group visually by region at a glance.
 The **Regions** toolbar switch toggles the names and the
-colored outlines together.
+colored marker borders together.
 
 The artwork itself is **not** generated here: it is the game's
 own world map (texture `menumap conquest` in the retail client's

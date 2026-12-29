@@ -213,18 +213,18 @@
             position: absolute;
             padding: 0;
             background: transparent;
-            /* The outline carries the zone's conquest-region color
-               (issue #61 follow-up), set per hotspot via
-               --region-color; the Regions switch clears it. */
-            border: 2px solid var(--region-color, transparent);
+            border: 1px solid transparent;
             border-radius: 0.25rem;
             cursor: pointer;
         }
         .home-hotspot:hover, .home-hotspot:focus-visible {
             background: rgba(13, 110, 253, 0.18);
+            border-color: rgba(13, 110, 253, 0.65);
         }
+        /* With the Regions layer off, the marker squares fall back
+           to their plain sepia border. */
         .regions-off .home-hotspot {
-            --region-color: transparent;
+            --region-color: #6d5320;
         }
         /* Always-visible zone marker (issue #61 feedback): a small
            parchment square at each hotspot's centre, like the
@@ -238,7 +238,10 @@
             height: 9px;
             transform: translate(-50%, -50%);
             background: rgba(255, 252, 240, 0.9);
-            border: 1.5px solid #6d5320;
+            /* The square's border carries the zone's conquest-region
+               color (issue #61 follow-up), set per hotspot via
+               --region-color on the button; sepia when unset. */
+            border: 1.5px solid var(--region-color, #6d5320);
             border-radius: 2px;
             pointer-events: none;
         }

@@ -1312,10 +1312,10 @@ function buildHotspots() {
 /**
  * Prints the conquest region names over the world-map artwork
  * (issue #61 follow-up), where the game puts its region icons.
- * The regions' colors live on the zone hotspots' outlines (see
- * buildHotspots); this SVG layer is text only. The Regions switch
- * toggles the labels here and the outlines via a class on the
- * home view.
+ * The regions' colors live on the borders of the zones' square
+ * markers (see buildHotspots); this SVG layer is text only. The
+ * Regions switch toggles the labels here and the colored borders
+ * via a class on the home view.
  */
 function buildRegions() {
     if (!homeRegions || !worldMapStore || !worldMapStore.available) return;
@@ -1332,7 +1332,7 @@ function buildRegions() {
     applyRegionsVisibility();
 }
 
-/** Shows or hides the region names + hotspot region outlines. */
+/** Shows or hides the region names + colored marker borders. */
 function applyRegionsVisibility() {
     const on = Boolean(!regionsToggle || regionsToggle.checked);
     if (homeRegions) homeRegions.classList.toggle('d-none', !on);

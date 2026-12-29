@@ -23,11 +23,11 @@
  * `{ "name", "label": [x, y], "color": "#rrggbb" }`. On the home
  * screen the region's name is printed where the game puts its
  * region icon, and every hotspot carries a `region` field naming
- * its region — the hotspot's outline is drawn in the region's
- * color, so the map reads like the game's political view without
- * filled territories. The Regions switch toggles both. A region
- * is usable with a name and an in-range label point; a
- * missing/invalid color falls back to a neutral grey.
+ * its region — the border of the zone's square marker is drawn
+ * in the region's color, so the map groups zones by region at a
+ * glance. The Regions switch toggles both. A region is usable
+ * with a name and an in-range label point; a missing/invalid
+ * color falls back to a neutral grey.
  */
 
 (function (global) {
