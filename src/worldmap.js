@@ -28,6 +28,13 @@
  * glance. The Regions switch toggles both. A region is usable
  * with a name and an in-range label point; a missing/invalid
  * color falls back to a neutral grey.
+ *
+ * The file may also carry `nations`: the four player nations,
+ * each `{ "name", "capital": [x, y], "flag": "assets/flags/…" }`,
+ * whose original flag is shown at the capital's point. Only
+ * assets/flags/*.png paths are accepted; the main process
+ * resolves the flag files to URLs, and a nation whose flag file
+ * is not shipped is simply not drawn.
  */
 
 (function (global) {
@@ -81,10 +88,24 @@
     };
   }
 
+  function sanitizeNation(raw) {
+    if (raw === null || typeof raw !== 'object') return null;
+    if (typeof raw.name !== 'string' || raw.name.trim().length === 0) return null;
+    const capital = sanitizePoint(raw.capital);
+    if (!capital) return null;
+    if (typeof raw.flag !== 'string' || !/^assets\/flags\/[a-z0-9-]+\.png$/.test(raw.flag.trim())) return null;
+    return {
+      name: raw.name.trim().slice(0, 60),
+      capital,
+      flag: raw.flag.trim(),
+    };
+  }
+
   function createStore(raw) {
     let image = null;
     const hotspots = [];
     const regions = [];
+    const nations = [];
     if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
       if (typeof raw.image === 'string' && raw.image.trim().length > 0) {
         image = raw.image.trim();
@@ -104,12 +125,19 @@
           if (clean) regions.push(clean);
         }
       }
+      if (Array.isArray(raw.nations)) {
+        for (const entry of raw.nations) {
+          const clean = sanitizeNation(entry);
+          if (clean) nations.push(clean);
+        }
+      }
     }
     return {
       available: image !== null && hotspots.length > 0,
       image,
       hotspots,
       regions,
+      nations,
       /** The hotspot for one zone, or null when it has none. */
       forZone(zoneId) {
         return hotspots.find((h) => h.zoneId === Number(zoneId)) || null;
@@ -122,7 +150,7 @@
     };
   }
 
-  const api = { createStore, sanitizeHotspot, sanitizeRegion };
+  const api = { createStore, sanitizeHotspot, sanitizeRegion, sanitizeNation };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.AtlasWorldMap = api;
 })(typeof window !== 'undefined' ? window : globalThis);

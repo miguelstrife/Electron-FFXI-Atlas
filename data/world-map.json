@@ -758,5 +758,39 @@
       ],
       "color": "#969696"
     }
+  ],
+  "nations": [
+    {
+      "name": "Kingdom of San d'Oria",
+      "capital": [
+        34.5,
+        31.7
+      ],
+      "flag": "assets/flags/san-doria.png"
+    },
+    {
+      "name": "Republic of Bastok",
+      "capital": [
+        43,
+        61.2
+      ],
+      "flag": "assets/flags/bastok.png"
+    },
+    {
+      "name": "Federation of Windurst",
+      "capital": [
+        67.7,
+        64.4
+      ],
+      "flag": "assets/flags/windurst.png"
+    },
+    {
+      "name": "Grand Duchy of Jeuno",
+      "capital": [
+        55.9,
+        39.5
+      ],
+      "flag": "assets/flags/jeuno.png"
+    }
   ]
 }

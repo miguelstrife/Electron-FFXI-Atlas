@@ -123,6 +123,7 @@ const homeBtn = document.getElementById('home-btn');
 const homeView = document.getElementById('home-view');
 const homeHotspots = document.getElementById('home-hotspots');
 const homeRegions = document.getElementById('home-regions');
+const homeNations = document.getElementById('home-nations');
 const regionsToggle = document.getElementById('regions-toggle');
 const regionsSwitchWrap = document.getElementById('regions-switch-wrap');
 const worldMapImg = document.getElementById('world-map-img');
@@ -1332,10 +1333,35 @@ function buildRegions() {
     applyRegionsVisibility();
 }
 
-/** Shows or hides the region names + colored marker borders. */
+/**
+ * Plants each nation's original flag at its capital's point
+ * (issue #61 follow-up). `flagUrls` maps the data's flag paths to
+ * the file URLs the main process resolved; a nation whose flag
+ * file is not shipped is skipped.
+ */
+function buildNations(flagUrls) {
+    if (!homeNations || !worldMapStore || !worldMapStore.available) return;
+    homeNations.innerHTML = '';
+    for (const nation of worldMapStore.nations) {
+        const url = flagUrls ? flagUrls[nation.flag] : null;
+        if (!url) continue;
+        const img = document.createElement('img');
+        img.className = 'nation-flag';
+        img.src = url;
+        img.alt = nation.name;
+        img.title = nation.name;
+        img.style.left = `${nation.capital[0]}%`;
+        img.style.top = `${nation.capital[1]}%`;
+        homeNations.appendChild(img);
+    }
+    applyRegionsVisibility();
+}
+
+/** Shows or hides the region names + colored marker borders + nation flags. */
 function applyRegionsVisibility() {
     const on = Boolean(!regionsToggle || regionsToggle.checked);
     if (homeRegions) homeRegions.classList.toggle('d-none', !on);
+    if (homeNations) homeNations.classList.toggle('d-none', !on);
     if (homeView) homeView.classList.toggle('regions-off', !on);
 }
 
@@ -2283,6 +2309,7 @@ async function initialize() {
             worldMapImg.src = worldMap.imageUrl;
             buildHotspots();
             buildRegions();
+            buildNations(worldMap.flagUrls || {});
             if (homeBtn) {
                 homeBtn.classList.remove('d-none');
                 homeBtn.addEventListener('click', goHome);

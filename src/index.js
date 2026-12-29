@@ -187,7 +187,22 @@ ipcMain.handle('atlas:load-world-map', async () => {
     const data = JSON.parse(await fs.promises.readFile(dataPath, 'utf-8'));
     const imagePath = path.join(getResourcesBase(), 'assets', 'world-map.png');
     await fs.promises.access(imagePath);
-    return { data, imageUrl: pathToFileURL(imagePath).href };
+    // Nation flags (issue #61 follow-up): resolve each declared
+    // flag to a file URL. The path must stay inside assets/flags/
+    // and the file must exist; a missing flag simply leaves that
+    // nation unrendered.
+    const flagUrls = {};
+    const nations = Array.isArray(data && data.nations) ? data.nations : [];
+    for (const nation of nations) {
+      const flag = nation && nation.flag;
+      if (typeof flag !== 'string' || !/^assets\/flags\/[a-z0-9-]+\.png$/.test(flag)) continue;
+      const flagPath = path.join(getResourcesBase(), ...flag.split('/'));
+      try {
+        await fs.promises.access(flagPath);
+        flagUrls[flag] = pathToFileURL(flagPath).href;
+      } catch { /* flag not shipped: skip it */ }
+    }
+    return { data, imageUrl: pathToFileURL(imagePath).href, flagUrls };
   } catch {
     return null;
   }

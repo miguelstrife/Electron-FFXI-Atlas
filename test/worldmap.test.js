@@ -91,3 +91,21 @@ test('hotspots keep their region name; a store without regions still works', () 
   assert.deepEqual(store.regions, []);
   assert.deepEqual(createStore(GOOD).regions, []);
 });
+
+test('nations are sanitized: valid kept, bad flag or capital dropped (issue #61)', () => {
+  const store = createStore({
+    image: 'assets/world-map.png',
+    hotspots: [{ zoneId: 100, name: 'a', x: 10, y: 10, w: 5, h: 5 }],
+    nations: [
+      { name: "Kingdom of San d'Oria", capital: [34.5, 31.7], flag: 'assets/flags/san-doria.png' },
+      { name: 'Outside flags dir', capital: [10, 10], flag: 'assets/world-map.png' },
+      { name: 'No capital', flag: 'assets/flags/x.png' },
+      { name: '', capital: [1, 1], flag: 'assets/flags/x.png' },
+      'garbage',
+    ],
+  });
+  assert.equal(store.nations.length, 1);
+  assert.equal(store.nations[0].name, "Kingdom of San d'Oria");
+  assert.deepEqual(store.nations[0].capital, [34.5, 31.7]);
+  assert.deepEqual(createStore(GOOD).nations, []);
+});

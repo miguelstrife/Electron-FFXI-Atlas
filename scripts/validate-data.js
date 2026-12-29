@@ -435,6 +435,32 @@ function validateWorldMap(data, zonesData) {
       }
     });
   }
+  // Nations (optional): each needs a name, an in-range capital
+  // point, and a flag path inside assets/flags/.
+  if (data.nations !== undefined) {
+    if (!Array.isArray(data.nations)) {
+      errors.push('world map nations must be an array');
+    } else {
+      data.nations.forEach((nation, i) => {
+        const where = `world map nations[${i}]`;
+        if (nation === null || typeof nation !== 'object') {
+          errors.push(`${where}: nation must be an object`);
+          return;
+        }
+        if (typeof nation.name !== 'string' || nation.name.length === 0) {
+          errors.push(`${where}: name must be a non-empty string`);
+        }
+        const capitalOk = Array.isArray(nation.capital) && nation.capital.length === 2
+          && nation.capital.every((v) => isFiniteNumber(v) && v >= 0 && v <= 100);
+        if (!capitalOk) {
+          errors.push(`${where} (${nation.name}): capital must be an [x, y] pair in 0..100`);
+        }
+        if (typeof nation.flag !== 'string' || !/^assets\/flags\/[a-z0-9-]+\.png$/.test(nation.flag)) {
+          errors.push(`${where} (${nation.name}): flag must be an assets/flags/*.png path`);
+        }
+      });
+    }
+  }
   return errors;
 }
 
@@ -558,7 +584,7 @@ function main() {
       }
       process.exit(1);
     }
-    console.log(`validate-data: ${worldMapFile} OK (${worldMap.hotspots.length} hotspots${Array.isArray(worldMap.regions) ? `, ${worldMap.regions.length} regions` : ''})`);
+    console.log(`validate-data: ${worldMapFile} OK (${worldMap.hotspots.length} hotspots${Array.isArray(worldMap.regions) ? `, ${worldMap.regions.length} regions` : ''}${Array.isArray(worldMap.nations) ? `, ${worldMap.nations.length} nations` : ''})`);
   }
 }
 
