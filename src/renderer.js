@@ -167,6 +167,39 @@ async function getMapAssetUrl(mapName, mapId, zone) {
 }
 
 /**
+ * Loads a map texture through an <img> + 2D canvas conversion
+ * (issue #70). PIXI.Assets.load (the createImageBitmap path)
+ * yields an unusable texture for PNGs without an alpha channel —
+ * palette and plain-RGB files, which is most of the maps.rar set
+ * and even the bundled no_map.png — leaving the canvas blank.
+ * An <img> decodes those files fine (the Related Maps thumbnails
+ * prove it) and a canvas is always RGBA, so the texture uploaded
+ * from it renders. Textures are cached per URL, like the Assets
+ * cache was.
+ */
+const mapTextureCache = new Map();
+async function loadMapTexture(url) {
+    if (mapTextureCache.has(url)) return mapTextureCache.get(url);
+    const promise = (async () => {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        return PIXI.Texture.from(canvas);
+    })();
+    mapTextureCache.set(url, promise);
+    try {
+        return await promise;
+    } catch (error) {
+        mapTextureCache.delete(url);
+        throw error;
+    }
+}
+
+/**
  * Starts a blinking (alpha pulse) animation for the player navigator sprite.
  * The animation only runs when the player is stationary.
  */
@@ -1504,10 +1537,17 @@ async function loadMap(zoneId, mapId) {
     }
 
     try {
-        mapSprite.texture = await PIXI.Assets.load(mapPath);
+        mapSprite.texture = await loadMapTexture(mapPath);
     } catch (error) {
         console.error(`Failed to load map: ${mapPath}`, error);
-        mapSprite.texture = await PIXI.Assets.load(No_Map);
+        try {
+            mapSprite.texture = await loadMapTexture(No_Map);
+        } catch (fallbackError) {
+            // Even the placeholder failed: keep whatever texture the
+            // sprite already has instead of aborting the map change
+            // halfway through (issue #70).
+            console.error(`Failed to load the no-map placeholder: ${No_Map}`, fallbackError);
+        }
     }
 
     // Remember the real texture size for coordinate conversion (#11) and
@@ -2240,7 +2280,7 @@ async function initialize() {
     });
 
     // Load map and player assets
-    const mapTexture = await PIXI.Assets.load(No_Map);
+    const mapTexture = await loadMapTexture(No_Map);
     mapSprite = new PIXI.Sprite(mapTexture);
     mapSprite.zIndex = 0; // Set map to be at the bottom layer
     mapContainer.addChild(mapSprite);
