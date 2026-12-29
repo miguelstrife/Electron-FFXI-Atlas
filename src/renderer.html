@@ -185,6 +185,10 @@
             text-transform: uppercase;
             color: var(--bs-secondary-color);
             white-space: nowrap;
+            cursor: grab;
+        }
+        .toolbar-group-dragging {
+            opacity: 0.55;
         }
         .related-map-thumb {
             cursor: pointer;
@@ -329,11 +333,11 @@
              in the sidebar. The long explanations from the old Mode card
              are kept as tooltips on each switch. -->
         <div class="card shadow-sm mb-3">
-            <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+            <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2" id="toolbar-body">
                 <!-- Toolbar groups: each cluster of controls lives in
                      its own panel so resizing the window wraps whole
                      groups, never splits one apart. -->
-                <div class="toolbar-group">
+                <div class="toolbar-group" data-toolbar-group="tracking">
                     <span class="toolbar-group-label">Tracking</span>
                 <div class="form-check form-switch m-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="tracking-mode-switch" checked>
@@ -345,7 +349,7 @@
                     <label class="form-check-label" for="follow-toggle" title="Keep the map centered on you, at your current zoom. Dragging the map turns it off.">Follow Player</label>
                 </div>
                 </div>
-                <div class="toolbar-group">
+                <div class="toolbar-group" data-toolbar-group="view">
                     <span class="toolbar-group-label">View</span>
                 <!-- Dark mode (issue #7, requested by @TeldinStarstorm) -->
                 <div class="form-check form-switch m-0">
@@ -357,7 +361,7 @@
                     <label class="form-check-label" for="grid-toggle" title="Show the game coordinate grid over the map. Scroll to zoom, drag to pan, click the map to inspect its game coordinates.">Coordinate Grid</label>
                 </div>
                 </div>
-                <div class="toolbar-group">
+                <div class="toolbar-group" data-toolbar-group="layers">
                     <span class="toolbar-group-label">Layers</span>
                 <!-- Treasure markers (issue #44): one switch per type,
                      the two hunts are independent. -->
@@ -382,7 +386,7 @@
                     <label class="form-check-label" for="regions-toggle" title="Show the conquest region names on the world-map home screen, the region color on each zone's marker, and the nation flags at the capitals.">Regions</label>
                 </div>
                 </div>
-                <div class="toolbar-group">
+                <div class="toolbar-group" data-toolbar-group="nav">
                     <span class="toolbar-group-label">Nav</span>
                     <!-- World-map home screen (issue #61) -->
                     <button type="button" class="btn btn-outline-secondary d-none" id="home-btn" title="Show the world map of Vana'diel">Home</button>
@@ -392,7 +396,7 @@
                         <button type="button" class="btn btn-outline-secondary" id="nav-forward-btn" title="Forward (Alt+Right)" disabled>&#8250;</button>
                     </div>
                 </div>
-                <div class="toolbar-group">
+                <div class="toolbar-group" data-toolbar-group="zoom">
                     <span class="toolbar-group-label">Zoom</span>
                     <div class="btn-group" role="group" aria-label="Zoom controls">
                         <button type="button" class="btn btn-outline-secondary" id="zoom-out-btn">−</button>
@@ -400,7 +404,7 @@
                         <button type="button" class="btn btn-outline-secondary" id="zoom-in-btn">+</button>
                     </div>
                 </div>
-                <div class="toolbar-group">
+                <div class="toolbar-group" data-toolbar-group="window">
                     <span class="toolbar-group-label">Window</span>
                     <!-- Fullscreen toggle (issue #7, requested by @Xahtrog) -->
                     <button type="button" class="btn btn-outline-secondary" id="fullscreen-btn">Fullscreen</button>
@@ -585,6 +589,16 @@
                         if (card) dock.appendChild(card);
                     }
                     dock.classList.toggle('dock-zone-empty', dock.querySelectorAll('[data-panel-card]').length === 0);
+                }
+            }
+            if (mirror && Array.isArray(mirror.toolbar)) {
+                const bar = document.getElementById('toolbar-body');
+                const version = document.getElementById('app-version');
+                if (bar && version) {
+                    for (const id of mirror.toolbar) {
+                        const group = bar.querySelector('[data-toolbar-group="' + id + '"]');
+                        if (group) bar.insertBefore(group, version);
+                    }
                 }
             }
             const collapsed = {};

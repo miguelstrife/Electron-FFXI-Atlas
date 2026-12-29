@@ -1951,6 +1951,21 @@ function setupViewControls() {
             const hasCards = dock.querySelectorAll('[data-panel-card]').length > 0;
             dock.classList.toggle('dock-zone-empty', !hasCards);
         }
+        // Toolbar group order (top bar only): groups are inserted
+        // in the saved order ahead of the version badge, which
+        // always stays last.
+        if (Layout && Array.isArray(panelLayout.toolbar)) {
+            const bar = document.getElementById('toolbar-body');
+            const versionEl = document.getElementById('app-version');
+            if (bar && versionEl) {
+                for (const id of panelLayout.toolbar) {
+                    const group = bar.querySelector(`[data-toolbar-group="${id}"]`);
+                    if (group) {
+                        bar.insertBefore(group, versionEl);
+                    }
+                }
+            }
+        }
         applyCollapsedStates();
     }
 
@@ -2074,10 +2089,94 @@ function setupViewControls() {
                     zones[z] = [...d.querySelectorAll('[data-panel-card]')]
                         .map((card) => card.getAttribute('data-panel-card'));
                 }
-                panelLayout = Layout.sanitizeLayout({ zones, collapsed: panelLayout.collapsed });
+                panelLayout = Layout.sanitizeLayout({ zones, collapsed: panelLayout.collapsed, toolbar: panelLayout.toolbar });
                 draggedPanel = null;
                 document.body.classList.remove('atlas-dragging');
                 dockZones.forEach((d) => d.classList.remove('drop-hover'));
+                applyLayout();
+                persistLayout();
+            });
+        }
+        // Toolbar groups reorder along the top bar only, dragged by
+        // their caption — the groups themselves hold switches and
+        // buttons, so the caption is the handle, like the panels'
+        // headers are. Same live-insert behaviour as the docks: the
+        // model is rebuilt from the DOM on drop and restored if the
+        // drag ends without one.
+        const toolbarBody = document.getElementById('toolbar-body');
+        const toolbarGroups = new Map();
+        document.querySelectorAll('[data-toolbar-group]').forEach((group) => {
+            toolbarGroups.set(group.getAttribute('data-toolbar-group'), group);
+        });
+        let draggedGroup = null;
+        if (toolbarBody) {
+            for (const [groupId, group] of toolbarGroups) {
+                const label = group.querySelector('.toolbar-group-label');
+                if (!label) {
+                    continue;
+                }
+                label.setAttribute('draggable', 'true');
+                label.title = 'Drag to reorder the toolbar';
+                label.addEventListener('dragstart', (event) => {
+                    draggedGroup = groupId;
+                    group.classList.add('toolbar-group-dragging');
+                    if (event.dataTransfer) {
+                        event.dataTransfer.effectAllowed = 'move';
+                        try {
+                            event.dataTransfer.setData('text/plain', groupId);
+                        } catch (e) { /* older engines */ }
+                    }
+                });
+                label.addEventListener('dragend', () => {
+                    group.classList.remove('toolbar-group-dragging');
+                    if (draggedGroup) {
+                        // No drop rebuilt the model: revert the DOM
+                        // to the saved order.
+                        applyLayout();
+                    }
+                    draggedGroup = null;
+                });
+            }
+            toolbarBody.addEventListener('dragover', (event) => {
+                if (!draggedGroup) {
+                    return;
+                }
+                event.preventDefault();
+                if (event.dataTransfer) {
+                    event.dataTransfer.dropEffect = 'move';
+                }
+                const draggedEl = toolbarGroups.get(draggedGroup);
+                const versionEl = document.getElementById('app-version');
+                let before = null;
+                for (const el of toolbarBody.querySelectorAll('[data-toolbar-group]')) {
+                    if (el === draggedEl) {
+                        continue;
+                    }
+                    const rect = el.getBoundingClientRect();
+                    if (event.clientX < rect.left + rect.width / 2) {
+                        before = el;
+                        break;
+                    }
+                }
+                if (before) {
+                    toolbarBody.insertBefore(draggedEl, before);
+                } else if (versionEl) {
+                    toolbarBody.insertBefore(draggedEl, versionEl);
+                }
+            });
+            toolbarBody.addEventListener('drop', (event) => {
+                if (!draggedGroup) {
+                    return;
+                }
+                event.preventDefault();
+                const order = [...toolbarBody.querySelectorAll('[data-toolbar-group]')]
+                    .map((el) => el.getAttribute('data-toolbar-group'));
+                panelLayout = Layout.sanitizeLayout({
+                    zones: panelLayout.zones,
+                    collapsed: panelLayout.collapsed,
+                    toolbar: order,
+                });
+                draggedGroup = null;
                 applyLayout();
                 persistLayout();
             });

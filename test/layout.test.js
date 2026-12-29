@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  PANELS, ZONES, defaultLayout, sanitizeLayout, movePanel, zoneOf,
+  PANELS, ZONES, TOOLBAR_GROUPS, defaultLayout, sanitizeLayout, movePanel, zoneOf,
 } = require('../src/layout');
 
 test('defaultLayout puts every panel on the right, in order', () => {
@@ -76,4 +76,26 @@ test('movePanel does not mutate its input', () => {
   const base = defaultLayout();
   movePanel(base, 'nm', 'left', 0);
   assert.deepEqual(base, defaultLayout());
+});
+
+test('defaultLayout carries the toolbar groups in their default order', () => {
+  assert.deepEqual(defaultLayout().toolbar, [...TOOLBAR_GROUPS]);
+});
+
+test('sanitizeLayout keeps a saved toolbar order and repairs it', () => {
+  const layout = sanitizeLayout({ toolbar: ['zoom', 'tracking', 'zoom', 'bogus'] });
+  // Unknown ids dropped, duplicates removed, missing groups
+  // appended in their default order.
+  assert.deepEqual(
+    layout.toolbar,
+    ['zoom', 'tracking', 'view', 'layers', 'nav', 'window'],
+  );
+  // A non-array toolbar falls back to the default order.
+  assert.deepEqual(sanitizeLayout({ toolbar: 'zoom' }).toolbar, [...TOOLBAR_GROUPS]);
+});
+
+test('movePanel preserves the toolbar order', () => {
+  const base = sanitizeLayout({ toolbar: ['window', 'tracking', 'view', 'layers', 'nav', 'zoom'] });
+  const moved = movePanel(base, 'nm', 'left', 0);
+  assert.deepEqual(moved.toolbar, base.toolbar);
 });
